@@ -24,8 +24,15 @@ export const siteConfig = {
   description:
     "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, corporate events and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
 
-  /** Public URL of the deployed site (set NEXT_PUBLIC_SITE_URL in production). */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://srndecorations.in",
+  /**
+   * Public URL of the site. Set NEXT_PUBLIC_SITE_URL once you have your own
+   * domain; until then, on Vercel, the project's *.vercel.app address is used.
+   */
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://srndecorations.in"),
 
   // TODO: real phone number, shown on the site and used for "Call" buttons
   phone: "+91 00000 00000",

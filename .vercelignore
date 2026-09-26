@@ -1,0 +1,4 @@
+# Never upload the local admin database or environment files.
+/data/
+.env*
+!.env.example
