@@ -1,0 +1,39 @@
+import { ImageResponse } from "next/og";
+
+export const size = { width: 180, height: 180 };
+export const contentType = "image/png";
+
+export default function AppleIcon() {
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#0b0908",
+        }}
+      >
+        <div
+          style={{
+            width: 150,
+            height: 150,
+            borderRadius: 999,
+            border: "4px solid #dcb25c",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#ecca7a",
+          }}
+        >
+          <div style={{ width: 14, height: 22, borderRadius: 999, background: "#ecca7a" }} />
+          <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: 2, marginTop: 8 }}>SRN</div>
+        </div>
+      </div>
+    ),
+    size,
+  );
+}
