@@ -9,6 +9,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // The root layout lives in app/[lang], so the site-wide 404 is
+    // app/global-not-found.tsx (see the Next.js not-found docs).
+    globalNotFound: true,
+  },
   images: {
     // Placeholder photos come from Unsplash. Once you switch to your own
     // photos in /public, this can be removed.

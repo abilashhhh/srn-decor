@@ -1,56 +1,71 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { services } from "@/data/services";
-import { formatINR, unsplash } from "@/lib/utils";
-import { Icon } from "@/components/ui/icon";
-import { Reveal, TiltCard } from "@/components/ui/motion";
+import { getServices } from "@/data/services";
+import { format, otherLocale } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
+import { cn, formatINR, unsplash } from "@/lib/utils";
+import { Reveal } from "@/components/ui/motion";
+import { SmartLink } from "@/components/ui/smart-link";
 
-export function ServicesGrid({ exclude, limit }: { exclude?: string; limit?: number }) {
-  const list = services.filter((s) => s.slug !== exclude).slice(0, limit);
+/**
+ * Service cards. With `swipeOnMobile`, phones get a horizontal,
+ * swipeable row instead of a long single column.
+ */
+export async function ServicesGrid({
+  exclude,
+  limit,
+  swipeOnMobile = false,
+}: {
+  exclude?: string;
+  limit?: number;
+  swipeOnMobile?: boolean;
+}) {
+  const { locale, dict } = await getI18n();
+  const list = getServices(locale)
+    .filter((s) => s.slug !== exclude)
+    .slice(0, limit);
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul
+      className={cn(
+        swipeOnMobile
+          ? "no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:gap-x-6 sm:gap-y-14 sm:overflow-visible sm:px-0 sm:pb-0"
+          : "grid gap-x-6 gap-y-14",
+        "sm:grid-cols-2 lg:grid-cols-4",
+      )}
+    >
       {list.map((service, i) => (
-        <Reveal key={service.slug} delay={(i % 4) * 0.08}>
-          <TiltCard className="h-full rounded-[1.75rem]">
-            <Link
-              href={`/services/${service.slug}`}
-              data-cursor="View"
-              className="relative flex h-[26rem] flex-col justify-end overflow-hidden rounded-[1.75rem] border border-white/10 bg-ink-3 p-6"
-            >
-              <Image
-                src={unsplash(service.image, 900)}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover opacity-70 transition-all duration-700 ease-out group-hover:scale-110 group-hover:opacity-50"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/70 to-transparent" />
-
-              <div className="absolute top-5 right-5 left-5 flex items-start justify-between">
-                <span className="flex size-12 items-center justify-center rounded-2xl glass text-gold-200 transition-transform duration-500 group-hover:rotate-[-8deg]">
-                  <Icon name={service.icon} className="size-5" />
-                </span>
-                <span className="flex size-10 translate-x-2 -translate-y-2 items-center justify-center rounded-full bg-gradient-gold text-ink opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowUpRight className="size-4" />
+        <li key={service.slug} className={cn(swipeOnMobile && "w-[80%] shrink-0 snap-start sm:w-auto")}>
+          <Reveal delay={(i % 4) * 0.08} className="h-full">
+            <SmartLink href={`/services/${service.slug}`} className="group block">
+              <div className="relative aspect-4/5 overflow-hidden bg-cream">
+                <Image
+                  src={unsplash(service.image, 900)}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 80vw"
+                  className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.06]"
+                />
+              </div>
+              <div className="mt-5 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p lang={otherLocale(locale)} className="text-[0.8rem] text-gold-deep ml:text-sm">
+                    {service.titleAlt}
+                  </p>
+                  <h3 className="t-h3 mt-1 text-ink">{service.title}</h3>
+                </div>
+                <span className="mt-1 flex size-9 shrink-0 items-center justify-center rounded-full border border-line text-ink transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-ivory">
+                  <ArrowUpRight className="size-4" aria-hidden />
                 </span>
               </div>
-
-              <div className="relative">
-                <p lang="ml" className="font-malayalam text-xs text-gold-300/80">
-                  {service.titleMl}
-                </p>
-                <h3 className="mt-1 font-display text-3xl leading-tight font-medium text-ivory">{service.title}</h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-sand/75">{service.short}</p>
-                <p className="mt-4 text-xs tracking-wider text-stone uppercase">
-                  From <span className="text-sm font-semibold text-gold-200">{formatINR(service.startingFrom)}</span>
-                </p>
-              </div>
-            </Link>
-          </TiltCard>
-        </Reveal>
+              <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted ml:leading-relaxed">{service.short}</p>
+              <p className="mt-4 text-sm font-medium text-ink">
+                {format(dict.services.from, { price: formatINR(service.startingFrom) })}
+              </p>
+            </SmartLink>
+          </Reveal>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

@@ -1,18 +1,11 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
-import {
-  budgetOptions,
-  enquirySchema,
-  enquiryToText,
-  eventTypeOptions,
-  guestOptions,
-  type EnquiryField,
-  type EnquiryInput,
-} from "@/lib/enquiry";
+import { Check, ChevronDown, Loader2, Send } from "lucide-react";
+import { useI18n } from "@/i18n/client";
+import { enquirySchema, enquiryToText, errorCode, type EnquiryField, type EnquiryInput } from "@/lib/enquiry";
 import { cn, whatsappLink } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
@@ -22,7 +15,15 @@ type Errors = Partial<Record<EnquiryField, string>>;
 export type EnquiryDefaults = Partial<Pick<EnquiryInput, "eventType" | "guests" | "message">>;
 
 const inputClass =
-  "peer w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-[0.95rem] text-ivory placeholder:text-stone/70 outline-none transition-[border-color,background-color,box-shadow] duration-300 hover:border-white/20 focus:border-gold-300/70 focus:bg-white/[0.05] focus:shadow-[0_0_0_4px_rgb(220_178_92/0.12)] aria-[invalid=true]:border-kumkum/70";
+  "peer w-full rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-3 text-[0.98rem] text-ink placeholder:text-muted/60 outline-none transition-colors duration-300 hover:border-ink/50 focus:border-ink aria-[invalid=true]:border-[#a3322f]";
+
+/** Replaces `{key}` in a translated sentence with rich content. */
+function rich(template: string, parts: Record<string, ReactNode>) {
+  return template.split(/(\{\w+\})/).map((chunk, i) => {
+    const key = chunk.match(/^\{(\w+)\}$/)?.[1];
+    return <Fragment key={i}>{key && key in parts ? parts[key] : chunk}</Fragment>;
+  });
+}
 
 function Field({
   name,
@@ -40,10 +41,10 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={name} className="text-xs font-semibold tracking-[0.18em] text-sand/80 uppercase">
+    <div className={cn("relative flex flex-col", className)}>
+      <label htmlFor={name} className="label text-muted">
         {label}
-        {required && <span className="text-gold-300"> *</span>}
+        {required && <span className="text-gold-deep"> *</span>}
       </label>
       {children}
       <AnimatePresence>
@@ -53,7 +54,7 @@ function Field({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="text-xs text-[#ff8a9a]"
+            className="mt-2 text-xs text-[#a3322f]"
           >
             {error}
           </motion.p>
@@ -63,12 +64,13 @@ function Field({
   );
 }
 
-function readForm(form: HTMLFormElement) {
-  const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
-  return enquirySchema.safeParse(data);
+function SelectChevron() {
+  return <ChevronDown className="pointer-events-none absolute right-0 bottom-3.5 size-4 text-muted" aria-hidden />;
 }
 
-export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
+export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaults; eventTypes: string[] }) {
+  const { locale, dict } = useI18n();
+  const t = dict.form;
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
@@ -76,12 +78,13 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
 
   function validate() {
     if (!formRef.current) return null;
-    const result = readForm(formRef.current);
+    const data = Object.fromEntries(new FormData(formRef.current).entries());
+    const result = enquirySchema.safeParse({ ...data, locale });
     if (!result.success) {
       const next: Errors = {};
       for (const issue of result.error.issues) {
         const key = issue.path[0] as EnquiryField;
-        if (!next[key]) next[key] = issue.message;
+        if (!next[key]) next[key] = t.errors[errorCode(issue.message, dict)];
       }
       setErrors(next);
       const first = Object.keys(next)[0];
@@ -91,6 +94,8 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
     setErrors({});
     return result.data;
   }
+
+  const toText = (data: EnquiryInput) => enquiryToText(data, t.text, locale);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -104,18 +109,18 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Something went wrong");
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; code?: string };
+      if (!res.ok || !json.ok) throw new Error(t.errors[errorCode(json.code, dict)]);
       setSubmitted(data);
       setStatus("success");
       formRef.current?.reset();
     } catch (err) {
       setStatus("idle");
-      toast.error("We couldn't send your enquiry", {
-        description: err instanceof Error ? err.message : "Please try WhatsApp instead.",
+      toast.error(t.errorTitle, {
+        description: err instanceof Error && err.message ? err.message : t.errorFallback,
         action: {
-          label: "WhatsApp",
-          onClick: () => window.open(whatsappLink(enquiryToText(data)), "_blank", "noopener,noreferrer"),
+          label: dict.common.whatsapp,
+          onClick: () => window.open(whatsappLink(toText(data)), "_blank", "noopener,noreferrer"),
         },
       });
     }
@@ -124,7 +129,7 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
   function sendViaWhatsApp() {
     const data = validate();
     if (!data) return;
-    window.open(whatsappLink(enquiryToText(data)), "_blank", "noopener,noreferrer");
+    window.open(whatsappLink(toText(data)), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -133,40 +138,38 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
         {status === "success" && submitted ? (
           <motion.div
             key="success"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="flex min-h-[32rem] flex-col items-center justify-center text-center"
+            className="flex min-h-120 flex-col items-center justify-center text-center"
             role="status"
           >
             <motion.span
-              initial={{ scale: 0, rotate: -30 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.1 }}
-              className="flex size-20 items-center justify-center rounded-full bg-gradient-gold text-ink shadow-[0_0_60px_rgb(220_178_92/0.6)]"
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.1 }}
+              className="flex size-16 items-center justify-center rounded-full border border-gold text-gold-deep"
             >
-              <CheckCircle2 className="size-9" />
+              <Check className="size-7" strokeWidth={1.5} />
             </motion.span>
-            <h3 className="mt-8 font-display text-4xl text-ivory">Thank you, {submitted.name.split(" ")[0]}!</h3>
-            <p className="mt-3 max-w-md text-sand/80">
-              Your enquiry for <span className="text-gold-200">{submitted.eventType}</span> has reached us. We&apos;ll
-              get back to you shortly on <span className="text-ivory">{submitted.phone}</span>.
+            <h3 className="t-h2 mt-8 text-ink">{rich(t.thanks, { name: submitted.name.split(" ")[0] })}</h3>
+            <p className="mt-4 max-w-md leading-relaxed text-muted">
+              {rich(t.received, {
+                event: <span className="text-gold-deep">{submitted.eventType}</span>,
+                phone: <span className="text-ink">{submitted.phone}</span>,
+              })}
             </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <div className="mt-10 flex flex-wrap justify-center gap-3">
               <a
-                href={whatsappLink(enquiryToText(submitted))}
+                href={whatsappLink(toText(submitted))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonClass({ variant: "whatsapp" })}
               >
-                <WhatsAppIcon className="size-4" /> Faster reply on WhatsApp
+                <WhatsAppIcon className="size-4" /> {t.fasterReply}
               </a>
-              <button
-                type="button"
-                onClick={() => setStatus("idle")}
-                className={buttonClass({ variant: "outline" })}
-              >
-                Send another enquiry
+              <button type="button" onClick={() => setStatus("idle")} className={buttonClass({ variant: "outline" })}>
+                {t.another}
               </button>
             </div>
           </motion.div>
@@ -179,109 +182,112 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid gap-5 sm:grid-cols-2"
-            aria-label="Event enquiry form"
+            className="grid gap-x-8 gap-y-8 sm:grid-cols-2"
+            aria-label={t.label}
           >
-            <Field name="name" label="Your name" error={errors.name} required>
+            <Field name="name" label={t.name} error={errors.name} required>
               <input
                 id="name"
                 name="name"
                 autoComplete="name"
-                placeholder="e.g. Anjali Menon"
+                placeholder={t.namePlaceholder}
                 className={inputClass}
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? "name-error" : undefined}
               />
             </Field>
-            <Field name="phone" label="Phone / WhatsApp" error={errors.phone} required>
+            <Field name="phone" label={t.phone} error={errors.phone} required>
               <input
                 id="phone"
                 name="phone"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                placeholder="98XXX XXXXX"
+                placeholder={t.phonePlaceholder}
                 className={inputClass}
                 aria-invalid={!!errors.phone}
                 aria-describedby={errors.phone ? "phone-error" : undefined}
               />
             </Field>
-            <Field name="email" label="Email" error={errors.email}>
+            <Field name="email" label={t.email} error={errors.email}>
               <input
                 id="email"
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={t.emailPlaceholder}
                 className={inputClass}
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? "email-error" : undefined}
               />
             </Field>
-            <Field name="eventType" label="Type of event" error={errors.eventType} required>
+            <Field name="eventType" label={t.eventType} error={errors.eventType} required>
               <select
                 id="eventType"
                 name="eventType"
                 defaultValue={defaults?.eventType ?? ""}
-                className={cn(inputClass, "cursor-pointer appearance-none")}
+                className={cn(inputClass, "cursor-pointer appearance-none pr-6")}
                 aria-invalid={!!errors.eventType}
                 aria-describedby={errors.eventType ? "eventType-error" : undefined}
               >
                 <option value="" disabled>
-                  Select an event
+                  {t.selectEvent}
                 </option>
-                {eventTypeOptions.map((o) => (
+                {eventTypes.map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
+              <SelectChevron />
             </Field>
-            <Field name="eventDate" label="Event date" error={errors.eventDate}>
+            <Field name="eventDate" label={t.eventDate} error={errors.eventDate}>
               <input id="eventDate" name="eventDate" type="date" className={inputClass} />
             </Field>
-            <Field name="guests" label="Guests" error={errors.guests}>
+            <Field name="guests" label={t.guests} error={errors.guests}>
               <select
                 id="guests"
                 name="guests"
                 defaultValue={defaults?.guests ?? ""}
-                className={cn(inputClass, "cursor-pointer appearance-none")}
+                className={cn(inputClass, "cursor-pointer appearance-none pr-6")}
               >
-                <option value="">Approximate guests</option>
-                {guestOptions.map((o) => (
+                <option value="">{t.approxGuests}</option>
+                {t.guestOptions.map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
+              <SelectChevron />
             </Field>
-            <Field name="budget" label="Budget" error={errors.budget}>
-              <select id="budget" name="budget" defaultValue="" className={cn(inputClass, "cursor-pointer appearance-none")}>
-                <option value="">Select a range</option>
-                {budgetOptions.map((o) => (
+            <Field name="budget" label={t.budget} error={errors.budget}>
+              <select id="budget" name="budget" defaultValue="" className={cn(inputClass, "cursor-pointer appearance-none pr-6")}>
+                <option value="">{t.selectRange}</option>
+                {t.budgetOptions.map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
+              <SelectChevron />
             </Field>
-            <Field name="location" label="Venue / location" error={errors.location}>
+            <Field name="location" label={t.location} error={errors.location}>
               <input
                 id="location"
                 name="location"
-                placeholder="e.g. Auditorium in Ottapalam"
+                placeholder={t.locationPlaceholder}
                 className={inputClass}
                 aria-invalid={!!errors.location}
               />
             </Field>
-            <Field name="message" label="Tell us about your event" error={errors.message} className="sm:col-span-2">
+            <Field name="message" label={t.message} error={errors.message} className="sm:col-span-2">
               <textarea
                 id="message"
                 name="message"
-                rows={5}
+                rows={4}
                 defaultValue={defaults?.message}
-                placeholder="Theme ideas, colours, traditions, anything you have in mind…"
+                placeholder={t.messagePlaceholder}
                 className={cn(inputClass, "resize-y")}
                 aria-invalid={!!errors.message}
               />
             </Field>
 
             {/* Honeypot: hidden from people, tempting to bots */}
-            <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+            <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
               <label htmlFor="company">Company</label>
               <input id="company" name="company" tabIndex={-1} autoComplete="off" />
             </div>
@@ -294,11 +300,11 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
               >
                 {status === "submitting" ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" /> Sending…
+                    <Loader2 className="size-4 animate-spin" /> {t.sending}
                   </>
                 ) : (
                   <>
-                    Send enquiry <Send className="size-4" />
+                    {t.send} <Send className="size-4" />
                   </>
                 )}
               </button>
@@ -307,12 +313,10 @@ export function EnquiryForm({ defaults }: { defaults?: EnquiryDefaults }) {
                 onClick={sendViaWhatsApp}
                 className={buttonClass({ variant: "outline", size: "lg", className: "flex-1" })}
               >
-                <WhatsAppIcon className="size-4 text-[#25D366]" /> Send via WhatsApp
+                <WhatsAppIcon className="size-4 text-whatsapp group-hover/btn:text-ivory" /> {t.sendWhatsApp}
               </button>
             </div>
-            <p className="text-xs text-stone sm:col-span-2">
-              We only use your details to respond to this enquiry. No spam, ever.
-            </p>
+            <p className="-mt-3 text-xs text-muted sm:col-span-2">{t.privacy}</p>
           </motion.form>
         )}
       </AnimatePresence>

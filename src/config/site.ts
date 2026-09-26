@@ -8,6 +8,9 @@
  *
  *  Anything marked `TODO` is placeholder content — replace it with the
  *  real details before the site goes live.
+ *
+ *  Text shown to visitors is written twice, as `{ en: "…", ml: "…" }`.
+ *  (The rest of the interface text lives in src/i18n/dictionaries.)
  */
 
 export const siteConfig = {
@@ -15,8 +18,9 @@ export const siteConfig = {
   shortName: "SRN",
   legalName: "SRN Decorations",
   tagline: "Event Management & Decorations",
-  /** "Let's make every celebration unforgettable" */
+  /** "Let's make every celebration unforgettable" — shown as a Malayalam accent on English pages too. */
   taglineMl: "ഓരോ ആഘോഷവും അവിസ്മരണീയമാക്കാം",
+  /** English description (web app manifest). Page descriptions live in the dictionaries. */
   description:
     "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, corporate events and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
 
@@ -44,8 +48,8 @@ export const siteConfig = {
   mapQuery: "Palakkad, Kerala",
 
   hours: {
-    label: "Monday – Sunday",
-    time: "8:00 AM – 9:00 PM",
+    label: { en: "Monday – Sunday", ml: "തിങ്കൾ – ഞായർ" },
+    time: { en: "8:00 AM – 9:00 PM", ml: "രാവിലെ 8:00 – രാത്രി 9:00" },
     days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     opens: "08:00",
     closes: "21:00",
@@ -63,10 +67,10 @@ export const siteConfig = {
 
   // TODO: replace with real numbers
   stats: [
-    { value: 15, suffix: "+", label: "Years of experience" },
-    { value: 2500, suffix: "+", label: "Events decorated" },
-    { value: 1800, suffix: "+", label: "Happy families" },
-    { value: 15, suffix: "+", label: "Towns we serve" },
+    { value: 15, suffix: "+", label: { en: "Years of experience", ml: "വർഷത്തെ പരിചയം" } },
+    { value: 2500, suffix: "+", label: { en: "Events decorated", ml: "അലങ്കരിച്ച ഇവന്റുകൾ" } },
+    { value: 1800, suffix: "+", label: { en: "Happy families", ml: "സന്തുഷ്ട കുടുംബങ്ങൾ" } },
+    { value: 15, suffix: "+", label: { en: "Towns we serve", ml: "സേവനമെത്തുന്ന പട്ടണങ്ങൾ" } },
   ],
 } as const;
 

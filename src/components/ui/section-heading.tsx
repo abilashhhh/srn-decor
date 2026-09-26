@@ -1,21 +1,5 @@
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Reveal, WordReveal } from "@/components/ui/motion";
-
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.35em] text-gold-300",
-        className,
-      )}
-    >
-      <span aria-hidden className="h-px w-8 bg-linear-to-r from-transparent to-gold-400" />
-      {children}
-      <span aria-hidden className="h-px w-8 bg-linear-to-l from-transparent to-gold-400" />
-    </span>
-  );
-}
 
 export function SectionHeading({
   eyebrow,
@@ -23,46 +7,52 @@ export function SectionHeading({
   highlight,
   description,
   align = "center",
+  tone = "light",
+  as: Heading = "h2",
   className,
 }: {
   eyebrow: string;
   title: string;
-  /** Rendered after the title in gold italics. */
+  /** Rendered after the title as an italic gold accent. */
   highlight?: string;
   description?: string;
   align?: "center" | "left";
+  /** `dark` for headings on ink backgrounds. */
+  tone?: "light" | "dark";
+  as?: "h1" | "h2";
   className?: string;
 }) {
+  const centered = align === "center";
   return (
     <div
       className={cn(
-        "flex flex-col gap-5",
-        align === "center" ? "items-center text-center" : "items-start text-left",
+        "flex flex-col gap-6",
+        centered ? "items-center text-center" : "items-start text-left",
+        tone === "dark" && "[--accent:var(--color-gold-soft)] [--eyebrow:var(--color-gold-soft)]",
         className,
       )}
     >
       <Reveal>
-        <Eyebrow>{eyebrow}</Eyebrow>
+        <p className={cn("eyebrow", centered && "is-centered")}>{eyebrow}</p>
       </Reveal>
-      <h2 className="font-display text-4xl leading-[1.05] font-medium text-balance text-ivory sm:text-5xl lg:text-6xl">
+      <Heading
+        className={cn("t-h2 max-w-4xl text-balance", tone === "dark" ? "text-ivory" : "text-ink")}
+      >
         <WordReveal text={title} />
         {highlight && (
           <>
             {" "}
-            <WordReveal
-              text={highlight}
-              delay={title.split(" ").length * 0.06}
-              wordClassName="italic text-gradient-gold"
-            />
+            <WordReveal text={highlight} delay={title.split(" ").length * 0.05} wordClassName="accent" />
           </>
         )}
-      </h2>
+      </Heading>
       {description && (
         <Reveal delay={0.15}>
           <p
             className={cn(
-              "max-w-2xl text-base leading-relaxed text-pretty text-sand/80 sm:text-lg",
-              align === "center" && "mx-auto",
+              "max-w-2xl text-base leading-relaxed text-pretty sm:text-lg ml:leading-loose",
+              tone === "dark" ? "text-sand" : "text-muted",
+              centered && "mx-auto",
             )}
           >
             {description}

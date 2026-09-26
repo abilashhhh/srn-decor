@@ -1,14 +1,16 @@
+import type { Localized } from "@/i18n/config";
+
 /**
  * Budget estimator pricing.
  *
  * TODO: these numbers are illustrative placeholders. Update them to match
  * SRN Decorations' real pricing — the estimator on the website recalculates
- * automatically.
+ * automatically. Labels are written in English (`en`) and Malayalam (`ml`).
  */
 
 export type EstimatorEvent = {
   id: string;
-  label: string;
+  label: Localized;
   /** Base décor package price in ₹ for the "Classic" tier. */
   base: number;
   /** Extra ₹ per guest (seating décor, table styling, etc). */
@@ -18,33 +20,48 @@ export type EstimatorEvent = {
 };
 
 export const estimatorEvents: EstimatorEvent[] = [
-  { id: "wedding", label: "Wedding", base: 75000, perGuest: 60, service: "wedding-decorations" },
-  { id: "reception", label: "Engagement / Reception", base: 45000, perGuest: 50, service: "engagement-reception" },
-  { id: "haldi", label: "Haldi / Mehendi", base: 30000, perGuest: 35, service: "haldi-mehendi" },
-  { id: "birthday", label: "Birthday Party", base: 12000, perGuest: 25, service: "birthday-theme-parties" },
-  { id: "baby", label: "Baby Shower / Noolukettu", base: 15000, perGuest: 25, service: "baby-shower-naming" },
-  { id: "corporate", label: "Corporate Event", base: 40000, perGuest: 45, service: "corporate-events" },
-  { id: "traditional", label: "Housewarming / Festival", base: 15000, perGuest: 20, service: "traditional-festival-decor" },
+  { id: "wedding", label: { en: "Wedding", ml: "വിവാഹം" }, base: 75000, perGuest: 60, service: "wedding-decorations" },
+  { id: "reception", label: { en: "Engagement / Reception", ml: "വിവാഹനിശ്ചയം / റിസപ്ഷൻ" }, base: 45000, perGuest: 50, service: "engagement-reception" },
+  { id: "haldi", label: { en: "Haldi / Mehendi", ml: "ഹൽദി / മെഹന്ദി" }, base: 30000, perGuest: 35, service: "haldi-mehendi" },
+  { id: "birthday", label: { en: "Birthday Party", ml: "ജന്മദിന പാർട്ടി" }, base: 12000, perGuest: 25, service: "birthday-theme-parties" },
+  { id: "baby", label: { en: "Baby Shower / Noolukettu", ml: "ബേബി ഷവർ / നൂലുകെട്ട്" }, base: 15000, perGuest: 25, service: "baby-shower-naming" },
+  { id: "corporate", label: { en: "Corporate Event", ml: "കോർപ്പറേറ്റ് ഇവന്റ്" }, base: 40000, perGuest: 45, service: "corporate-events" },
+  { id: "traditional", label: { en: "Housewarming / Festival", ml: "ഗൃഹപ്രവേശം / ഉത്സവം" }, base: 15000, perGuest: 20, service: "traditional-festival-decor" },
 ];
 
 export const estimatorTiers = [
-  { id: "classic", label: "Classic", multiplier: 1, blurb: "Elegant essentials, beautifully done" },
-  { id: "premium", label: "Premium", multiplier: 1.6, blurb: "Richer florals, lighting & detailing" },
-  { id: "royal", label: "Royal", multiplier: 2.6, blurb: "Statement installations, no compromises" },
+  {
+    id: "classic",
+    multiplier: 1,
+    label: { en: "Classic", ml: "ക്ലാസിക്" },
+    blurb: { en: "Elegant essentials, beautifully done", ml: "അത്യാവശ്യമായവ, മനോഹരമായി" },
+  },
+  {
+    id: "premium",
+    multiplier: 1.6,
+    label: { en: "Premium", ml: "പ്രീമിയം" },
+    blurb: { en: "Richer florals, lighting & detailing", ml: "കൂടുതൽ പൂക്കളും ലൈറ്റിംഗും മികവും" },
+  },
+  {
+    id: "royal",
+    multiplier: 2.6,
+    label: { en: "Royal", ml: "റോയൽ" },
+    blurb: { en: "Statement installations, no compromises", ml: "ഗംഭീര ഇൻസ്റ്റലേഷനുകൾ, വിട്ടുവീഴ്ചയില്ലാതെ" },
+  },
 ] as const;
 
 export type EstimatorTierId = (typeof estimatorTiers)[number]["id"];
 
 export const estimatorAddons = [
-  { id: "entrance", label: "Entrance arch & pathway", price: 8000 },
-  { id: "floral", label: "Fresh-flower upgrade", price: 20000 },
-  { id: "lighting", label: "Fairy & ambient lighting", price: 12000 },
-  { id: "sound", label: "Sound system & DJ", price: 15000 },
-  { id: "led", label: "LED video wall", price: 18000 },
-  { id: "photobooth", label: "Photo booth / selfie wall", price: 7000 },
-  { id: "balloons", label: "Balloon décor", price: 6000 },
-  { id: "pyro", label: "Cold-pyro grand entry", price: 10000 },
-  { id: "traditional", label: "Nilavilakku & traditional setup", price: 5000 },
+  { id: "entrance", price: 8000, label: { en: "Entrance arch & pathway", ml: "പ്രവേശന കമാനവും പാതയും" } },
+  { id: "floral", price: 20000, label: { en: "Fresh-flower upgrade", ml: "പുതുപ്പൂക്കളിലേക്ക് അപ്ഗ്രേഡ്" } },
+  { id: "lighting", price: 12000, label: { en: "Fairy & ambient lighting", ml: "ഫെയറി & ആംബിയന്റ് ലൈറ്റിംഗ്" } },
+  { id: "sound", price: 15000, label: { en: "Sound system & DJ", ml: "സൗണ്ട് സിസ്റ്റവും ഡിജെയും" } },
+  { id: "led", price: 18000, label: { en: "LED video wall", ml: "LED വീഡിയോ വാൾ" } },
+  { id: "photobooth", price: 7000, label: { en: "Photo booth / selfie wall", ml: "ഫോട്ടോ ബൂത്ത് / സെൽഫി വാൾ" } },
+  { id: "balloons", price: 6000, label: { en: "Balloon décor", ml: "ബലൂൺ അലങ്കാരം" } },
+  { id: "pyro", price: 10000, label: { en: "Cold-pyro grand entry", ml: "കോൾഡ്-പൈറോ ഗ്രാൻഡ് എൻട്രി" } },
+  { id: "traditional", price: 5000, label: { en: "Nilavilakku & traditional setup", ml: "നിലവിളക്കും പരമ്പരാഗത ഒരുക്കവും" } },
 ] as const;
 
 export type EstimatorAddonId = (typeof estimatorAddons)[number]["id"];

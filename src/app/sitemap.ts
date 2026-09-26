@@ -1,19 +1,27 @@
 import type { MetadataRoute } from "next";
-import { services } from "@/data/services";
+import { serviceSlugs } from "@/data/services";
+import { defaultLocale, htmlLang, localizePath, locales } from "@/i18n/config";
 import { absoluteUrl } from "@/lib/utils";
 
+const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [
+  { path: "/", changeFrequency: "monthly", priority: 1 },
+  { path: "/services", changeFrequency: "monthly", priority: 0.9 },
+  ...serviceSlugs.map((slug) => ({ path: `/services/${slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
+  { path: "/gallery", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.7 },
+];
+
+/** Every page in English and Malayalam, each linked to its translation. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
-  return [
-    { url: absoluteUrl("/"), lastModified, changeFrequency: "monthly", priority: 1 },
-    { url: absoluteUrl("/services"), lastModified, changeFrequency: "monthly", priority: 0.9 },
-    ...services.map((s) => ({
-      url: absoluteUrl(`/services/${s.slug}`),
+  return pages.flatMap(({ path, changeFrequency, priority }) => {
+    const languages = Object.fromEntries(locales.map((l) => [htmlLang[l], absoluteUrl(localizePath(l, path))]));
+    return locales.map((locale) => ({
+      url: absoluteUrl(localizePath(locale, path)),
       lastModified,
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    { url: absoluteUrl("/gallery"), lastModified, changeFrequency: "weekly", priority: 0.8 },
-    { url: absoluteUrl("/contact"), lastModified, changeFrequency: "yearly", priority: 0.7 },
-  ];
+      changeFrequency,
+      priority: locale === defaultLocale ? priority : priority - 0.1,
+      alternates: { languages },
+    }));
+  });
 }

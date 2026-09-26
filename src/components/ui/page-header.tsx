@@ -1,15 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { otherLocale } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
 import { unsplash } from "@/lib/utils";
-import { Eyebrow } from "@/components/ui/section-heading";
-import { Reveal, WordReveal } from "@/components/ui/motion";
-import { FairyLights } from "@/components/ui/fairy-lights";
+import { SmartLink } from "@/components/ui/smart-link";
+import { ImageReveal, Reveal, WordReveal } from "@/components/ui/motion";
 
-export function PageHeader({
+/** Editorial header for inner pages: title on ivory, then a wide photograph. */
+export async function PageHeader({
   eyebrow,
   title,
-  titleMl,
+  titleAlt,
   highlight,
   description,
   image,
@@ -17,39 +18,29 @@ export function PageHeader({
 }: {
   eyebrow: string;
   title: string;
-  /** Optional Malayalam name shown above the title. */
-  titleMl?: string;
+  /** Optional title in the other language, shown small above the heading. */
+  titleAlt?: string;
   highlight?: string;
   description?: string;
   image: string;
   crumbs: { label: string; href?: string }[];
 }) {
-  return (
-    <section className="relative isolate flex min-h-[62vh] items-end overflow-hidden pt-36 pb-16 sm:pb-20">
-      <Image
-        src={unsplash(image, 2000)}
-        alt=""
-        fill
-        preload
-        sizes="100vw"
-        className="-z-20 scale-105 object-cover opacity-45"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-b from-ink/70 via-ink/60 to-ink" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgb(220_178_92/0.18),transparent_60%)]" />
-      <FairyLights className="-z-10 opacity-70" density={0.5} />
+  const { locale, dict } = await getI18n();
 
+  return (
+    <section className="pt-28 sm:pt-36">
       <div className="container-x">
         <Reveal>
-          <nav aria-label="Breadcrumb" className="mb-6">
-            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-stone">
+          <nav aria-label={dict.common.breadcrumb}>
+            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
               {crumbs.map((c, i) => (
                 <li key={c.label} className="flex items-center gap-1.5">
                   {c.href ? (
-                    <Link href={c.href} className="transition-colors hover:text-gold-200">
+                    <SmartLink href={c.href} className="link-underline transition-colors hover:text-ink">
                       {c.label}
-                    </Link>
+                    </SmartLink>
                   ) : (
-                    <span aria-current="page" className="text-sand">
+                    <span aria-current="page" className="text-ink">
                       {c.label}
                     </span>
                   )}
@@ -59,36 +50,44 @@ export function PageHeader({
             </ol>
           </nav>
         </Reveal>
-        <Reveal delay={0.05}>
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </Reveal>
-        {titleMl && (
-          <Reveal delay={0.1}>
-            <p lang="ml" className="mt-5 font-malayalam text-lg text-gold-200/90">
-              {titleMl}
-            </p>
-          </Reveal>
-        )}
-        <h1 className="mt-4 max-w-4xl font-display text-5xl leading-[1.02] font-medium text-balance sm:text-6xl lg:text-7xl">
-          <WordReveal text={title} />
-          {highlight && (
-            <>
-              {" "}
-              <WordReveal
-                text={highlight}
-                delay={title.split(" ").length * 0.06}
-                wordClassName="italic text-gradient-gold"
-              />
-            </>
+
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:mt-14 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16">
+          <div>
+            <Reveal delay={0.05}>
+              <p className="eyebrow">{eyebrow}</p>
+            </Reveal>
+            {titleAlt && (
+              <Reveal delay={0.1}>
+                <p lang={otherLocale(locale)} className="mt-6 font-display text-xl text-gold-deep italic ml:not-italic ml:text-lg">
+                  {titleAlt}
+                </p>
+              </Reveal>
+            )}
+            <h1 className="t-h1 mt-5 text-balance text-ink">
+              <WordReveal text={title} />
+              {highlight && (
+                <>
+                  {" "}
+                  <WordReveal text={highlight} delay={title.split(" ").length * 0.05} wordClassName="accent" />
+                </>
+              )}
+            </h1>
+          </div>
+          {description && (
+            <Reveal delay={0.2}>
+              <p className="max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg lg:pb-2 ml:leading-loose">
+                {description}
+              </p>
+            </Reveal>
           )}
-        </h1>
-        {description && (
-          <Reveal delay={0.2}>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-sand/85">{description}</p>
-          </Reveal>
-        )}
+        </div>
       </div>
-      <div className="kasavu absolute inset-x-0 bottom-0 opacity-60" aria-hidden />
+
+      <div className="container-x mt-12 sm:mt-16">
+        <ImageReveal className="aspect-4/3 bg-cream sm:aspect-16/7">
+          <Image src={unsplash(image, 2000)} alt="" fill preload sizes="(min-width: 1344px) 78rem, 100vw" className="object-cover" />
+        </ImageReveal>
+      </div>
     </section>
   );
 }

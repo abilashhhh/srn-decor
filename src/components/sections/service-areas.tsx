@@ -1,40 +1,29 @@
-import { MapPin } from "lucide-react";
-import { serviceAreas } from "@/data/content";
+import type { CSSProperties } from "react";
+import { getServiceAreas, mapPoints } from "@/data/content";
+import { getI18n } from "@/i18n/server";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-/** Approximate real bearings from Palakkad, plotted on the radar (in %). */
-const radarPoints = [
-  { name: "Thrissur", left: 19, top: 68 },
-  { name: "Coimbatore", left: 72, top: 35 },
-  { name: "Ottapalam", left: 31, top: 51 },
-  { name: "Mannarkkad", left: 37, top: 35 },
-  { name: "Malappuram", left: 10, top: 31 },
-  { name: "Nemmara", left: 47, top: 64 },
-  { name: "Chittur", left: 58, top: 56 },
-  { name: "Pattambi", left: 18, top: 45 },
+const compass: [string, CSSProperties][] = [
+  ["N", { top: "-1.75rem", left: "50%", transform: "translateX(-50%)" }],
+  ["E", { right: "-1.25rem", top: "50%", transform: "translateY(-50%)" }],
+  ["S", { bottom: "-1.75rem", left: "50%", transform: "translateX(-50%)" }],
+  ["W", { left: "-1.5rem", top: "50%", transform: "translateY(-50%)" }],
 ];
 
-export function ServiceAreas() {
+export async function ServiceAreas() {
+  const { locale, dict } = await getI18n();
+  const t = dict.areas;
+
   return (
-    <section className="relative py-24 sm:py-32">
-      <div className="container-x grid items-center gap-16 lg:grid-cols-2">
+    <section className="bg-cream py-24 sm:py-32">
+      <div className="container-x grid grid-cols-1 items-center gap-20 lg:grid-cols-2 lg:gap-24">
         <div>
-          <SectionHeading
-            align="left"
-            eyebrow="Where we work"
-            title="Based in Palakkad,"
-            highlight="celebrating everywhere."
-            description="Our crew travels across Palakkad district and neighbouring Thrissur, Malappuram and Coimbatore. Planning something further away? Just ask."
-          />
+          <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
           <Reveal delay={0.15}>
             <ul className="mt-10 flex flex-wrap gap-2">
-              {serviceAreas.map((area) => (
-                <li
-                  key={area}
-                  className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-2 text-sm text-sand transition-colors hover:border-gold-400/50 hover:text-gold-100"
-                >
-                  <MapPin className="size-3.5 text-gold-400" aria-hidden />
+              {getServiceAreas(locale).map((area) => (
+                <li key={area} className="rounded-full border border-line-strong/70 bg-paper px-4 py-2 text-sm text-ink/80">
                   {area}
                 </li>
               ))}
@@ -42,45 +31,41 @@ export function ServiceAreas() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.1}>
-          <div aria-hidden className="relative mx-auto aspect-square w-full max-w-[32rem]">
-            {[100, 75, 50, 25].map((size) => (
-              <div
-                key={size}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-400/15"
-                style={{ width: `${size}%`, height: `${size}%` }}
-              />
-            ))}
-            <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgb(220_178_92/0.1),transparent_65%)]" />
-            <div className="absolute top-1/2 left-0 h-px w-full bg-gold-400/10" />
-            <div className="absolute top-0 left-1/2 h-full w-px bg-gold-400/10" />
-            {/* Radar sweep */}
-            <div className="absolute inset-0 animate-[spin_7s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,transparent_300deg,rgb(236_202_122/0.35)_360deg)]" />
+        {/* A still, fine-line compass of the towns around Palakkad, placed by real bearing */}
+        <div aria-hidden className="relative mx-auto aspect-square w-[calc(100%-3rem)] max-w-md">
+          {[100, 70, 40].map((size) => (
+            <div
+              key={size}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/12"
+              style={{ width: `${size}%`, height: `${size}%` }}
+            />
+          ))}
+          <div className="absolute top-1/2 left-0 h-px w-full bg-ink/8" />
+          <div className="absolute top-0 left-1/2 h-full w-px bg-ink/8" />
+          {compass.map(([label, style]) => (
+            <span key={label} className="absolute font-display text-sm text-muted" style={style}>
+              {label}
+            </span>
+          ))}
 
-            {radarPoints.map((p, i) => (
-              <div key={p.name} className="absolute" style={{ left: `${p.left}%`, top: `${p.top}%` }}>
-                <span className="relative flex size-2.5 -translate-x-1/2 -translate-y-1/2">
-                  <span
-                    className="absolute inset-0 animate-pulse-ring rounded-full bg-gold-300"
-                    style={{ animationDelay: `${i * 0.3}s` }}
-                  />
-                  <span className="relative size-2.5 rounded-full bg-gold-300" />
+          {mapPoints.map((p, i) => (
+            <div key={p.name.en} className="absolute" style={{ left: `${p.left}%`, top: `${p.top}%` }}>
+              <Reveal delay={0.2 + i * 0.07} y={6}>
+                <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-gold" />
+                <span className="absolute top-2 left-2.5 text-[0.7rem] whitespace-nowrap text-ink/75 sm:text-xs">
+                  {p.name[locale]}
                 </span>
-                <span className="absolute top-1 left-2 text-[0.65rem] font-medium tracking-wide whitespace-nowrap text-sand/80 sm:text-xs">
-                  {p.name}
-                </span>
-              </div>
-            ))}
-
-            <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-[calc(50%+0.9rem)] flex-col-reverse items-center">
-              <span className="relative flex size-12 items-center justify-center rounded-full bg-gradient-gold text-ink shadow-[0_0_50px_rgb(220_178_92/0.7)]">
-                <span className="absolute inset-0 animate-pulse-ring rounded-full bg-gold-300" />
-                <MapPin className="relative size-5" />
-              </span>
-              <span className="mb-2 font-display text-lg text-ivory">Palakkad</span>
+              </Reveal>
             </div>
+          ))}
+
+          <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+            <span className="flex size-4 items-center justify-center rounded-full border border-ink">
+              <span className="size-1.5 rounded-full bg-ink" />
+            </span>
+            <span className="absolute bottom-6 font-display text-lg whitespace-nowrap text-ink ml:text-base">{t.center}</span>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

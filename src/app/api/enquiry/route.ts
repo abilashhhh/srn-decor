@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
+import { languageNames } from "@/i18n/config";
+import { en } from "@/i18n/dictionaries/en";
 import { enquirySchema, enquiryToText, formatDate, type EnquiryInput } from "@/lib/enquiry";
+
+/** Enquiries reach the business in English labels, whatever language the visitor used. */
+const toText = (data: EnquiryInput) => enquiryToText(data, en.form.text);
 
 /*
  * POST /api/enquiry
@@ -43,6 +48,7 @@ function emailHtml(data: EnquiryInput) {
     ["Budget", data.budget],
     ["Venue / location", data.location],
     ["Message", data.message],
+    ["Language", data.locale ? languageNames[data.locale] : undefined],
   ];
   const body = rows
     .filter(([, v]) => v)
@@ -72,7 +78,7 @@ async function sendEmail(data: EnquiryInput) {
       reply_to: data.email || undefined,
       subject: `New enquiry: ${data.eventType} — ${data.name}`,
       html: emailHtml(data),
-      text: enquiryToText(data),
+      text: toText(data),
     }),
   });
   if (!res.ok) throw new Error(`Resend responded ${res.status}: ${await res.text()}`);
@@ -86,7 +92,7 @@ async function sendWebhook(data: EnquiryInput) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...data, company: undefined, text: enquiryToText(data), receivedAt: new Date().toISOString() }),
+    body: JSON.stringify({ ...data, company: undefined, text: toText(data), receivedAt: new Date().toISOString() }),
   });
   if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
   return "sent" as const;
@@ -96,7 +102,7 @@ export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (isRateLimited(ip)) {
     return NextResponse.json(
-      { ok: false, error: "Too many enquiries from this device. Please try again in a few minutes or WhatsApp us." },
+      { ok: false, code: "rateLimited" },
       { status: 429 },
     );
   }
@@ -105,13 +111,14 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+    return NextResponse.json({ ok: false, code: "invalidRequest" }, { status: 400 });
   }
 
   const parsed = enquirySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form and try again." },
+      // Validation messages are error keys the browser translates (see lib/enquiry.ts).
+      { ok: false, code: parsed.error.issues[0]?.message ?? "generic" },
       { status: 422 },
     );
   }
@@ -129,18 +136,18 @@ export async function POST(request: Request) {
 
   if (!delivered && failures.length > 0) {
     return NextResponse.json(
-      { ok: false, error: "Our enquiry service is temporarily unavailable. Please WhatsApp or call us." },
+      { ok: false, code: "unavailable" },
       { status: 502 },
     );
   }
 
   if (!delivered) {
-    console.info(`[enquiry] No delivery channel configured. Enquiry received:\n${enquiryToText(data)}`);
+    console.info(`[enquiry] No delivery channel configured. Enquiry received:\n${toText(data)}`);
     // In production, never pretend success when the lead would be lost —
     // the form then offers WhatsApp instead.
     if (process.env.NODE_ENV === "production") {
       return NextResponse.json(
-        { ok: false, error: "Online enquiries aren't set up yet — please WhatsApp or call us." },
+        { ok: false, code: "notConfigured" },
         { status: 503 },
       );
     }

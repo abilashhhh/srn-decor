@@ -1,192 +1,221 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUpRight, Menu, Phone, X } from "lucide-react";
+import { ArrowUpRight, Phone, X } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { stripLocale } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import { cn, telLink, whatsappLink } from "@/lib/utils";
 import { getLenis } from "@/lib/lenis";
 import { Logo } from "@/components/ui/logo";
 import { SmartLink } from "@/components/ui/smart-link";
-import { Magnetic } from "@/components/ui/motion";
+import { LanguageSwitch } from "@/components/ui/language-switch";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { isActive, navItems } from "@/components/layout/nav-items";
 
+const ease = [0.16, 1, 0.3, 1] as const;
+
+function lockScroll(locked: boolean) {
+  const lenis = getLenis();
+  if (locked) lenis?.stop();
+  else lenis?.start();
+  document.documentElement.style.overflow = locked ? "hidden" : "";
+}
+
 export function Header() {
+  const { dict } = useI18n();
   const pathname = usePathname();
+  const isHome = stripLocale(pathname) === "/";
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 40);
-    setHidden(y > 500 && y > prev + 4 && !open);
-    if (y < prev - 4) setHidden(false);
+    setScrolled(y > 24);
+    if (y > 480 && y > prev + 4 && !open) setHidden(true);
+    else if (y < prev - 4) setHidden(false);
   });
 
   function toggleMenu(next: boolean) {
     setOpen(next);
-    const lenis = getLenis();
-    if (next) {
-      lenis?.stop();
-      document.documentElement.style.overflow = "hidden";
-    } else {
-      lenis?.start();
-      document.documentElement.style.overflow = "";
-    }
+    lockScroll(next);
   }
+
+  // Close the menu with Escape, and never leave the page locked behind it.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      lockScroll(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  useEffect(() => () => lockScroll(false), []);
+
+  // Transparent over the home page's photo; ivory everywhere else.
+  const overHero = isHome && !scrolled && !open;
 
   return (
     <>
       <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: hidden ? -110 : 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4"
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: hidden ? "-100%" : 0 }}
+        transition={{ duration: 0.6, ease }}
+        className="fixed inset-x-0 top-0 z-50"
       >
         <div
           className={cn(
-            "mx-auto flex h-16 max-w-7xl items-center justify-between rounded-full px-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 sm:h-[4.5rem] sm:px-6",
-            scrolled || open
-              ? "glass shadow-[0_20px_60px_-25px_rgb(0_0_0/0.8)]"
-              : "border border-transparent bg-transparent",
+            "border-b transition-[background-color,border-color] duration-500",
+            overHero ? "border-ivory/15 bg-transparent" : "border-line bg-ivory/92 backdrop-blur-md",
           )}
         >
-          <SmartLink href="/#top" aria-label={`${siteConfig.name} — home`} className="shrink-0" onClick={() => toggleMenu(false)}>
-            <Logo className="[&_svg]:size-9 sm:[&_svg]:size-10" />
-          </SmartLink>
-
-          <nav aria-label="Main" className="hidden lg:block" onMouseLeave={() => setHovered(null)}>
-            <ul className="flex items-center gap-1">
-              {navItems.map((item) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <li key={item.href} onMouseEnter={() => setHovered(item.href)}>
-                    <SmartLink
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "relative block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
-                        active ? "text-gold-200" : "text-sand/80 hover:text-ivory",
-                      )}
-                    >
-                      {hovered === item.href && (
-                        <motion.span
-                          layoutId="nav-hover"
-                          className="absolute inset-0 -z-10 rounded-full bg-white/[0.06]"
-                          transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                        />
-                      )}
-                      {item.label}
-                      {active && (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-x-4 -bottom-0.5 h-px bg-linear-to-r from-transparent via-gold-300 to-transparent"
-                        />
-                      )}
-                    </SmartLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <a
-              href={telLink()}
-              className="hidden size-11 items-center justify-center rounded-full border border-white/10 text-sand transition-colors hover:border-gold-300/50 hover:text-gold-200 md:flex"
-              aria-label={`Call ${siteConfig.phone}`}
+          <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
+            <SmartLink
+              href="/#top"
+              aria-label={dict.common.homeLabel}
+              className="min-w-0"
+              onClick={() => toggleMenu(false)}
             >
-              <Phone className="size-4" />
-            </a>
-            <Magnetic className="hidden sm:inline-flex">
-              <SmartLink href="/contact" className={buttonClass({ size: "sm", className: "px-5" })}>
-                Book a consultation
-                <ArrowUpRight className="size-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+              <Logo
+                tone={overHero ? "light" : "dark"}
+                tagline={dict.common.logoTagline}
+                className="min-w-0 [&_svg]:size-8 sm:[&_svg]:size-9 lg:[&_svg]:size-10"
+              />
+            </SmartLink>
+
+            <nav aria-label={dict.common.mainNav} className="hidden xl:block">
+              <ul className="flex items-center gap-8">
+                {navItems.map((item) => {
+                  const active = isActive(pathname, item.href);
+                  return (
+                    <li key={item.href}>
+                      <SmartLink
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "link-underline py-1 text-[0.8rem] font-medium tracking-[0.12em] uppercase transition-colors ml:text-[0.95rem] ml:tracking-normal ml:normal-case",
+                          overHero ? "text-ivory/85 hover:text-ivory" : "text-ink/75 hover:text-ink",
+                          active && (overHero ? "text-ivory" : "text-ink"),
+                        )}
+                      >
+                        {dict.nav[item.key]}
+                      </SmartLink>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+              <LanguageSwitch tone={overHero ? "light" : "dark"} className="px-1 sm:px-2 [&_svg]:hidden sm:[&_svg]:block" />
+              <SmartLink
+                href="/contact"
+                className={buttonClass({
+                  variant: overHero ? "light" : "primary",
+                  size: "sm",
+                  className: "hidden md:inline-flex",
+                })}
+              >
+                {dict.common.bookConsultation}
+                <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </SmartLink>
-            </Magnetic>
-            <button
-              type="button"
-              onClick={() => toggleMenu(!open)}
-              className="flex size-11 items-center justify-center rounded-full border border-white/10 text-ivory lg:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? "Close menu" : "Open menu"}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={open ? "x" : "menu"}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  {open ? <X className="size-5" /> : <Menu className="size-5" />}
-                </motion.span>
-              </AnimatePresence>
-            </button>
+              <button
+                type="button"
+                onClick={() => toggleMenu(!open)}
+                className={cn(
+                  "-mr-2 flex size-11 items-center justify-center xl:hidden",
+                  overHero ? "text-ivory" : "text-ink",
+                )}
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+                aria-label={open ? dict.common.closeMenu : dict.common.openMenu}
+              >
+                {open ? (
+                  <X className="size-5" />
+                ) : (
+                  <span aria-hidden className="flex w-6 flex-col items-end gap-1.75">
+                    <span className="h-px w-6 bg-current" />
+                    <span className="h-px w-4 bg-current" />
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </motion.header>
 
       <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            className="fixed inset-0 z-45 flex flex-col bg-ink/95 px-6 pt-28 pb-10 backdrop-blur-2xl lg:hidden"
-            initial={{ clipPath: "circle(0% at calc(100% - 2.75rem) 2.75rem)" }}
-            animate={{ clipPath: "circle(150% at calc(100% - 2.75rem) 2.75rem)" }}
-            exit={{ clipPath: "circle(0% at calc(100% - 2.75rem) 2.75rem)" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          >
-            <nav aria-label="Mobile" className="flex-1">
-              <ul className="flex flex-col gap-1">
-                {navItems.map((item, i) => (
-                  <motion.li
-                    key={item.href}
-                    initial={{ opacity: 0, x: 40 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.25 + i * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <SmartLink
-                      href={item.href}
-                      onClick={() => toggleMenu(false)}
-                      className={cn(
-                        "flex items-baseline gap-4 py-2 font-display text-4xl font-medium",
-                        isActive(pathname, item.href) ? "text-gradient-gold" : "text-ivory",
-                      )}
-                    >
-                      <span className="font-sans text-xs text-stone">0{i + 1}</span>
-                      {item.label}
-                    </SmartLink>
-                  </motion.li>
-                ))}
-              </ul>
-            </nav>
-            <motion.div
-              className="grid gap-3"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-            >
-              <a href={whatsappLink("Hello SRN Decorations! I'd like to plan an event.")} target="_blank" rel="noopener noreferrer" className={buttonClass({ variant: "whatsapp", size: "lg" })}>
-                <WhatsAppIcon className="size-5" /> Chat on WhatsApp
-              </a>
-              <a href={telLink()} className={buttonClass({ variant: "outline", size: "lg" })}>
-                <Phone className="size-4" /> {siteConfig.phone}
-              </a>
-              <p lang="ml" className="mt-3 text-center font-malayalam text-sm text-gold-300/80">
-                {siteConfig.taglineMl}
-              </p>
-            </motion.div>
-          </motion.div>
-        )}
+        {open && <MobileMenu pathname={pathname} onClose={() => toggleMenu(false)} />}
       </AnimatePresence>
     </>
+  );
+}
+
+function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => void }) {
+  const { dict } = useI18n();
+
+  return (
+    <motion.div
+      id="mobile-menu"
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-ivory pt-24 pb-8 xl:hidden"
+      initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
+      animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
+      transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+    >
+      <nav aria-label={dict.common.mobileNav} className="container-x flex-1">
+        <ul className="border-t border-line">
+          {navItems.map((item, i) => (
+            <motion.li
+              key={item.href}
+              className="border-b border-line"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 + i * 0.05, duration: 0.6, ease }}
+            >
+              <SmartLink
+                href={item.href}
+                onClick={onClose}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                className="flex items-baseline gap-5 py-4 font-display text-[2rem] leading-tight text-ink aria-[current=page]:text-gold-deep ml:text-2xl ml:leading-normal"
+              >
+                <span className="font-sans text-[0.7rem] tracking-[0.2em] text-muted">0{i + 1}</span>
+                {dict.nav[item.key]}
+              </SmartLink>
+            </motion.li>
+          ))}
+        </ul>
+      </nav>
+
+      <motion.div
+        className="container-x mt-10 grid gap-3"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.55, duration: 0.6, ease }}
+      >
+        <LanguageSwitch variant="full" className="mb-4 justify-self-start" />
+        <a
+          href={whatsappLink(dict.whatsapp.plan)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClass({ variant: "whatsapp", size: "lg" })}
+        >
+          <WhatsAppIcon className="size-4" /> {dict.common.chatOnWhatsApp}
+        </a>
+        <a href={telLink()} className={buttonClass({ variant: "outline", size: "lg" })}>
+          <Phone className="size-4" /> {siteConfig.phone}
+        </a>
+        <p lang="ml" className="mt-4 text-center font-display text-lg text-gold-deep">
+          {siteConfig.taglineMl}
+        </p>
+      </motion.div>
+    </motion.div>
   );
 }

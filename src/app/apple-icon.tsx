@@ -13,7 +13,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0b0908",
+          background: "#1b1815",
         }}
       >
         <div
@@ -21,15 +21,15 @@ export default function AppleIcon() {
             width: 150,
             height: 150,
             borderRadius: 999,
-            border: "4px solid #dcb25c",
+            border: "3px solid #d2b47b",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            color: "#ecca7a",
+            color: "#d2b47b",
           }}
         >
-          <div style={{ width: 14, height: 22, borderRadius: 999, background: "#ecca7a" }} />
+          <div style={{ width: 14, height: 22, borderRadius: 999, background: "#d2b47b" }} />
           <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: 2, marginTop: 8 }}>SRN</div>
         </div>
       </div>

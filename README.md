@@ -1,6 +1,6 @@
 # SRN Decorations — Website
 
-A fast, animated website for **SRN Decorations**, an event management and decoration company based in **Palakkad, Kerala**.
+A fast, elegant, bilingual (English and Malayalam) website for **SRN Decorations**, an event management and decoration company based in **Palakkad, Kerala**.
 
 Built with **Next.js 16**, **React 19**, **TypeScript** and **Tailwind CSS 4**, with Motion for animation and Lenis for smooth scrolling.
 
@@ -10,6 +10,8 @@ Built with **Next.js 16**, **React 19**, **TypeScript** and **Tailwind CSS 4**, 
 
 **Pages**
 
+Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g. `/services` and `/ml/services`).
+
 | Route | What's there |
 | --- | --- |
 | `/` | Home: hero, about and stats, services, why us, process, budget estimator, gallery, testimonials, service areas, FAQ, call to action |
@@ -17,7 +19,7 @@ Built with **Next.js 16**, **React 19**, **TypeScript** and **Tailwind CSS 4**, 
 | `/services/[slug]` | One page per service (8 total), each with "what's included", starting price and a photo gallery |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
 | `/contact` | Enquiry form, contact cards and an embedded Google Map |
-| 404 | A branded "page not found" page |
+| 404 | A bilingual "page not found" page |
 
 **Interactive features**
 
@@ -25,14 +27,16 @@ Built with **Next.js 16**, **React 19**, **TypeScript** and **Tailwind CSS 4**, 
 - **Quick availability check** in the hero section. It opens WhatsApp with the event, date and guest count already filled in.
 - **Enquiry form.** It validates input in the browser and again on the server, blocks spam with a hidden honeypot field and per-device rate limiting, and delivers by email and/or webhook. A "Send via WhatsApp" fallback is always available.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
-- **Visual effects:** gold "fairy light" particle canvas, 3D tilt cards, magnetic buttons, word-by-word text reveals, scroll-linked parallax and a scroll-drawn process timeline.
-- **Site-wide extras:** a preloader (once per visit), a custom cursor glow, a scroll-progress bar, and floating WhatsApp, call and back-to-top buttons.
-- **Kerala touches:** Malayalam taglines (Noto Serif Malayalam), a kasavu gold-border motif, and a radar-style map of Palakkad service areas plotted by their real direction.
+- **English and Malayalam.** A language switch in the header, menu and footer moves to the same page in the other language and remembers the choice. Every word on the site, including form errors and pre-filled WhatsApp messages, is translated.
+- **Design.** A calm "kasavu" palette: warm ivory, ink and a single thread of antique gold, with Cormorant Garamond and Manrope (Noto Serif / Sans Malayalam for Malayalam). Motion is gentle: photo reveals, soft fades, subtle parallax, a slow hero slideshow and a process timeline that draws itself as you scroll.
+- **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
+- **Kerala touches:** an arched "temple doorway" photo frame, a kasavu gold-border motif, Malayalam accents on English pages, and a compass map of Palakkad service areas plotted by their real direction.
 
 **SEO and quality**
 
 - Metadata and Open Graph tags on every page, plus an auto-generated social-share image.
-- Structured data for Google: `LocalBusiness`, `FAQPage`, `Service` and `BreadcrumbList`.
+- Structured data for Google: `LocalBusiness`, `FAQPage`, `Service` and `BreadcrumbList`, in the page's language.
+- `hreflang` links between the English and Malayalam version of every page, in both the page head and the sitemap.
 - `sitemap.xml`, `robots.txt`, a web app manifest and app icons.
 - Honours the "reduced motion" accessibility setting, keeps visible keyboard focus, and includes a skip-to-content link.
 - Security headers, and images optimised through `next/image`.
@@ -68,10 +72,17 @@ Nearly everything can be changed without touching the components.
 | --- | --- |
 | Phone, WhatsApp, email, address, hours, social links, stats, year founded | `src/config/site.ts` |
 | Services: text, prices, photos, what's included | `src/data/services.ts` |
-| Gallery photos and categories | `src/data/gallery.ts` |
+| Gallery photos and descriptions | `src/data/gallery.ts` |
 | Testimonials, FAQs, service areas, process steps, "why us", about text | `src/data/content.ts` |
 | Budget-estimator prices | `src/data/estimator.ts` |
-| Colours and fonts | `src/app/globals.css` (the `@theme` block) and `src/app/layout.tsx` |
+| Headings, buttons, labels, form messages and page titles | `src/i18n/dictionaries/en.ts` and `ml.ts` |
+| Colours and fonts | `src/app/globals.css` (the `@theme` block) and `src/app/[lang]/layout.tsx` |
+
+### Editing text in both languages
+
+Text visitors read is written twice, side by side, as `{ en: "…", ml: "…" }` in the data files. The rest of the interface text lives in `src/i18n/dictionaries/en.ts`, mirrored key for key in `ml.ts`; TypeScript reports any key missing from the Malayalam file. Words in `{braces}` (such as `{price}` or `{name}`) are filled in by the code, so keep them as they are.
+
+> The Malayalam text was written for this site and reads naturally, but have a native speaker proofread it (especially service names and FAQ answers) before launch.
 
 ### Using your own photos
 
@@ -140,6 +151,7 @@ Replace everything marked `TODO` in the code:
 - [ ] **Genuine client testimonials** (with permission) instead of the samples in `src/data/content.ts`
 - [ ] Real **starting prices** in `services.ts` and **estimator prices** in `estimator.ts`
 - [ ] Check the **About** story and **FAQ** answers (especially payment terms)
+- [ ] Have a native speaker **proofread the Malayalam** (`src/i18n/dictionaries/ml.ts` and the `ml:` text in `src/data/`)
 - [ ] Set up **enquiry delivery** (Resend and/or Google Sheets)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the live domain
 
@@ -149,17 +161,21 @@ Replace everything marked `TODO` in the code:
 
 ```
 src/
+├─ proxy.ts                  # Language routing: /… is English, /ml/… is Malayalam
 ├─ app/                      # Routes (Next.js App Router)
-│  ├─ page.tsx               # Home
-│  ├─ services/              # /services and /services/[slug]
-│  ├─ gallery/  contact/     # /gallery, /contact
+│  ├─ [lang]/                # Every page, once per language
+│  │  ├─ layout.tsx          # Fonts, metadata, header/footer, global UI
+│  │  ├─ page.tsx            # Home
+│  │  ├─ services/           # /services and /services/[slug]
+│  │  └─ gallery/ contact/   # /gallery, /contact
+│  ├─ global-not-found.tsx   # Bilingual 404 page
 │  ├─ api/enquiry/route.ts   # Enquiry form backend
-│  ├─ layout.tsx             # Fonts, metadata, header/footer, global UI
 │  ├─ opengraph-image.tsx    # Auto-generated social share image
 │  ├─ sitemap.ts robots.ts manifest.ts icon.svg apple-icon.tsx
-│  └─ globals.css            # Design tokens & utilities
+│  └─ globals.css            # Design tokens, type scale & utilities
+├─ i18n/                     # Languages, dictionaries (en.ts, ml.ts) and helpers
 ├─ components/
-│  ├─ layout/                # Header, footer, preloader, cursor, floating buttons
+│  ├─ layout/                # Header, footer, mobile action bar, floating buttons
 │  ├─ sections/              # Page sections (hero, estimator, FAQ…)
 │  ├─ gallery/               # Gallery grid + lightbox
 │  ├─ forms/                 # Enquiry form

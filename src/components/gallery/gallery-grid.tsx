@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, LayoutGroup, motion, type PanInfo } from "motion/react";
-import { ChevronLeft, ChevronRight, Expand, Loader2, X } from "lucide-react";
-import type { GalleryItem } from "@/data/gallery";
+import { ChevronLeft, ChevronRight, Loader2, Plus, X } from "lucide-react";
+import type { GalleryCategory, GalleryPhoto } from "@/data/gallery";
+import { format } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import { cn, unsplash } from "@/lib/utils";
 import { getLenis } from "@/lib/lenis";
 
@@ -16,7 +18,7 @@ function src(id: string, width: number) {
 
 const noopSubscribe = () => () => {};
 
-const shapeClass: Record<GalleryItem["shape"], string> = {
+const shapeClass: Record<GalleryPhoto["shape"], string> = {
   tall: "row-span-2",
   wide: "col-span-2",
   square: "",
@@ -27,21 +29,23 @@ export function GalleryGrid({
   showFilters = true,
   className,
 }: {
-  items: GalleryItem[];
+  items: GalleryPhoto[];
   showFilters?: boolean;
   className?: string;
 }) {
-  const [filter, setFilter] = useState<string>("All");
+  const { dict } = useI18n();
+  const t = dict.gallery;
+  const [filter, setFilter] = useState<GalleryCategory | "all">("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   const categories = useMemo(() => {
-    const counts = new Map<string, number>();
+    const counts = new Map<GalleryCategory, number>();
     for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    return [["All", items.length] as const, ...counts.entries()];
+    return [["all", items.length] as const, ...counts.entries()];
   }, [items]);
 
   const visible = useMemo(
-    () => (filter === "All" ? items : items.filter((i) => i.category === filter)),
+    () => (filter === "all" ? items : items.filter((i) => i.category === filter)),
     [items, filter],
   );
 
@@ -49,7 +53,11 @@ export function GalleryGrid({
     <div className={className}>
       {showFilters && (
         <LayoutGroup id="gallery-filters">
-          <div role="toolbar" aria-label="Filter gallery" className="mb-10 flex flex-wrap justify-center gap-2">
+          <div
+            role="toolbar"
+            aria-label={t.filterLabel}
+            className="no-scrollbar -mx-5 mb-12 flex gap-7 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-x-9 sm:px-0"
+          >
             {categories.map(([name, count]) => {
               const active = filter === name;
               return (
@@ -59,20 +67,19 @@ export function GalleryGrid({
                   onClick={() => setFilter(name)}
                   aria-pressed={active}
                   className={cn(
-                    "relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
-                    active ? "text-ink" : "text-sand/80 hover:text-ivory",
+                    "relative shrink-0 pb-4 text-sm whitespace-nowrap transition-colors duration-300",
+                    active ? "text-ink" : "text-muted hover:text-ink",
                   )}
                 >
+                  {name === "all" ? t.all : t.categories[name]}
+                  <sup className="ml-1 text-[0.65rem] text-gold-deep">{count}</sup>
                   {active && (
                     <motion.span
                       layoutId="gallery-filter"
-                      className="absolute inset-0 rounded-full bg-gradient-gold"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-x-0 -bottom-px h-px bg-ink"
+                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
                     />
                   )}
-                  <span className="relative">
-                    {name} <span className={cn("text-xs", active ? "text-ink/60" : "text-stone")}>{count}</span>
-                  </span>
                 </button>
               );
             })}
@@ -80,41 +87,38 @@ export function GalleryGrid({
         </LayoutGroup>
       )}
 
-      <motion.ul layout className="grid grid-flow-dense auto-rows-[10rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] sm:gap-4 lg:grid-cols-4">
+      <motion.ul layout className="grid grid-flow-dense auto-rows-40 grid-cols-2 gap-2 sm:auto-rows-56 sm:gap-3 lg:grid-cols-4">
         <AnimatePresence mode="popLayout">
           {visible.map((item, i) => (
             <motion.li
               key={item.id}
               layout
-              initial={{ opacity: 0, scale: 0.92 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className={cn("relative", shapeClass[item.shape])}
             >
               <button
                 type="button"
                 onClick={() => setOpenIndex(i)}
-                data-cursor="View"
-                className="group relative block h-full w-full overflow-hidden rounded-2xl border border-white/10 bg-ink-3 sm:rounded-3xl"
-                aria-label={`Open photo: ${item.alt}`}
+                className="group relative block h-full w-full overflow-hidden bg-cream"
+                aria-label={format(t.openPhoto, { alt: item.alt })}
               >
                 <Image
                   src={src(item.id, 1000)}
                   alt={item.alt}
                   fill
                   sizes={item.shape === "wide" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                  className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+                  className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.05]"
                 />
-                <span className="absolute inset-0 bg-linear-to-t from-ink/90 via-ink/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                <span className="absolute inset-x-4 bottom-4 flex translate-y-3 items-end justify-between gap-3 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <span className="absolute inset-x-4 bottom-4 flex translate-y-2 items-end justify-between gap-3 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   <span>
-                    <span className="block text-[0.65rem] font-semibold tracking-[0.25em] text-gold-300 uppercase">
-                      {item.category}
-                    </span>
+                    <span className="label block text-gold-soft">{t.categories[item.category]}</span>
                     <span className="mt-1 line-clamp-2 block text-sm text-ivory">{item.alt}</span>
                   </span>
-                  <Expand className="size-4 shrink-0 text-gold-200" aria-hidden />
+                  <Plus className="size-4 shrink-0 text-ivory" aria-hidden />
                 </span>
               </button>
             </motion.li>
@@ -132,10 +136,12 @@ function Lightbox({
   index,
   onChange,
 }: {
-  items: GalleryItem[];
+  items: GalleryPhoto[];
   index: number | null;
   onChange: (i: number | null) => void;
 }) {
+  const { dict } = useI18n();
+  const t = dict.gallery;
   const [direction, setDirection] = useState(0);
   const [loadedId, setLoadedId] = useState<string | null>(null);
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -184,6 +190,9 @@ function Lightbox({
 
   if (!isClient) return null;
 
+  const navButton =
+    "absolute top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:border-ivory hover:bg-ivory hover:text-ink sm:flex";
+
   // Portalled to <body> so no transformed ancestor can trap the fixed overlay.
   return createPortal(
     <AnimatePresence>
@@ -191,23 +200,23 @@ function Lightbox({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Photo viewer"
-          className="fixed inset-0 z-90 flex flex-col bg-ink/95 backdrop-blur-xl"
+          aria-label={t.viewer}
+          className="fixed inset-0 z-90 flex flex-col bg-ink/96 text-ivory backdrop-blur-sm"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => onChange(null)}
         >
-          <div className="flex items-center justify-between px-5 py-4 text-sm text-sand" onClick={(e) => e.stopPropagation()}>
-            <span className="tabular-nums">
-              {index + 1} <span className="text-stone">/ {items.length}</span>
+          <div className="flex items-center justify-between px-5 py-4 text-sm" onClick={(e) => e.stopPropagation()}>
+            <span className="font-display text-lg tabular-nums">
+              {String(index + 1).padStart(2, "0")} <span className="text-ivory/50">/ {String(items.length).padStart(2, "0")}</span>
             </span>
             <button
               ref={closeRef}
               type="button"
               onClick={() => onChange(null)}
-              className="flex size-11 items-center justify-center rounded-full glass text-ivory"
-              aria-label="Close"
+              className="flex size-11 items-center justify-center rounded-full border border-ivory/25 transition-colors hover:border-ivory"
+              aria-label={t.close}
             >
               <X className="size-5" />
             </button>
@@ -219,23 +228,23 @@ function Lightbox({
                 key={item.id}
                 custom={direction}
                 variants={{
-                  enter: (d: number) => ({ x: d >= 0 ? "30%" : "-30%", opacity: 0, scale: 0.96 }),
-                  center: { x: 0, opacity: 1, scale: 1 },
-                  exit: (d: number) => ({ x: d >= 0 ? "-30%" : "30%", opacity: 0, scale: 0.96 }),
+                  enter: (d: number) => ({ x: d >= 0 ? "20%" : "-20%", opacity: 0 }),
+                  center: { x: 0, opacity: 1 },
+                  exit: (d: number) => ({ x: d >= 0 ? "-20%" : "20%", opacity: 0 }),
                 }}
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.6}
                 onDragEnd={onDragEnd}
-                className="absolute inset-0 mx-4 cursor-grab active:cursor-grabbing sm:mx-20"
+                className="absolute inset-0 mx-4 cursor-grab active:cursor-grabbing sm:mx-24"
                 onClick={(e) => e.stopPropagation()}
               >
                 {loadedId !== item.id && (
-                  <Loader2 className="absolute top-1/2 left-1/2 size-8 -translate-x-1/2 -translate-y-1/2 animate-spin text-gold-300" />
+                  <Loader2 className="absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2 animate-spin text-gold-soft" />
                 )}
                 <Image
                   src={src(item.id, 1800)}
@@ -255,8 +264,8 @@ function Lightbox({
                 e.stopPropagation();
                 go(-1);
               }}
-              className="absolute top-1/2 left-3 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full glass text-ivory transition-colors hover:text-gold-200 sm:flex"
-              aria-label="Previous photo"
+              className={cn(navButton, "left-5")}
+              aria-label={t.previous}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -266,17 +275,17 @@ function Lightbox({
                 e.stopPropagation();
                 go(1);
               }}
-              className="absolute top-1/2 right-3 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full glass text-ivory transition-colors hover:text-gold-200 sm:flex"
-              aria-label="Next photo"
+              className={cn(navButton, "right-5")}
+              aria-label={t.next}
             >
               <ChevronRight className="size-5" />
             </button>
           </div>
 
-          <div className="px-5 py-5 text-center" onClick={(e) => e.stopPropagation()}>
-            <p className="text-[0.65rem] font-semibold tracking-[0.3em] text-gold-300 uppercase">{item.category}</p>
-            <p className="mt-1 text-sm text-sand">{item.alt}</p>
-            <p className="mt-2 text-xs text-stone sm:hidden">Swipe to browse</p>
+          <div className="px-5 py-6 text-center" onClick={(e) => e.stopPropagation()}>
+            <p className="label text-gold-soft">{t.categories[item.category]}</p>
+            <p className="mt-2 text-sm text-sand">{item.alt}</p>
+            <p className="mt-2 text-xs text-stone sm:hidden">{t.swipe}</p>
           </div>
         </motion.div>
       )}
