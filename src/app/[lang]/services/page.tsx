@@ -5,9 +5,10 @@ import { getI18n } from "@/i18n/server";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/page-header";
 import { ServicesGrid } from "@/components/sections/services-grid";
-import { WhyUs } from "@/components/sections/why-us";
 import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
+import { Promises } from "@/components/sections/promises";
+import { SignatureStyles } from "@/components/sections/signature-styles";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/services">): Promise<Metadata> {
   const { lang } = await params;
@@ -35,7 +36,8 @@ export default async function ServicesPage() {
           <ServicesGrid />
         </div>
       </section>
-      <WhyUs />
+      <Promises />
+      <SignatureStyles />
       <Process />
       <CTA />
       <JsonLd

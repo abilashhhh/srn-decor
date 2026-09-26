@@ -20,6 +20,7 @@ import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
+import { Packages } from "@/components/sections/packages";
 
 export const dynamicParams = false;
 
@@ -60,6 +61,15 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   }));
 
   const heading = "eyebrow";
+  const range = ([a, b]: readonly [number, number, ...unknown[]]) =>
+    `${a.toLocaleString("en-IN")} – ${b.toLocaleString("en-IN")}`;
+  const { facts } = service;
+  const glance = [
+    { label: dict.facts.guests, value: range(facts.guests) },
+    { label: dict.facts.setup, value: format(dict.facts.hours, { range: range(facts.setupHours) }) },
+    { label: dict.facts.lead, value: format(dict.facts[facts.lead[2]], { range: range(facts.lead) }) },
+    { label: dict.facts.crew, value: format(dict.facts.people, { range: range(facts.crew) }) },
+  ];
 
   return (
     <>
@@ -83,6 +93,18 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               <p className="font-display text-[1.5rem] leading-[1.45] text-ink/90 sm:text-[1.9rem] sm:leading-snug ml:text-lg ml:leading-loose sm:ml:text-xl">
                 {service.description}
               </p>
+            </Reveal>
+
+            <Reveal delay={0.05}>
+              <h2 className={`${heading} mt-14`}>{dict.facts.title}</h2>
+              <dl className="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-4">
+                {glance.map((f) => (
+                  <div key={f.label} className="border-r border-b border-line px-4 py-5">
+                    <dt className="text-xs text-muted">{f.label}</dt>
+                    <dd className="mt-2 font-display text-xl leading-tight text-ink tabular-nums ml:text-base ml:font-medium">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </Reveal>
 
             <Reveal delay={0.1}>
@@ -149,6 +171,8 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           </Reveal>
         </div>
       </section>
+
+      <Packages service={service} />
 
       <section className="bg-cream py-20 sm:py-28">
         <div className="container-x">

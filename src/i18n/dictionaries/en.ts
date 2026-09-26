@@ -40,6 +40,11 @@ export const en = {
       description:
         "Plan your wedding, reception, birthday or corporate event with SRN Decorations, Palakkad. Call, WhatsApp or send an enquiry for ideas, availability and a quote.",
     },
+    about: {
+      title: "About us — Our story",
+      description:
+        "Meet SRN Decorations: a Palakkad team designing weddings, homes and festivals across Kerala with craft, tradition and calm on the day.",
+    },
     serviceTitle: "{service} in Palakkad",
     notFound: "Page not found",
   },
@@ -134,6 +139,60 @@ export const en = {
     sinceYear: "{year}",
     imageAlt: "Ornate stage with chandeliers decorated for a wedding",
     imageAlt2: "Marigold and jasmine garlands",
+    readStory: "Read our story",
+  },
+
+  styles: {
+    eyebrow: "Signature styles",
+    title: "Four moods,",
+    highlight: "endless ways to make them yours.",
+    description:
+      "Most celebrations begin with one of these. We then shape the colours, flowers and details around your family and your venue.",
+    palette: "Palette",
+    cta: "Plan in this style",
+  },
+
+  packages: {
+    eyebrow: "Packages",
+    title: "Three ways to",
+    highlight: "celebrate.",
+    description: "Indicative starting prices for {service}. Every package is tailored to you after a free consultation.",
+    popular: "Most chosen",
+    plus: ["", "Everything in Classic, plus", "Everything in Premium, plus"],
+    choose: "Enquire about {tier}",
+    note: "Prices depend on guest count, venue and flowers in season. You'll get a written, itemised quote.",
+  },
+
+  promises: {
+    eyebrow: "Our promise",
+    title: "With every booking,",
+    highlight: "without exception.",
+  },
+
+  facts: {
+    title: "At a glance",
+    guests: "Guests",
+    setup: "Setup time",
+    lead: "Book ahead",
+    crew: "Our crew",
+    hours: "{range} hours",
+    weeks: "{range} weeks",
+    months: "{range} months",
+    people: "{range} people",
+  },
+
+  aboutPage: {
+    eyebrow: "About us",
+    description: "A Palakkad team decorating weddings, homes and festivals across Kerala since {year}.",
+    signature: "— The SRN Decorations team",
+    numbersEyebrow: "In numbers",
+    valuesEyebrow: "What we believe",
+    valuesTitle: "Four things we",
+    valuesHighlight: "never compromise on.",
+    studioEyebrow: "Behind the scenes",
+    studioTitle: "The details",
+    studioHighlight: "you never see.",
+    studio: ["Flowers chosen fresh, the morning of", "Brass lamps, polished by hand", "Lighting tested before every event"],
   },
 
   services: {
@@ -303,6 +362,7 @@ export const en = {
     errorTitle: "We couldn't send your enquiry",
     errorFallback: "Please try WhatsApp instead.",
     prefill: "I used the budget estimator: {style} style, about {guests} guests — estimate {estimate}.",
+    prefillPackage: "I'm interested in the {tier} package for {service}.",
     errors: {
       nameRequired: "Please enter your name",
       nameTooLong: "Name is too long",

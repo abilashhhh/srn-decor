@@ -17,9 +17,9 @@ export function formatINR(value: number) {
   return inr.format(Math.round(value));
 }
 
-/** Link that opens WhatsApp chat with the business, optionally pre-filled. */
-export function whatsappLink(message?: string) {
-  const base = `https://wa.me/${siteConfig.whatsapp}`;
+/** Link that opens a WhatsApp chat (with the business by default), optionally pre-filled. */
+export function whatsappLink(message?: string, number: string = siteConfig.whatsapp) {
+  const base = `https://wa.me/${number}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 

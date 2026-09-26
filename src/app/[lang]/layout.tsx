@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Cormorant_Garamond, Manrope, Noto_Sans_Malayalam, Noto_Serif_Malayalam } from "next/font/google";
 import { Toaster } from "sonner";
 import "lenis/dist/lenis.css";
 import "../globals.css";
+import { fontVariables } from "../fonts";
 import { siteConfig } from "@/config/site";
 import { htmlLang, isLocale, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -13,35 +13,6 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { FloatingActions, ScrollProgress, SmoothScroll } from "@/components/layout/chrome";
 import { MotionProvider } from "@/components/ui/motion";
-
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const sans = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-// Malayalam glyphs fall back to these (see --font-sans / --font-display in globals.css).
-const serifMl = Noto_Serif_Malayalam({
-  subsets: ["malayalam"],
-  variable: "--font-noto-serif-ml",
-  display: "swap",
-  preload: false,
-});
-
-const sansMl = Noto_Sans_Malayalam({
-  subsets: ["malayalam"],
-  variable: "--font-noto-sans-ml",
-  display: "swap",
-  preload: false,
-});
 
 /** Only /en (served at plain URLs) and /ml exist; anything else is a 404. */
 export const dynamicParams = false;
@@ -91,7 +62,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html
       lang={htmlLang[lang]}
-      className={`${display.variable} ${sans.variable} ${serifMl.variable} ${sansMl.variable} antialiased`}
+      className={`${fontVariables} antialiased`}
     >
       <body>
         <I18nProvider locale={lang} dict={dict}>

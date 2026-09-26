@@ -5,6 +5,7 @@ import { absoluteUrl } from "@/lib/utils";
 
 const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; priority: number }[] = [
   { path: "/", changeFrequency: "monthly", priority: 1 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/services", changeFrequency: "monthly", priority: 0.9 },
   ...serviceSlugs.map((slug) => ({ path: `/services/${slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
   { path: "/gallery", changeFrequency: "weekly", priority: 0.8 },

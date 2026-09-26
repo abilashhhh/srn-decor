@@ -246,8 +246,87 @@ const highlightData: { title: Localized; text: Localized; icon: IconName }[] = [
   },
 ];
 
+/** The promise block on the Services page. */
+const promiseData: { title: Localized; text: Localized }[] = [
+  {
+    title: { en: "A free first consultation", ml: "സൗജന്യ ആദ്യ കൺസൾട്ടേഷൻ" },
+    text: {
+      en: "Ideas, a plan for your venue and honest advice — before you pay anything.",
+      ml: "പണം നൽകുന്നതിന് മുമ്പേ ആശയങ്ങളും വേദിക്കായുള്ള ഒരു പ്ലാനും സത്യസന്ധമായ ഉപദേശവും.",
+    },
+  },
+  {
+    title: { en: "A written, itemised quote", ml: "രേഖാമൂലമുള്ള വിശദമായ ക്വട്ടേഷൻ" },
+    text: {
+      en: "Every line priced up front. No surprises on the day.",
+      ml: "ഓരോ ഇനത്തിന്റെയും വില മുൻകൂട്ടി. അന്നേ ദിവസം അപ്രതീക്ഷിത ചാർജുകളില്ല.",
+    },
+  },
+  {
+    title: { en: "Ready before your guests", ml: "അതിഥികൾക്ക് മുമ്പേ തയ്യാർ" },
+    text: {
+      en: "Setup finishes well ahead of time, with a coordinator on site.",
+      ml: "സമയത്തിന് ഏറെ മുമ്പേ സെറ്റപ്പ് പൂർത്തിയാകും; സ്ഥലത്ത് ഒരു കോർഡിനേറ്ററും ഉണ്ടാകും.",
+    },
+  },
+  {
+    title: { en: "We clear up after", ml: "ശേഷമുള്ള വൃത്തിയാക്കലും ഞങ്ങൾ" },
+    text: {
+      en: "Dismantling and clean-up are always included.",
+      ml: "അഴിച്ചുമാറ്റലും വൃത്തിയാക്കലും എപ്പോഴും ഉൾപ്പെടുന്നു.",
+    },
+  },
+];
+
+/** "What we believe" on the About page. */
+const valueData: { title: Localized; text: Localized }[] = [
+  {
+    title: { en: "Craft, not clutter", ml: "അലങ്കോലമല്ല, കരവിരുത്" },
+    text: {
+      en: "Fewer, better things, placed with intention. Every garland and every light has a reason to be there.",
+      ml: "കുറച്ച്, എന്നാൽ മികച്ചവ — ലക്ഷ്യത്തോടെ ഒരുക്കിയവ. ഓരോ മാലയ്ക്കും ഓരോ വെളിച്ചത്തിനും അവിടെയുണ്ടാകാൻ ഒരു കാരണമുണ്ട്.",
+    },
+  },
+  {
+    title: { en: "Tradition, respected", ml: "പാരമ്പര്യത്തോട് ആദരവ്" },
+    text: {
+      en: "Rituals are never props. We learn each family's customs and honour them.",
+      ml: "ആചാരങ്ങൾ ഒരിക്കലും വെറും അലങ്കാരമല്ല. ഓരോ കുടുംബത്തിന്റെയും ചിട്ടകൾ മനസ്സിലാക്കി ഞങ്ങൾ അവയെ മാനിക്കുന്നു.",
+    },
+  },
+  {
+    title: { en: "Honest from the first call", ml: "ആദ്യ കോൾ മുതൽ സത്യസന്ധത" },
+    text: {
+      en: "Clear quotes, realistic advice and no hidden extras — ever.",
+      ml: "വ്യക്തമായ ക്വട്ടേഷൻ, പ്രായോഗികമായ ഉപദേശം, മറഞ്ഞിരിക്കുന്ന അധിക ചാർജുകൾ ഒരിക്കലുമില്ല.",
+    },
+  },
+  {
+    title: { en: "Calm on the day", ml: "അന്നേ ദിവസം ശാന്തത" },
+    text: {
+      en: "We arrive early, finish early and handle the surprises — so you don't have to.",
+      ml: "നേരത്തെയെത്തി, നേരത്തെ പൂർത്തിയാക്കി, അപ്രതീക്ഷിതമായതെല്ലാം ഞങ്ങൾ കൈകാര്യം ചെയ്യും — നിങ്ങൾ വിഷമിക്കേണ്ടതില്ല.",
+    },
+  },
+];
+
 /** TODO: edit to tell the real SRN Decorations story. */
-const aboutData: { title: Localized; highlight: Localized; paragraphs: Localized<string[]> } = {
+const aboutData: {
+  title: Localized;
+  highlight: Localized;
+  lead: Localized;
+  paragraphs: Localized<string[]>;
+  /** An extra paragraph for the About page. */
+  crew: Localized;
+} = {
+  lead: {
+    en: "We believe the most beautiful celebrations feel effortless — to the family, and to every guest who walks in.",
+    ml: "ഏറ്റവും മനോഹരമായ ആഘോഷങ്ങൾ അനായാസമായി തോന്നണം — കുടുംബത്തിനും, കടന്നുവരുന്ന ഓരോ അതിഥിക്കും. അതാണ് ഞങ്ങളുടെ വിശ്വാസം.",
+  },
+  crew: {
+    en: "Behind every event is a small, dedicated crew — designers, florists, electricians and set builders — who plan carefully, arrive early and stay until the last lamp is packed away.",
+    ml: "ഓരോ ഇവന്റിനും പിന്നിൽ ഡിസൈനർമാർ, ഫ്ലോറിസ്റ്റുകൾ, ഇലക്ട്രീഷ്യന്മാർ, സെറ്റ് നിർമ്മാതാക്കൾ എന്നിവരടങ്ങുന്ന ചെറുതെങ്കിലും അർപ്പണബോധമുള്ള ഒരു ടീമുണ്ട് — ശ്രദ്ധയോടെ പ്ലാൻ ചെയ്ത്, നേരത്തെയെത്തി, അവസാന വിളക്കും പാക്ക് ചെയ്യുന്നത് വരെ അവർ കൂടെയുണ്ടാകും.",
+  },
   title: { en: "Rooted in Palakkad.", ml: "പാലക്കാടിന്റെ മണ്ണിൽ വേരൂന്നി," },
   highlight: { en: "Crafted with heart.", ml: "ഹൃദയപൂർവം ഒരുക്കുന്നു." },
   paragraphs: {
@@ -295,6 +374,16 @@ export function getAbout(locale: Locale) {
   return {
     title: aboutData.title[locale],
     highlight: aboutData.highlight[locale],
+    lead: aboutData.lead[locale],
     paragraphs: aboutData.paragraphs[locale],
+    crew: aboutData.crew[locale],
   };
+}
+
+export function getPromises(locale: Locale) {
+  return promiseData.map((p) => ({ title: p.title[locale], text: p.text[locale] }));
+}
+
+export function getValues(locale: Locale) {
+  return valueData.map((v) => ({ title: v.title[locale], text: v.text[locale] }));
 }

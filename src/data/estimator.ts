@@ -35,18 +35,72 @@ export const estimatorTiers = [
     multiplier: 1,
     label: { en: "Classic", ml: "ക്ലാസിക്" },
     blurb: { en: "Elegant essentials, beautifully done", ml: "അത്യാവശ്യമായവ, മനോഹരമായി" },
+    includes: {
+      en: [
+        "Theme consultation",
+        "Stage or backdrop styling",
+        "Premium artificial florals",
+        "Entrance welcome board",
+        "Warm ambient lighting",
+        "Setup & clean-up",
+      ],
+      ml: [
+        "തീം കൺസൾട്ടേഷൻ",
+        "സ്റ്റേജ് / ബാക്ക്ഡ്രോപ്പ് അലങ്കാരം",
+        "പ്രീമിയം ആർട്ടിഫിഷ്യൽ പൂക്കൾ",
+        "പ്രവേശന സ്വാഗത ബോർഡ്",
+        "ഇളം ആംബിയന്റ് ലൈറ്റിംഗ്",
+        "സെറ്റപ്പും വൃത്തിയാക്കലും",
+      ],
+    },
   },
   {
     id: "premium",
     multiplier: 1.6,
     label: { en: "Premium", ml: "പ്രീമിയം" },
     blurb: { en: "Richer florals, lighting & detailing", ml: "കൂടുതൽ പൂക്കളും ലൈറ്റിംഗും മികവും" },
+    includes: {
+      en: [
+        "Mood board & design revisions",
+        "Fresh-flower accents",
+        "Entrance arch & aisle styling",
+        "Designer & fairy lighting",
+        "Photo corner",
+        "On-site coordinator",
+      ],
+      ml: [
+        "മൂഡ് ബോർഡും ഡിസൈൻ മാറ്റങ്ങളും",
+        "പുതുപ്പൂക്കളുടെ ചാരുത",
+        "പ്രവേശന കമാനവും ഇടനാഴി അലങ്കാരവും",
+        "ഡിസൈനർ & ഫെയറി ലൈറ്റിംഗ്",
+        "ഫോട്ടോ കോർണർ",
+        "സ്ഥലത്ത് ഒരു കോർഡിനേറ്റർ",
+      ],
+    },
   },
   {
     id: "royal",
     multiplier: 2.6,
     label: { en: "Royal", ml: "റോയൽ" },
     blurb: { en: "Statement installations, no compromises", ml: "ഗംഭീര ഇൻസ്റ്റലേഷനുകൾ, വിട്ടുവീഴ്ചയില്ലാതെ" },
+    includes: {
+      en: [
+        "Bespoke statement installations",
+        "Fresh florals throughout",
+        "Stage, lighting & sound design",
+        "A grand entry moment",
+        "Venue walkthrough",
+        "Full-day coordination team",
+      ],
+      ml: [
+        "പ്രത്യേകമായി രൂപകൽപ്പന ചെയ്ത ഇൻസ്റ്റലേഷനുകൾ",
+        "മുഴുവനും പുതുപ്പൂക്കൾ",
+        "സ്റ്റേജ്, ലൈറ്റിംഗ് & സൗണ്ട് ഡിസൈൻ",
+        "ഗംഭീരമായ ഒരു പ്രവേശന നിമിഷം",
+        "വേദി സന്ദർശനം",
+        "ദിവസം മുഴുവൻ ഏകോപന ടീം",
+      ],
+    },
   },
 ] as const;
 

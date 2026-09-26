@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cormorant_Garamond, Manrope, Noto_Sans_Malayalam, Noto_Serif_Malayalam } from "next/font/google";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { siteConfig } from "@/config/site";
 import { en } from "@/i18n/dictionaries/en";
 import { ml } from "@/i18n/dictionaries/ml";
@@ -14,16 +14,6 @@ import { buttonClass } from "@/components/ui/button";
  * its own fonts and speaks both languages.
  */
 
-const display = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-});
-const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
-const serifMl = Noto_Serif_Malayalam({ subsets: ["malayalam"], variable: "--font-noto-serif-ml", preload: false });
-const sansMl = Noto_Sans_Malayalam({ subsets: ["malayalam"], variable: "--font-noto-sans-ml", preload: false });
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: `404 — ${en.meta.notFound} | SRN Decorations`,
@@ -32,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${serifMl.variable} ${sansMl.variable} antialiased`}>
+    <html lang="en-IN" className={`${fontVariables} antialiased`}>
       <body>
         <main className="flex min-h-svh flex-col items-center justify-center px-5 py-16 text-center">
           <Link href="/" aria-label={en.common.homeLabel}>

@@ -3,7 +3,9 @@ import { siteConfig } from "@/config/site";
 import { getAbout } from "@/data/content";
 import { format } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
+import { ArrowRight } from "lucide-react";
 import { unsplash } from "@/lib/utils";
+import { SmartLink } from "@/components/ui/smart-link";
 import { Counter, ImageReveal, Parallax, Reveal, WordReveal } from "@/components/ui/motion";
 
 export async function About() {
@@ -76,6 +78,11 @@ export async function About() {
               </Reveal>
             ))}
           </dl>
+          <Reveal delay={0.2}>
+            <SmartLink href="/about" className="link-underline mt-10 inline-flex items-center gap-2 pb-0.5 text-sm font-medium text-ink">
+              {t.readStory} <ArrowRight className="size-4" />
+            </SmartLink>
+          </Reveal>
         </div>
       </div>
     </section>

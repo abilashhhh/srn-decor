@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/site";
 import { languageNames } from "@/i18n/config";
+import { isDatabaseConfigured } from "@/lib/db/client";
+import { saveEnquiry } from "@/lib/admin/enquiries";
 import { en } from "@/i18n/dictionaries/en";
 import { enquirySchema, enquiryToText, formatDate, type EnquiryInput } from "@/lib/enquiry";
 
@@ -15,6 +17,7 @@ const toText = (data: EnquiryInput) => enquiryToText(data, en.form.text);
  *   • Email via Resend      → RESEND_API_KEY + ENQUIRY_TO_EMAIL
  *   • Any webhook (Google Sheets Apps Script, Zapier, Make, Slack…)
  *                           → ENQUIRY_WEBHOOK_URL
+ *   • The admin portal's Enquiries inbox (whenever a database is available)
  * With nothing configured (local development) the enquiry is logged to
  * the server console.
  */
@@ -98,6 +101,13 @@ async function sendWebhook(data: EnquiryInput) {
   return "sent" as const;
 }
 
+/** Keeps a copy in the admin portal's Enquiries inbox. */
+async function storeEnquiry(data: EnquiryInput) {
+  if (!isDatabaseConfigured()) return "skipped" as const;
+  await saveEnquiry(data);
+  return "sent" as const;
+}
+
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (isRateLimited(ip)) {
@@ -128,7 +138,7 @@ export async function POST(request: Request) {
   // Honeypot filled in → almost certainly a bot. Pretend it worked.
   if (data.company) return NextResponse.json({ ok: true });
 
-  const results = await Promise.allSettled([sendEmail(data), sendWebhook(data)]);
+  const results = await Promise.allSettled([sendEmail(data), sendWebhook(data), storeEnquiry(data)]);
   const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
   const delivered = results.some((r) => r.status === "fulfilled" && r.value === "sent");
 

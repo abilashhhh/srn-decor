@@ -4,7 +4,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 /** Main navigation. Labels come from `nav` in the dictionaries. */
 export const navItems: { href: string; key: keyof Dictionary["nav"] }[] = [
   { href: "/", key: "home" },
-  { href: "/#about", key: "about" },
+  { href: "/about", key: "about" },
   { href: "/services", key: "services" },
   { href: "/gallery", key: "gallery" },
   { href: "/#estimate", key: "estimate" },

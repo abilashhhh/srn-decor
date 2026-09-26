@@ -21,6 +21,13 @@ type ServiceData = {
   gallery: string[];
   /** Indicative starting price in ₹ — TODO: confirm with real pricing. */
   startingFrom: number;
+  /** "At a glance" figures on the service page — TODO: confirm with your real numbers. */
+  facts: {
+    guests: [number, number];
+    setupHours: [number, number];
+    lead: [number, number, "weeks" | "months"];
+    crew: [number, number];
+  };
   /** Everything visitors read, in English and Malayalam. */
   copy: Localized<ServiceCopy>;
 };
@@ -35,6 +42,7 @@ export type Service = Omit<ServiceData, "copy"> &
 const serviceData: ServiceData[] = [
   {
     slug: "wedding-decorations",
+    facts: { guests: [200, 2000], setupHours: [6, 10], lead: [1, 3, "months"], crew: [10, 25] },
     icon: "gem",
     category: "weddings",
     image: "1587271636175-90d58cdad458",
@@ -94,6 +102,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "engagement-reception",
+    facts: { guests: [100, 1500], setupHours: [4, 8], lead: [3, 8, "weeks"], crew: [8, 18] },
     icon: "heart",
     category: "receptions",
     image: "1727430256509-0f897d6f4765",
@@ -153,6 +162,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "haldi-mehendi",
+    facts: { guests: [30, 400], setupHours: [3, 5], lead: [2, 4, "weeks"], crew: [4, 10] },
     icon: "flower",
     category: "haldi",
     image: "1744891471118-f74c0453cd21",
@@ -210,6 +220,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "birthday-theme-parties",
+    facts: { guests: [20, 300], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 8] },
     icon: "cake",
     category: "birthdays",
     image: "1741969494307-55394e3e4071",
@@ -269,6 +280,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "baby-shower-naming",
+    facts: { guests: [20, 200], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 6] },
     icon: "baby",
     category: "babyShowers",
     image: "1768776183122-95c7d3adbf3e",
@@ -321,6 +333,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "corporate-events",
+    facts: { guests: [50, 2000], setupHours: [6, 12], lead: [2, 6, "weeks"], crew: [8, 30] },
     icon: "briefcase",
     category: "corporate",
     image: "1511578314322-379afb476865",
@@ -378,6 +391,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "stage-lighting-sound",
+    facts: { guests: [100, 5000], setupHours: [5, 10], lead: [2, 4, "weeks"], crew: [6, 20] },
     icon: "lightbulb",
     category: "stage",
     image: "1470229722913-7c0e2dbbafd3",
@@ -435,6 +449,7 @@ const serviceData: ServiceData[] = [
   },
   {
     slug: "traditional-festival-decor",
+    facts: { guests: [20, 1000], setupHours: [2, 6], lead: [1, 3, "weeks"], crew: [3, 12] },
     icon: "lamp",
     category: "traditional",
     image: "1787295779632-0d3689d03b0a",

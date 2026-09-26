@@ -16,10 +16,12 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 | --- | --- |
 | `/` | Home: hero, about and stats, services, why us, process, budget estimator, gallery, testimonials, service areas, FAQ, call to action |
 | `/services` | All services |
-| `/services/[slug]` | One page per service (8 total), each with "what's included", starting price and a photo gallery |
+| `/services/[slug]` | One page per service (8 total): description, "at a glance" facts, signature touches, Classic / Premium / Royal packages with prices, what's included and a photo gallery |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
 | `/contact` | Enquiry form, contact cards and an embedded Google Map |
+| `/about` | Our story, values, the team behind the scenes, process and reviews |
 | 404 | A bilingual "page not found" page |
+| `/admin` | **Admin portal** (password-protected): inventory, availability, bookings and website enquiries — see below |
 
 **Interactive features**
 
@@ -28,6 +30,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 - **Enquiry form.** It validates input in the browser and again on the server, blocks spam with a hidden honeypot field and per-device rate limiting, and delivers by email and/or webhook. A "Send via WhatsApp" fallback is always available.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
 - **English and Malayalam.** A language switch in the header, menu and footer moves to the same page in the other language and remembers the choice. Every word on the site, including form errors and pre-filled WhatsApp messages, is translated.
+- **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal) with colour palettes; hover a name to see its photograph.
 - **Design.** A calm "kasavu" palette: warm ivory, ink and a single thread of antique gold, with Cormorant Garamond and Manrope (Noto Serif / Sans Malayalam for Malayalam). Motion is gentle: photo reveals, soft fades, subtle parallax, a slow hero slideshow and a process timeline that draws itself as you scroll.
 - **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
 - **Kerala touches:** an arched "temple doorway" photo frame, a kasavu gold-border motif, Malayalam accents on English pages, and a compass map of Palakkad service areas plotted by their real direction.
@@ -95,9 +98,57 @@ The site currently uses free Unsplash stock photos as **placeholders**. To use r
 
 ---
 
+## Admin portal
+
+Open **`/admin`** and sign in. It is built for phones as well as computers.
+
+| Section | What it does |
+| --- | --- |
+| **Dashboard** | Stock available today, what's out at events (and overdue), the next 14 days, low stock and new enquiries |
+| **Inventory** | Every item with quantity owned, available today, out at events and in repair. Search, filter, add, edit, archive. Each item has a photo and a full history. |
+| **Photos** | On an item, *Add photo* — take one with your phone or pick from the gallery. It's resized in the browser (to about 200–400 KB) before uploading. |
+| **Update stock** | On an item: *bought*, *damaged → repair*, *repaired*, *lost*, or a *stock count* that sets the total |
+| **Import / export** | Paste your list from Excel or Google Sheets, or upload a CSV. Items are matched by name, so re-importing updates quantities. Export downloads everything as a spreadsheet. |
+| **Availability** | What's free right now, tomorrow, this weekend or for any dates |
+| **Bookings** | Reserve stock for an event → *Mark as dispatched* when it leaves → *Mark as returned* and count what came back. Damaged pieces go to repair; missing pieces are removed from stock. Double-booking is blocked. |
+| **Enquiries** | Every website enquiry, with call / WhatsApp buttons, a status and notes. *Create booking* fills in a booking from the enquiry. |
+
+**Trying it out:** on an empty dashboard, *Try it with sample data* loads 31 example items (some with photos), 8 bookings and 6 enquiries. *Remove sample data* deletes exactly those rows and nothing you've added.
+
+**How availability is worked out:** available = owned − in repair − booked. Stock counts as booked while a reservation overlaps the dates, and from the moment it's dispatched until it's marked returned.
+
+### Setting it up
+
+- **On your computer:** just run `npm run dev` and open `http://localhost:3000/admin`. The password is `srn-admin` and the data lives in `data/srn.db` (not committed to git).
+- **When the site goes live:**
+  1. Set `ADMIN_PASSWORD` (and ideally `ADMIN_SESSION_SECRET`) in the hosting environment. Without a password the portal stays switched off.
+  2. Create a free database at [turso.tech](https://turso.tech), then set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Hosts like Vercel can't keep a local file, so this step is needed there. On your own server with a disk you can use `TURSO_DATABASE_URL=file:data/srn.db` instead.
+  3. Tables are created automatically on first use.
+
+The portal is excluded from search engines. Everyone shares one password; changing it signs everyone out.
+
+### The database
+
+The admin portal uses **libSQL** — SQLite, extended by [Turso](https://turso.tech) so it can also run as a hosted database. The same code talks to a local file during development and to Turso in production (`src/lib/db/client.ts`). Tables are created, and new columns added, automatically when the app starts.
+
+| Table | Holds |
+| --- | --- |
+| `items` | Each stock item: name, category, unit, quantity owned, in repair, minimum to keep, location, notes, archived |
+| `item_images` | One photo per item (stored in the database, so it works on any host) |
+| `bookings` | Events stock is reserved for: dates, client, venue, status (reserved → out → returned, or cancelled) |
+| `booking_items` | Which items and how many each booking uses, and what came back (returned / damaged) |
+| `stock_movements` | The history log: every purchase, repair, loss, stock count, dispatch and return |
+| `enquiries` | Website enquiries with status and notes |
+
+- **Look inside it locally:** `sqlite3 data/srn.db` (built into macOS), or open `data/srn.db` in [DB Browser for SQLite](https://sqlitebrowser.org).
+- **In production:** the Turso dashboard, or `turso db shell <database-name>`.
+- **Back up:** download a copy of `data/srn.db` (local), or use Turso's built-in point-in-time restore. *Inventory → Export* also gives you the stock list as a spreadsheet.
+
+---
+
 ## Receiving enquiries
 
-The contact form posts to `/api/enquiry`. Copy `.env.example` to `.env.local` and set up **at least one** of these:
+The contact form posts to `/api/enquiry`. Every enquiry is saved to the admin portal's **Enquiries** inbox (once a database is set up). You can also have them emailed or sent to a spreadsheet. Copy `.env.example` to `.env.local` and set up any of these:
 
 **Email (Resend)**
 1. Create a free account at [resend.com](https://resend.com) and generate an API key.
@@ -119,7 +170,7 @@ The contact form posts to `/api/enquiry`. Copy `.env.example` to `.env.local` an
 2. Choose **Deploy → New deployment → Web app**, set "Who has access" to **Anyone**, and copy the URL.
 3. Set `ENQUIRY_WEBHOOK_URL` to that URL.
 
-During local development, enquiries are also printed to the terminal. In production, if nothing is configured, the form shows an error and offers WhatsApp instead, so leads are never silently lost.
+During local development, enquiries are also printed to the terminal. In production, if no database, email or webhook is configured, the form shows an error and offers WhatsApp instead, so leads are never silently lost.
 
 ---
 
@@ -154,6 +205,9 @@ Replace everything marked `TODO` in the code:
 - [ ] Have a native speaker **proofread the Malayalam** (`src/i18n/dictionaries/ml.ts` and the `ml:` text in `src/data/`)
 - [ ] Set up **enquiry delivery** (Resend and/or Google Sheets)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the live domain
+- [ ] Admin portal: set `ADMIN_PASSWORD`, and a Turso database (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`)
+- [ ] Confirm the **package prices** (they follow the estimator's Classic / Premium / Royal multipliers) and the **"at a glance" facts** in `services.ts`
+- [ ] Replace the placeholder "behind the scenes" photos on the About page
 
 ---
 
@@ -168,6 +222,8 @@ src/
 │  │  ├─ page.tsx            # Home
 │  │  ├─ services/           # /services and /services/[slug]
 │  │  └─ gallery/ contact/   # /gallery, /contact
+│  ├─ admin/                 # Admin portal (login, dashboard, inventory, bookings…)
+│  │  └─ actions.ts          # Server actions: every change goes through here
 │  ├─ global-not-found.tsx   # Bilingual 404 page
 │  ├─ api/enquiry/route.ts   # Enquiry form backend
 │  ├─ opengraph-image.tsx    # Auto-generated social share image
@@ -179,10 +235,14 @@ src/
 │  ├─ sections/              # Page sections (hero, estimator, FAQ…)
 │  ├─ gallery/               # Gallery grid + lightbox
 │  ├─ forms/                 # Enquiry form
+│  ├─ admin/                 # Admin shell, forms and building blocks
 │  └─ ui/                    # Buttons, motion helpers, icons, logo…
 ├─ config/site.ts            # ← Business details (edit me)
 ├─ data/                     # ← Content (edit me)
-└─ lib/                      # Helpers: validation, SEO, smooth scroll, utils
+└─ lib/
+   ├─ admin/                 # Inventory, bookings, enquiries, sign-in
+   ├─ db/client.ts           # Database connection and tables
+   └─ …                      # Validation, SEO, dates, smooth scroll, utils
 ```
 
 ---

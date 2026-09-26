@@ -11,6 +11,7 @@ import { Marquee } from "@/components/sections/marquee";
 import { About } from "@/components/sections/about";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { WhyUs } from "@/components/sections/why-us";
+import { SignatureStyles } from "@/components/sections/signature-styles";
 import { Process } from "@/components/sections/process";
 import { EstimatorSection } from "@/components/sections/estimator-section";
 import { Testimonials } from "@/components/sections/testimonials";
@@ -65,6 +66,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <SignatureStyles />
       <WhyUs />
       <Process />
       <EstimatorSection />

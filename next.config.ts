@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
     // The root layout lives in app/[lang], so the site-wide 404 is
     // app/global-not-found.tsx (see the Next.js not-found docs).
     globalNotFound: true,
+    // Item photos are shrunk in the browser before upload; this leaves
+    // room for the rare photo that has to be sent as-is.
+    serverActions: { bodySizeLimit: "4mb" },
   },
   images: {
     // Placeholder photos come from Unsplash. Once you switch to your own

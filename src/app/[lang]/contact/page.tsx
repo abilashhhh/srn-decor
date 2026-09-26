@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { estimatorTiers } from "@/data/estimator";
 import { getService } from "@/data/services";
 import { format, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -32,11 +33,17 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   const guests = Number(param(sp.guests));
   const estimate = param(sp.estimate);
   const style = param(sp.style);
+  const tier = estimatorTiers.find((x) => x.id === param(sp.package));
 
   const defaults: EnquiryDefaults = {
     eventType: service?.title,
     guests: Number.isFinite(guests) && guests > 0 ? guestBucket(guests, dict.form.guestOptions) : undefined,
-    message: estimate && style ? format(dict.form.prefill, { style, guests, estimate }) : undefined,
+    message:
+      estimate && style
+        ? format(dict.form.prefill, { style, guests, estimate })
+        : tier && service
+          ? format(dict.form.prefillPackage, { tier: tier.label[locale], service: service.title })
+          : undefined,
   };
 
   return (

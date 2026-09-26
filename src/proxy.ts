@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/i18n/config";
+import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin/session";
 
 /**
  * Language routing.
@@ -10,10 +11,14 @@ import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/i18n/config";
  *
  * Visitors who picked Malayalam with the language switch (which sets a
  * cookie) are sent to the Malayalam version of plain English URLs.
+ *
+ * /admin is not translated, and needs a signed-in session (see lib/admin).
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split("/")[1];
+
+  if (first === "admin") return adminGate(request);
 
   if (isLocale(first)) {
     if (first !== defaultLocale) return NextResponse.next();
@@ -32,6 +37,22 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${defaultLocale}${pathname}`;
   return NextResponse.rewrite(url);
+}
+
+async function adminGate(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const signedIn = await verifySessionToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  let response: NextResponse;
+  if (signedIn || pathname === "/admin/login") {
+    response = NextResponse.next();
+  } else {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    url.search = pathname === "/admin" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    response = NextResponse.redirect(url);
+  }
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
 }
 
 export const config = {
