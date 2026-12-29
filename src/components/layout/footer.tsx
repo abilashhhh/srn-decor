@@ -61,7 +61,7 @@ export async function Footer() {
             )}
           </div>
 
-          <div className="lg:col-span-3 xl:col-span-2">
+          <div className="lg:col-span-2">
             <h2 className={heading}>{dict.footer.explore}</h2>
             <ul className="mt-4 space-y-0.5">
               {[...navItems, ...extraItems].map((item) => (
@@ -87,7 +87,7 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-2 xl:col-span-3">
+          <div className="sm:col-span-2 lg:col-span-3">
             <h2 className={heading}>{dict.footer.contact}</h2>
             <ul className="mt-5 space-y-4">
               {has.phone && (
