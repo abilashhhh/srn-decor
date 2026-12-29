@@ -1,10 +1,8 @@
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { getServices, type Service } from "@/data/services";
-import { format } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { cn, formatINR, photo } from "@/lib/utils";
+import { cn, photo } from "@/lib/utils";
 import { SmartLink } from "@/components/ui/smart-link";
 
 /** Desktop composition for the eight services: one tall lead photo, then mixed widths. */
@@ -54,7 +52,6 @@ export async function ServicesGrid({
             <ServiceCard
               service={service}
               cta={dict.services.exploreOne}
-              price={siteConfig.confirmed.prices ? format(dict.services.from, { price: formatINR(service.startingFrom) }) : undefined}
               sizes={`(min-width: 1024px) ${cell.sizes}, (min-width: 640px) 50vw, 82vw`}
               lead={cell.lead}
               className={related ? "aspect-4/5" : cn("aspect-4/5 lg:aspect-auto lg:h-full", i > 0 && "sm:aspect-3/2", i === 7 && "sm:aspect-21/9")}
@@ -69,14 +66,12 @@ export async function ServicesGrid({
 function ServiceCard({
   service,
   cta,
-  price,
   sizes,
   lead,
   className,
 }: {
   service: Service;
   cta: string;
-  price?: string;
   sizes: string;
   lead?: boolean;
   className?: string;
@@ -97,7 +92,6 @@ function ServiceCard({
       <span className="block w-full p-5 sm:p-6">
         <span className={cn("t-h3 block", lead && "lg:text-[2.35rem] lg:ml:text-[1.6rem]")}>{service.title}</span>
         <span className="mt-1.5 block max-w-md text-[0.9375rem] leading-relaxed text-on-band/90 lg:line-clamp-2">{service.short}</span>
-        {price && <span className="mt-1.5 block text-[0.9375rem] font-semibold">{price}</span>}
         <span className="relative mt-4 flex items-center gap-2 pt-3 text-sm font-semibold text-band-accent">
           {/* A gold line draws across on hover */}
           <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-on-band/25" />

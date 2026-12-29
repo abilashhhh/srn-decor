@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { homeGallery } from "@/data/gallery";
 import { getServices } from "@/data/services";
 import { isLocale } from "@/i18n/config";
@@ -12,6 +13,7 @@ import { About } from "@/components/sections/about";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { SignatureStyles } from "@/components/sections/signature-styles";
 import { DesignerTeaser } from "@/components/sections/designer-teaser";
+import { AllWork } from "@/components/sections/all-work";
 import { Packages } from "@/components/sections/packages";
 import { EstimatorSection } from "@/components/sections/estimator-section";
 import { EventsSection } from "@/components/sections/events-list";
@@ -75,8 +77,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <EstimatorSection />
-      <Packages />
+      <AllWork />
+      {siteConfig.show.estimator && <EstimatorSection />}
+      {siteConfig.show.packages && <Packages />}
       <Process />
       <Testimonials />
       <ServiceAreas />

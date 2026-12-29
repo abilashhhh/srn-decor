@@ -1,4 +1,5 @@
 import type { IconName } from "@/components/ui/icon";
+import { siteConfig } from "@/config/site";
 import type { Locale, Localized } from "@/i18n/config";
 
 /**
@@ -31,8 +32,8 @@ const faqData: { q: Localized; a: Localized }[] = [
   {
     q: { en: "Which areas do you serve?", ml: "ഏതൊക്കെ സ്ഥലങ്ങളിൽ നിങ്ങൾ സേവനം നൽകുന്നു?" },
     a: {
-      en: "We're based in Palakkad and regularly work across Palakkad district — Ottapalam, Shoranur, Chittur, Alathur, Mannarkkad, Pattambi, Nemmara and more — as well as Thrissur, Malappuram and Coimbatore. Destination events elsewhere in Kerala are welcome too.",
-      ml: "പാലക്കാട് ആസ്ഥാനമായി, ഒറ്റപ്പാലം, ഷൊർണൂർ, ചിറ്റൂർ, ആലത്തൂർ, മണ്ണാർക്കാട്, പട്ടാമ്പി, നെന്മാറ തുടങ്ങി പാലക്കാട് ജില്ലയിലുടനീളവും തൃശ്ശൂർ, മലപ്പുറം, കോയമ്പത്തൂർ എന്നിവിടങ്ങളിലും ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കുന്നു. കേരളത്തിലെ മറ്റിടങ്ങളിലെ ഡെസ്റ്റിനേഷൻ ഇവന്റുകളും സ്വാഗതം.",
+      en: "We're based in Chittilamchery, Palakkad district, and regularly work across Palakkad district — Ottapalam, Shoranur, Chittur, Alathur, Mannarkkad, Pattambi, Nemmara and more — as well as Thrissur, Malappuram and Coimbatore. Destination events elsewhere in Kerala are welcome too.",
+      ml: "പാലക്കാട് ജില്ലയിലെ ചിറ്റിലഞ്ചേരി ആസ്ഥാനമായി, ഒറ്റപ്പാലം, ഷൊർണൂർ, ചിറ്റൂർ, ആലത്തൂർ, മണ്ണാർക്കാട്, പട്ടാമ്പി, നെന്മാറ തുടങ്ങി പാലക്കാട് ജില്ലയിലുടനീളവും തൃശ്ശൂർ, മലപ്പുറം, കോയമ്പത്തൂർ എന്നിവിടങ്ങളിലും ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കുന്നു. കേരളത്തിലെ മറ്റിടങ്ങളിലെ ഡെസ്റ്റിനേഷൻ ഇവന്റുകളും സ്വാഗതം.",
     },
   },
   {
@@ -80,32 +81,33 @@ const faqData: { q: Localized; a: Localized }[] = [
 ];
 
 /**
- * Towns we serve. `km` is the distance by road from Palakkad town, and the
+ * Towns we serve. The first one is our own place;
+ * `km` is the distance by road from there, and the
  * matching road is drawn from data/map-geometry.json (routed on
  * OpenStreetMap data). `major` towns are labelled on the map at every size.
  */
 export type Town = { id: string; name: Localized; at: [lng: number, lat: number]; km: number; major?: boolean };
 
 export const towns: Town[] = [
-  { id: "palakkad", name: { en: "Palakkad Town", ml: "പാലക്കാട് ടൗൺ" }, at: [76.6548, 10.7867], km: 0, major: true },
-  { id: "olavakkode", name: { en: "Olavakkode", ml: "ഒലവക്കോട്" }, at: [76.639, 10.797], km: 3 },
-  { id: "kalmandapam", name: { en: "Kalmandapam", ml: "കൽമണ്ഡപം" }, at: [76.668, 10.777], km: 3 },
-  { id: "malampuzha", name: { en: "Malampuzha", ml: "മലമ്പുഴ" }, at: [76.684, 10.831], km: 7 },
-  { id: "kanjikode", name: { en: "Kanjikode", ml: "കഞ്ചിക്കോട്" }, at: [76.7501, 10.7983], km: 13 },
-  { id: "chittur", name: { en: "Chittur", ml: "ചിറ്റൂർ" }, at: [76.747, 10.699], km: 20, major: true },
-  { id: "kollengode", name: { en: "Kollengode", ml: "കൊല്ലങ്കോട്" }, at: [76.6974, 10.6125], km: 25 },
-  { id: "nemmara", name: { en: "Nemmara", ml: "നെന്മാറ" }, at: [76.6014, 10.5939], km: 28, major: true },
-  { id: "chittilamchery", name: { en: "Chittilamchery", ml: "ചിറ്റിലഞ്ചേരി" }, at: [76.5546, 10.6005], km: 35 },
-  { id: "alathur", name: { en: "Alathur", ml: "ആലത്തൂർ" }, at: [76.5436, 10.6459], km: 26, major: true },
-  { id: "vadakkencherry", name: { en: "Vadakkencherry", ml: "വടക്കഞ്ചേരി" }, at: [76.48, 10.592], km: 34 },
-  { id: "ottapalam", name: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" }, at: [76.3772, 10.7732], km: 35, major: true },
-  { id: "shoranur", name: { en: "Shoranur", ml: "ഷൊർണൂർ" }, at: [76.27, 10.762], km: 50 },
-  { id: "pattambi", name: { en: "Pattambi", ml: "പട്ടാമ്പി" }, at: [76.195, 10.806], km: 66, major: true },
-  { id: "cherpulassery", name: { en: "Cherpulassery", ml: "ചെർപ്പുളശ്ശേരി" }, at: [76.311, 10.877], km: 44 },
-  { id: "mannarkkad", name: { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" }, at: [76.461, 10.992], km: 37, major: true },
-  { id: "thrissur", name: { en: "Thrissur", ml: "തൃശ്ശൂർ" }, at: [76.2144, 10.5276], km: 67, major: true },
-  { id: "malappuram", name: { en: "Malappuram", ml: "മലപ്പുറം" }, at: [76.074, 11.051], km: 81, major: true },
-  { id: "coimbatore", name: { en: "Coimbatore", ml: "കോയമ്പത്തൂർ" }, at: [76.9558, 11.0168], km: 56, major: true },
+  { id: "chittilamchery", name: { en: "Chittilamchery", ml: "ചിറ്റിലഞ്ചേരി" }, at: [siteConfig.geo.lng, siteConfig.geo.lat], km: 0, major: true },
+  { id: "nemmara", name: { en: "Nemmara", ml: "നെന്മാറ" }, at: [76.6014, 10.5939], km: 6 },
+  { id: "alathur", name: { en: "Alathur", ml: "ആലത്തൂർ" }, at: [76.5436, 10.6459], km: 8 },
+  { id: "vadakkencherry", name: { en: "Vadakkencherry", ml: "വടക്കഞ്ചേരി" }, at: [76.48, 10.592], km: 10 },
+  { id: "kollengode", name: { en: "Kollengode", ml: "കൊല്ലങ്കോട്" }, at: [76.6974, 10.6125], km: 18 },
+  { id: "chittur", name: { en: "Chittur", ml: "ചിറ്റൂർ" }, at: [76.747, 10.699], km: 32, major: true },
+  { id: "kalmandapam", name: { en: "Kalmandapam", ml: "കൽമണ്ഡപം" }, at: [76.668, 10.777], km: 33 },
+  { id: "palakkad", name: { en: "Palakkad Town", ml: "പാലക്കാട് ടൗൺ" }, at: [76.6548, 10.7867], km: 34, major: true },
+  { id: "olavakkode", name: { en: "Olavakkode", ml: "ഒലവക്കോട്" }, at: [76.639, 10.797], km: 35 },
+  { id: "malampuzha", name: { en: "Malampuzha", ml: "മലമ്പുഴ" }, at: [76.684, 10.831], km: 40 },
+  { id: "kanjikode", name: { en: "Kanjikode", ml: "കഞ്ചിക്കോട്" }, at: [76.7501, 10.7983], km: 42 },
+  { id: "ottapalam", name: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" }, at: [76.3772, 10.7732], km: 42, major: true },
+  { id: "thrissur", name: { en: "Thrissur", ml: "തൃശ്ശൂർ" }, at: [76.2144, 10.5276], km: 42, major: true },
+  { id: "shoranur", name: { en: "Shoranur", ml: "ഷൊർണൂർ" }, at: [76.27, 10.762], km: 49 },
+  { id: "cherpulassery", name: { en: "Cherpulassery", ml: "ചെർപ്പുളശ്ശേരി" }, at: [76.311, 10.877], km: 58 },
+  { id: "pattambi", name: { en: "Pattambi", ml: "പട്ടാമ്പി" }, at: [76.195, 10.806], km: 61, major: true },
+  { id: "mannarkkad", name: { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" }, at: [76.461, 10.992], km: 70, major: true },
+  { id: "coimbatore", name: { en: "Coimbatore", ml: "കോയമ്പത്തൂർ" }, at: [76.9558, 11.0168], km: 84, major: true },
+  { id: "malappuram", name: { en: "Malappuram", ml: "മലപ്പുറം" }, at: [76.074, 11.051], km: 96, major: true },
 ];
 
 const processStepData: { title: Localized; text: Localized; icon: IconName }[] = [

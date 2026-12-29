@@ -31,6 +31,9 @@ export async function DesignerTeaser() {
             {t.teaserTitle} {t.teaserHighlight}
           </h2>
           <p className="mt-5 text-[1.0625rem] text-fg-2 ml:text-base">{t.teaserText}</p>
+          <p className="mt-4 border-l-2 border-gold pl-4 text-[0.9375rem] text-fg-2">
+            <strong className="font-semibold text-fg">{t.funTitle}.</strong> {t.fun}
+          </p>
           <SmartLink href="/design-your-stage" className={buttonClass({ size: "lg", className: "mt-8" })}>
             {t.open} <ArrowRight className="size-4.5" aria-hidden />
           </SmartLink>

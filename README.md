@@ -14,11 +14,11 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 | Route | What's there |
 | --- | --- |
-| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, budget estimator, packages, process, map, FAQ, call to action |
+| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, all kinds of work, process, map, FAQ, call to action |
 | `/services` | All services |
-| `/services/[slug]` | One page per service (8 total): description, signature touches, packages, what's included and a photo gallery |
-| `/packages` | Classic, Premium and Royal, and the budget estimator |
-| `/design-your-stage` | Stage designer: style, colours, size, flowers and pieces drawn to scale, with an indicative price |
+| `/services/[slug]` | One page per service (8 total): description, signature touches, what's included and a photo gallery |
+| `/packages` | Switched off: leads to `/services`. Classic, Premium, Royal and the budget estimator come back with `show` in `src/config/site.ts` |
+| `/design-your-stage` | Stage designer: style, colours, size, flowers and 25 pieces drawn to scale. Marked as just for fun, with no prices |
 | `/events`, `/events/[slug]` | Real events. Hidden until there is one in `src/data/events.ts` |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
 | `/contact` | Enquiry form, contact details and the map of towns served |
@@ -28,15 +28,15 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 **Interactive features**
 
-- **Budget estimator.** Visitors choose the event type, number of guests, décor style and add-ons, and see a live price range. They can send it straight to WhatsApp or carry it into the contact form.
+- **Budget estimator (switched off).** Visitors choose the event type, number of guests, décor style and add-ons, and see a live price range. They can send it straight to WhatsApp or carry it into the contact form.
 - **Quick availability check** in the hero section. It carries the event, date and guest count to WhatsApp (or to the enquiry form while no WhatsApp number is set). It never says whether a date is free.
 - **Enquiry form.** It validates input in the browser and again on the server, blocks spam with a hidden honeypot field and per-device rate limiting, and delivers by email and/or webhook. A "Send via WhatsApp" fallback is always available.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
 - **English and Malayalam.** A language switch in the header, menu and footer moves to the same page in the other language and remembers the choice. Every word on the site, including form errors and pre-filled WhatsApp messages, is translated.
 - **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal), each opening in the stage designer.
 - **Design.** Forest green, champagne gold and warm ivory, in a light and a dark theme, on the website and in the admin portal. The site follows the visitor's device setting until they use the sun/moon button. Headings are Cormorant Garamond (Noto Serif Malayalam) and text is Manrope (Noto Sans Malayalam).
-- **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
-- **Real map.** Palakkad district in 3D with the actual roads to each town served. It uses MapLibre with free OpenStreetMap data (OpenFreeMap tiles and AWS terrain tiles), so there is no API key. A drawing of the same map shows until it loads. Towns are in `src/data/content.ts`; roads and the district outline are in `src/data/map-geometry.json`.
+- **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, and Malayalam type sizes tuned for small screens.
+- **Real map.** Palakkad district in 3D with the actual roads from our place in Chittilamchery to each town served. It uses MapLibre with free OpenStreetMap data (OpenFreeMap tiles and AWS terrain tiles), so there is no API key. A drawing of the same map shows until it loads. Towns are in `src/data/content.ts`; roads and the district outline are in `src/data/map-geometry.json`.
 - **Kasavu and pookalam details** in the background, drawn in CSS and SVG.
 
 **SEO and quality**
@@ -77,7 +77,7 @@ Nearly everything can be changed without touching the components.
 
 | What | File |
 | --- | --- |
-| Phone, WhatsApp, email, address, hours, social links, Google profile, stats, year founded, and `confirmed` (what may be shown) | `src/config/site.ts` |
+| Phone, WhatsApp, email, address, hours, social links, Google profile, stats, year founded, `show` (sections switched on or off) and `confirmed` (what may be shown) | `src/config/site.ts` |
 | Services: text, prices, photos, what's included | `src/data/services.ts` |
 | Gallery photos and descriptions | `src/data/gallery.ts` |
 | Reviews, FAQs, towns served, process steps, highlights, about text | `src/data/content.ts` |
@@ -207,13 +207,12 @@ Details that aren't confirmed are hidden from visitors, not filled with samples.
 - [ ] **Instagram / Facebook / YouTube** links (links left empty are hidden)
 - [ ] **Your own photos** instead of the Unsplash placeholders. Showing stock photos as your own work would mislead customers.
 - [ ] **Genuine client reviews** (with permission) in `src/data/content.ts`
-- [ ] Real **starting prices** in `services.ts` and **estimator prices** in `estimator.ts`
 - [ ] Check the **About** story and **FAQ** answers (especially payment terms)
 - [ ] Have a native speaker **proofread the Malayalam** (`src/i18n/dictionaries/ml.ts` and the `ml:` text in `src/data/`)
 - [ ] Set up **enquiry delivery** (Resend and/or Google Sheets)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the live domain
 - [ ] Admin portal: set `ADMIN_PASSWORD`, and a Turso database (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`)
-- [ ] Confirm the **prices** and the **"at a glance" facts** in `services.ts`, then set `confirmed.prices` and `confirmed.facts` to `true` in `site.ts`. Until then packages say "Contact for Pricing" and estimates are marked as trial figures.
+- [ ] Confirm the **"at a glance" facts** in `services.ts`, then set `confirmed.facts` to `true` in `site.ts`
 - [ ] Replace the placeholder "behind the scenes" photos on the About page
 
 ---

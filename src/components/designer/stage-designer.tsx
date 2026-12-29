@@ -1,30 +1,28 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { ArrowRight, Check, PartyPopper, RotateCcw, Shuffle } from "lucide-react";
 import {
   backdropIds,
   colours,
-  designAddons,
   drapeColours,
   flowerColours,
   flowerKinds,
   heightRange,
-  pieceIds,
+  pieceGroups,
   presets,
+  surprise,
+  togglePiece,
   widthRange,
   type ColourId,
-  type PieceId,
   type StageDesign,
 } from "@/data/designer";
-import { estimate, estimatorEvents, guestRange } from "@/data/estimator";
+import { estimatorEvents } from "@/data/estimator";
 import type { DecorStyle, DecorStyleId } from "@/data/styles";
 import { format } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
-import { cn, formatINR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { StageDrawing } from "@/components/designer/stage-drawing";
-import { AnimatedINR } from "@/components/sections/estimator";
 import { SmartLink } from "@/components/ui/smart-link";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
@@ -64,13 +62,6 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
   const [eventId, setEventId] = useState(designEvents[0].id);
 
   const set = (change: Partial<StageDesign>) => setDesign((d) => ({ ...d, ...change }));
-  const togglePiece = (p: PieceId) =>
-    set({ pieces: design.pieces.includes(p) ? design.pieces.filter((x) => x !== p) : pieceIds.filter((x) => x === p || design.pieces.includes(x)) });
-
-  const addons = designAddons(design);
-  const guests = guestRange.default;
-  const price = estimate({ eventId, tierId: "premium", guests, addons });
-  const priceText = `${formatINR(price.low)} – ${formatINR(price.high)}`;
 
   const names = {
     style: styles.find((s) => s.id === design.style)!.name,
@@ -80,12 +71,10 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
     drape: t.colours[design.drape],
     flowerColour: t.colours[design.flower],
     flowers: t.flowerKinds[design.flowers],
-    items: design.pieces.map((p) => t.items[p]).join(", ") || dict.estimator.none,
-    estimate: priceText,
+    items: design.pieces.map((p) => t.items[p]).join(", ") || t.none,
   };
   const message = format(t.message, names);
-  const contactHref = `/contact?${new URLSearchParams({ service: price.event.service, message })}`;
-  const estimatorHref = `/packages?${new URLSearchParams({ event: eventId, guests: String(guests), addons: addons.join(",") })}#estimate`;
+  const contactHref = `/contact?${new URLSearchParams({ service: designEvents.find((e) => e.id === eventId)!.service, message })}`;
 
   const swatches = (list: ColourId[], value: ColourId, key: "drape" | "flower") =>
     list.map((id) => (
@@ -103,7 +92,7 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
         style={{ background: colours[id] }}
       >
         {value === id && (
-          <Check className={cn("size-4.5", ["maroon", "green", "brown", "red"].includes(id) ? "text-white" : "text-[#252522]")} strokeWidth={2.5} aria-hidden />
+          <Check className={cn("size-4.5", ["maroon", "green", "brown", "red", "purple", "navy", "orange"].includes(id) ? "text-white" : "text-[#252522]")} strokeWidth={2.5} aria-hidden />
         )}
       </button>
     ));
@@ -143,6 +132,16 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
       </div>
 
       <div className="space-y-8 rounded-3xl bg-surface p-6 sm:p-8">
+        <div className="flex gap-3.5 rounded-2xl border border-gold/60 bg-page p-4">
+          <PartyPopper className="mt-0.5 size-5 shrink-0 text-gold-ink" strokeWidth={1.6} aria-hidden />
+          <p className="text-[0.9375rem] leading-normal text-fg-2">
+            <strong className="block font-semibold text-fg">{t.funTitle}</strong>
+            {t.fun}
+          </p>
+        </div>
+        <button type="button" onClick={() => setDesign(surprise(design.style))} className={buttonClass({ variant: "outline", className: "w-full" })}>
+          <Shuffle className="size-4" aria-hidden /> {t.surprise}
+        </button>
         <Group title={t.style}>
           {styles.map((s) => (
             <Chip key={s.id} on={design.style === s.id} onClick={() => setDesign(presets[s.id])}>
@@ -170,13 +169,15 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
           ))}
         </Group>
         {design.flowers !== "none" && <Group title={t.flowerColour}>{swatches(flowerColours, design.flower, "flower")}</Group>}
-        <Group title={t.pieces}>
-          {pieceIds.map((id) => (
-            <Chip key={id} on={design.pieces.includes(id)} onClick={() => togglePiece(id)}>
-              {t.items[id]}
-            </Chip>
-          ))}
-        </Group>
+        {pieceGroups.map((g) => (
+          <Group key={g.id} title={t.groups[g.id]}>
+            {g.pieces.map((id) => (
+              <Chip key={id} on={design.pieces.includes(id)} onClick={() => set({ pieces: togglePiece(design.pieces, id) })}>
+                {t.items[id]}
+              </Chip>
+            ))}
+          </Group>
+        ))}
         <Group title={t.event}>
           {designEvents.map((e) => (
             <Chip key={e.id} on={eventId === e.id} onClick={() => setEventId(e.id)}>
@@ -186,13 +187,7 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
         </Group>
 
         <div className="-mx-6 -mb-6 rounded-3xl bg-band p-6 text-on-band [--focus:var(--band-accent)] sm:-mx-8 sm:-mb-8 sm:p-8">
-          <p className="label text-band-accent">{t.price}</p>
-          <p className="mt-1 text-2xl leading-snug font-semibold" aria-live="polite">
-            <AnimatedINR value={price.low} /> – <AnimatedINR value={price.high} />
-          </p>
-          <p className="mt-2 text-sm text-on-band-2">
-            {format(t.priceNote, { guests })} {!siteConfig.confirmed.prices && dict.estimator.trial}
-          </p>
+          <p className="text-sm text-on-band-2">{t.fun}</p>
           <div className="mt-6 grid gap-3">
             <SmartLink href={contactHref} prefetch={false} className={buttonClass({ variant: "band", size: "lg" })}>
               {t.send} <ArrowRight className="size-4" aria-hidden />
@@ -200,9 +195,6 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
             <WhatsAppLink message={message} className={buttonClass({ variant: "outline-band", size: "lg" })}>
               <WhatsAppIcon className="size-4" /> {t.sendWhatsApp}
             </WhatsAppLink>
-            <SmartLink href={estimatorHref} prefetch={false} className={buttonClass({ variant: "outline-band", size: "lg" })}>
-              {t.adjust}
-            </SmartLink>
           </div>
           <button type="button" onClick={() => setDesign(presets[design.style])} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-on-band-2 hover:text-on-band">
             <RotateCcw className="size-4" aria-hidden /> {t.reset}

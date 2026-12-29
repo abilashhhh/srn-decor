@@ -50,15 +50,16 @@ export const siteConfig = {
   address: {
     // TODO: building name / street, if you want it shown publicly
     street: "",
-    locality: "Palakkad",
+    locality: "Chittilamchery",
+    district: "Palakkad",
     region: "Kerala",
-    postalCode: "678001",
+    postalCode: "678704",
     country: "IN",
   },
-  /** Used for the map pin and search-engine structured data. */
-  geo: { lat: 10.7867, lng: 76.6548 },
-  /** What Google Maps should search for in the embedded map. */
-  mapQuery: "Palakkad, Kerala",
+  /** The real spot, from the Google Maps listing. Used for the map and search-engine structured data. */
+  geo: { lat: 10.5992953, lng: 76.5528903 },
+  /** Opens the Google Maps listing: the "Get directions" links. */
+  mapsUrl: "https://maps.app.goo.gl/4YUNJ7dkUV6kC1rq5",
 
   hours: {
     label: { en: "Monday – Sunday", ml: "തിങ്കൾ – ഞായർ" },
@@ -85,11 +86,22 @@ export const siteConfig = {
   stats: [] as Stat[],
 
   /**
+   * Sections that are switched off. Set one to true to bring it back.
+   * With both off, /packages leads to the services page.
+   */
+  show: {
+    /** Classic, Premium and Royal. */
+    packages: false as boolean,
+    /** The budget estimator. It shows calculated prices. */
+    estimator: false as boolean,
+  },
+
+  /**
    * Set each of these to true once you have checked the matching values.
    * Until then the website leaves them out or labels them clearly.
    */
   confirmed: {
-    /** `startingFrom` in data/services.ts and everything in data/estimator.ts. Shows "Contact for Pricing" until true. */
+    /** Prices in the packages and estimator sections, if those are switched on. No other page shows prices. */
     prices: false as boolean,
     /** Guest, crew and set-up figures in data/services.ts. */
     facts: false as boolean,

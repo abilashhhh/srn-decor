@@ -1,61 +1,6 @@
 import { colours, type StageDesign } from "@/data/designer";
-
-/*
- * The stage, drawn to scale: 20 units to the foot, on a canvas 46 feet wide.
- * Everything is plain SVG so it changes instantly and stays sharp.
- */
-
-const FT = 20;
-const W = 46 * FT;
-const H = 480;
-const CX = W / 2;
-const FLOOR = 408; // where the stage meets the ground
-const DECK = FLOOR - 2 * FT; // top of the two-foot platform
-const GOLD = "#c9a14a";
-
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-/** Mixes a hex colour towards black (negative) or white (positive). */
-function tone(hex: string, amount: number) {
-  const target = amount < 0 ? 0 : 255;
-  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `#${channels.map((c) => Math.round(c + (target - c) * Math.abs(amount)).toString(16).padStart(2, "0")).join("")}`;
-}
-
-/** Repeatable scatter, so the drawing doesn't shimmer as options change. */
-function scatter(seed: number) {
-  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return x - Math.floor(x);
-}
-
-function Blossom({ x, y, r, color }: { x: number; y: number; r: number; color: string }) {
-  return (
-    <g transform={`translate(${r1(x)} ${r1(y)})`}>
-      <circle r={r1(r)} fill={tone(color, -0.16)} />
-      <circle r={r1(r * 0.7)} fill={color} cx={r1(-r * 0.12)} cy={r1(-r * 0.12)} />
-      <circle r={r1(r * 0.3)} fill={tone(color, 0.45)} cx={r1(-r * 0.2)} cy={r1(-r * 0.2)} />
-    </g>
-  );
-}
-
-/** A loose bunch of blossoms and leaves inside an ellipse. */
-function Bunch({ x, y, rx, ry, color, seed, count }: { x: number; y: number; rx: number; ry: number; color: string; seed: number; count: number }) {
-  return (
-    <g>
-      {Array.from({ length: count }, (_, i) => {
-        const angle = scatter(seed + i) * Math.PI * 2;
-        const reach = Math.sqrt(scatter(seed + i + 50));
-        const px = x + Math.cos(angle) * reach * rx;
-        const py = y + Math.sin(angle) * reach * ry;
-        return i % 4 === 0 ? (
-          <ellipse key={i} cx={r1(px)} cy={r1(py)} rx={9} ry={4} fill="#4d6f4a" transform={`rotate(${Math.round(scatter(seed + i + 9) * 180)} ${r1(px)} ${r1(py)})`} />
-        ) : (
-          <Blossom key={i} x={px} y={py} r={5.5 + scatter(seed + i + 99) * 4} color={i % 5 === 1 ? tone(color, 0.35) : color} />
-        );
-      })}
-    </g>
-  );
-}
+import { Blossom, Bunch, CX, DECK, FLOOR, FT, GOLD, H, W, r1, scatter, tone } from "@/components/designer/stage-parts";
+import { Behind, InFront, OnDeck } from "@/components/designer/stage-pieces";
 
 function archPath(cx: number, width: number, top: number) {
   const half = width / 2;
@@ -76,6 +21,10 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
   const pleats = Math.round(span / 14);
   const swags = Math.max(3, Math.round(span / 90));
   const flowersOn = d.flowers !== "none";
+  /** Backdrops with gaps, where flowers sit low at the sides and on the crown. */
+  const open = d.backdrop === "arch" || d.backdrop === "ring" || d.backdrop === "panels";
+  const ring = Math.min((DECK - top) / 2, back);
+  const pieces = { design: d, drape, flower, half, top };
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full">
@@ -98,6 +47,10 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
           <stop offset="0" stopColor="#fff3c9" />
           <stop offset="0.35" stopColor="#ffdf8c" stopOpacity="0.6" />
           <stop offset="1" stopColor="#ffdf8c" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="stage-fog">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -153,6 +106,46 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
         </g>
       )}
 
+      {d.backdrop === "mandapam" && (
+        <g>
+          <rect x={r1(left + 14)} y={top + 34} width={r1(span - 28)} height={DECK - top - 34} fill={tone(drape, -0.2)} fillOpacity="0.75" />
+          {Array.from({ length: pleats }, (_, i) => (
+            <rect key={i} x={r1(left + 14 + ((span - 28) / pleats) * i)} y={top + 34} width={r1((span - 28) / pleats)} height={DECK - top - 34} fill="url(#stage-pleat)" />
+          ))}
+          <path d={`M${r1(left - 10)} ${top + 36}L${r1(left + span * 0.2)} ${top + 6}H${r1(left + span * 0.8)}L${r1(left + span + 10)} ${top + 36}Z`} fill={drape} stroke={GOLD} strokeWidth="3" />
+          <path d={`M${r1(CX - span * 0.16)} ${top + 6}Q${CX} ${top - 34} ${r1(CX + span * 0.16)} ${top + 6}Z`} fill={tone(drape, -0.08)} stroke={GOLD} strokeWidth="3" />
+          <rect x={r1(left - 6)} y={top + 34} width={r1(span + 12)} height="8" fill={GOLD} />
+          {[-1, -0.56, 0.56, 1].map((k) => (
+            <g key={k} transform={`translate(${r1(CX + k * (back - 9))} 0)`}>
+              <rect x="-8" y={top + 42} width="16" height={DECK - top - 42} fill={tone(drape, 0.2)} stroke={GOLD} strokeWidth="2" />
+              <path d={`M-13 ${top + 48}H13M-13 ${DECK - 5}H13`} stroke={GOLD} strokeWidth="7" />
+            </g>
+          ))}
+        </g>
+      )}
+      {d.backdrop === "ring" && (
+        <g>
+          <circle cx={CX} cy={r1(DECK - ring)} r={r1(ring - 4)} fill={drape} fillOpacity="0.9" stroke={GOLD} strokeWidth="7" />
+          <circle cx={CX} cy={r1(DECK - ring)} r={r1(ring - 16)} fill="none" stroke={GOLD} strokeOpacity="0.6" />
+          {[-1, 1].map((s) => (
+            <path key={s} d={`M${r1(CX + s * ring * 0.3)} ${r1(DECK - ring * 1.93)}Q${r1(CX + s * ring * 1.3)} ${r1(DECK - ring)} ${r1(CX + s * ring * 1.05)} ${DECK}H${r1(CX + s * ring * 0.8)}Q${r1(CX + s * ring * 1.05)} ${r1(DECK - ring)} ${r1(CX + s * ring * 0.3)} ${r1(DECK - ring * 1.93)}Z`} fill={tone(drape, -0.12)} />
+          ))}
+        </g>
+      )}
+      {d.backdrop === "panels" &&
+        [-2, 2, -1, 1, 0].map((n) => {
+          const w = span / 5;
+          const y = top + Math.abs(n) * d.height * 2.2;
+          return (
+            <g key={n}>
+              <path d={`M${r1(CX + n * w - w / 2 + 3)} ${DECK}V${r1(y + 14)}Q${r1(CX + n * w)} ${r1(y - 14)} ${r1(CX + n * w + w / 2 - 3)} ${r1(y + 14)}V${DECK}Z`} fill={n % 2 ? tone(drape, -0.12) : drape} stroke={GOLD} strokeWidth="3" />
+              <rect x={r1(CX + n * w - w / 2 + 13)} y={r1(y + 30)} width={r1(w - 26)} height={r1(DECK - y - 44)} fill="none" stroke={GOLD} strokeOpacity="0.7" />
+            </g>
+          );
+        })}
+
+      <Behind {...pieces} />
+
       {/* Fairy lights: falling strings behind everything on the deck */}
       {has("lights") &&
         Array.from({ length: Math.round(span / 34) }, (_, i, ) => {
@@ -171,15 +164,15 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
       {/* Flowers along the top and down both sides */}
       {flowersOn && (
         <g>
-          {d.backdrop !== "arch" &&
+          {!open &&
             Array.from({ length: Math.round(span / 46) + 1 }, (_, i, ) => (
               <Bunch key={i} x={left + (span / Math.round(span / 46)) * i} y={top + 2} rx={26} ry={13} color={flower} seed={i * 17 + 5} count={13} />
             ))}
           {[-1, 1].map((side) => (
-            <Bunch key={side} x={CX + side * (back - 4)} y={d.backdrop === "arch" ? DECK - 60 : top + 48} rx={20} ry={62} color={flower} seed={side + 60} count={34} />
+            <Bunch key={side} x={CX + side * (back - 4)} y={open ? DECK - 60 : top + 48} rx={20} ry={62} color={flower} seed={side + 60} count={34} />
           ))}
-          {d.backdrop === "arch" && <Bunch x={CX} y={top + 6} rx={span * 0.12} ry={15} color={flower} seed={77} count={26} />}
-          {d.flowers === "fresh" &&
+          {open && <Bunch x={CX} y={top + 6} rx={span * 0.12} ry={15} color={flower} seed={77} count={26} />}
+          {d.flowers === "fresh" && d.backdrop !== "ring" && d.backdrop !== "panels" &&
             // Strings of jasmine
             [-0.8, -0.68, 0.68, 0.8].map((k, n) => (
               <g key={k}>
@@ -252,13 +245,15 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
         </g>
       )}
 
+      <OnDeck {...pieces} />
+
       {/* Steps and the flower-lined path in front */}
       <path d={`M${CX - 46} ${DECK + 14}H${CX + 46}V${DECK + 27}H${CX + 54}V${FLOOR}H${CX - 54}V${DECK + 27}H${CX - 46}Z`} fill="#dccfb2" stroke={GOLD} strokeWidth="1" />
       {has("pathway") && (
         <g>
-          <path d={`M${CX - 50} ${FLOOR}H${CX + 50}L${CX + 92} ${H}H${CX - 92}Z`} fill={tone(drape, -0.06)} />
+          <path d={`M${CX - 50} ${FLOOR}H${CX + 50}L${CX + 127} ${H}H${CX - 127}Z`} fill={tone(drape, -0.06)} />
           {[-1, 1].map((side) =>
-            Array.from({ length: 11 }, (_, i) => (
+            Array.from({ length: 18 }, (_, i) => (
               <Blossom key={`${side}${i}`} x={CX + side * (56 + i * 4.2)} y={FLOOR + 5 + i * 7} r={5.5 + i * 0.35} color={flowersOn ? (i % 3 ? flower : "#fffdf4") : "#7f9a77"} />
             )),
           )}
@@ -273,6 +268,8 @@ export function StageDrawing({ design: d, label }: { design: StageDesign; label:
           {flowersOn && <Bunch x={-26} y={-96} rx={16} ry={11} color={flower} seed={300} count={12} />}
         </g>
       )}
+
+      <InFront {...pieces} />
 
       {/* A person, five and a half feet tall */}
       <g transform={`translate(${Math.max(34, CX - half - 60)} ${FLOOR + 26})`} fill="#f5f1e8" fillOpacity="0.62">

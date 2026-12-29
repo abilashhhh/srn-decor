@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUp, Calculator, Phone, Send } from "lucide-react";
+import { ArrowUp, Palette, Phone, Send } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/i18n/client";
 import { cn, has } from "@/lib/utils";
@@ -85,9 +85,9 @@ export function FloatingActions() {
               <span className="leading-none">{dict.common.whatsapp}</span>
             </WhatsAppLink>
             {!has.phone && !has.whatsapp && (
-              <SmartLink href="/packages#estimate" className={tab}>
-                <Calculator className="size-5" strokeWidth={1.6} aria-hidden />
-                <span className="leading-none">{dict.nav.estimate}</span>
+              <SmartLink href="/design-your-stage" className={tab}>
+                <Palette className="size-5" strokeWidth={1.6} aria-hidden />
+                <span className="leading-none">{dict.nav.design}</span>
               </SmartLink>
             )}
             <SmartLink href="/contact" className={cn(tab, "bg-brand text-on-brand")}>
