@@ -42,9 +42,9 @@ export const siteConfig = {
    * message a number that isn't yours.
    */
   /** Shown on the site and used for "Call" buttons, e.g. "+91 98765 43210". */
-  phone: "" as string,
+  phone: "+91 94476 20226" as string,
   /** Country code + number, digits only, e.g. "919876543210". */
-  whatsapp: "" as string,
+  whatsapp: "919447620226" as string,
   email: "" as string,
 
   address: {
