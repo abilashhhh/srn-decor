@@ -13,12 +13,14 @@ import { CallLink, WhatsAppLink } from "@/components/ui/contact-links";
 export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults }) {
   const { locale, dict } = await getI18n();
   const t = dict.contact;
+  const { address } = siteConfig;
+  const addressLine = [address.street, address.locality, address.district, `${address.region} ${address.postalCode}`].filter(Boolean).join(", ");
 
-  const rows = [
+  const rows: { icon: typeof Phone; label: string; value: string; href?: string; note?: string }[] = [
     ...(has.phone ? [{ icon: Phone, label: t.callUs, value: siteConfig.phone, href: telLink() }] : []),
     ...(has.email ? [{ icon: Mail, label: t.email, value: siteConfig.email, href: mailLink() }] : []),
-    { icon: MapPin, label: t.visit, value: siteConfig.address.line[locale], href: siteConfig.mapUrl },
-    { icon: Clock, label: t.hours, value: `${siteConfig.hours.label[locale]}, ${siteConfig.hours.time[locale]}`, href: undefined },
+    { icon: MapPin, label: t.visit, value: addressLine, href: siteConfig.mapsUrl, note: t.directions },
+    { icon: Clock, label: t.hours, value: `${siteConfig.hours.label[locale]}, ${siteConfig.hours.time[locale]}` },
   ];
 
   return (
@@ -36,14 +38,15 @@ export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults 
           <h2 className="t-h2">{t.introTitle}</h2>
           <p className="mt-4 max-w-md text-on-band/90">{t.introText}</p>
           <ul className="mt-7 space-y-4 text-[0.9375rem]">
-            {rows.map(({ icon: Icon, label, value, href }) => (
+            {rows.map(({ icon: Icon, label, value, href, note }) => (
               <li key={label} className="flex items-start gap-3.5">
                 <Icon className="mt-1 size-4.5 shrink-0 text-band-accent" strokeWidth={1.6} aria-hidden />
                 <span className="min-w-0">
                   <span className="sr-only">{label}: </span>
                   {href ? (
-                    <a href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className="link-underline wrap-anywhere">
+                    <a href={href} {...(note && { target: "_blank", rel: "noopener noreferrer" })} className="link-underline wrap-anywhere">
                       {value}
+                      {note && <span className="block font-semibold text-band-accent">{note}</span>}
                     </a>
                   ) : (
                     value

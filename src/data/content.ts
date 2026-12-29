@@ -1,5 +1,5 @@
-import { siteConfig } from "@/config/site";
 import type { IconName } from "@/components/ui/icon";
+import { siteConfig } from "@/config/site";
 import type { Locale, Localized } from "@/i18n/config";
 
 /**
@@ -32,8 +32,8 @@ const faqData: { q: Localized; a: Localized }[] = [
   {
     q: { en: "Which areas do you serve?", ml: "ഏതൊക്കെ സ്ഥലങ്ങളിൽ നിങ്ങൾ സേവനം നൽകുന്നു?" },
     a: {
-      en: "We're based in Chittilamchery, between Alathur and Nemmara, and regularly work across Palakkad district — Ottapalam, Shoranur, Chittur, Alathur, Mannarkkad, Pattambi, Nemmara and more — as well as Thrissur, Malappuram and Coimbatore. Destination events elsewhere in Kerala are welcome too.",
-      ml: "ആലത്തൂരിനും നെന്മാറയ്ക്കും ഇടയിലുള്ള ചിറ്റിലഞ്ചേരിയിലാണ് ഞങ്ങൾ. ഒറ്റപ്പാലം, ഷൊർണൂർ, ചിറ്റൂർ, ആലത്തൂർ, മണ്ണാർക്കാട്, പട്ടാമ്പി, നെന്മാറ തുടങ്ങി പാലക്കാട് ജില്ലയിലുടനീളവും തൃശ്ശൂർ, മലപ്പുറം, കോയമ്പത്തൂർ എന്നിവിടങ്ങളിലും ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കുന്നു. കേരളത്തിലെ മറ്റിടങ്ങളിലെ ഡെസ്റ്റിനേഷൻ ഇവന്റുകളും സ്വാഗതം.",
+      en: "We're based in Chittilamchery, Palakkad district, and regularly work across Palakkad district — Ottapalam, Shoranur, Chittur, Alathur, Mannarkkad, Pattambi, Nemmara and more — as well as Thrissur, Malappuram and Coimbatore. Destination events elsewhere in Kerala are welcome too.",
+      ml: "പാലക്കാട് ജില്ലയിലെ ചിറ്റിലഞ്ചേരി ആസ്ഥാനമായി, ഒറ്റപ്പാലം, ഷൊർണൂർ, ചിറ്റൂർ, ആലത്തൂർ, മണ്ണാർക്കാട്, പട്ടാമ്പി, നെന്മാറ തുടങ്ങി പാലക്കാട് ജില്ലയിലുടനീളവും തൃശ്ശൂർ, മലപ്പുറം, കോയമ്പത്തൂർ എന്നിവിടങ്ങളിലും ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കുന്നു. കേരളത്തിലെ മറ്റിടങ്ങളിലെ ഡെസ്റ്റിനേഷൻ ഇവന്റുകളും സ്വാഗതം.",
     },
   },
   {
@@ -81,14 +81,15 @@ const faqData: { q: Localized; a: Localized }[] = [
 ];
 
 /**
- * Our own place first, then the towns we serve. `km` is the distance by road from us, and the
+ * Towns we serve. The first one is our own place;
+ * `km` is the distance by road from there, and the
  * matching road is drawn from data/map-geometry.json (routed on
  * OpenStreetMap data). `major` towns are labelled on the map at every size.
  */
 export type Town = { id: string; name: Localized; at: [lng: number, lat: number]; km: number; major?: boolean };
 
 export const towns: Town[] = [
-  { id: "home", name: { en: "SRN Decorations", ml: "SRN Decorations" }, at: [siteConfig.geo.lng, siteConfig.geo.lat], km: 0, major: true },
+  { id: "chittilamchery", name: { en: "Chittilamchery", ml: "ചിറ്റിലഞ്ചേരി" }, at: [siteConfig.geo.lng, siteConfig.geo.lat], km: 0, major: true },
   { id: "nemmara", name: { en: "Nemmara", ml: "നെന്മാറ" }, at: [76.6014, 10.5939], km: 6 },
   { id: "alathur", name: { en: "Alathur", ml: "ആലത്തൂർ" }, at: [76.5436, 10.6459], km: 8 },
   { id: "vadakkencherry", name: { en: "Vadakkencherry", ml: "വടക്കഞ്ചേരി" }, at: [76.48, 10.592], km: 10 },
@@ -309,7 +310,7 @@ export function getFaqs(locale: Locale) {
 export type Faq = ReturnType<typeof getFaqs>[number];
 
 export function getServiceAreas(locale: Locale) {
-  return towns.slice(1).map((town) => town.name[locale]);
+  return towns.map((town) => town.name[locale]);
 }
 
 export function getProcessSteps(locale: Locale) {

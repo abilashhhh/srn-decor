@@ -14,17 +14,17 @@ import { CTA } from "@/components/sections/cta";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/packages">): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang) || !siteConfig.show.packages) return {};
+  if (!isLocale(lang)) return {};
   return pageMetadata({ locale: lang, path: "/packages", ...getDictionary(lang).meta.packages });
 }
 
 export default async function PackagesPage({ searchParams }: PageProps<"/[lang]/packages">) {
   const { locale, dict } = await getI18n();
-  if (!siteConfig.show.packages) redirect(localizePath(locale, "/services"));
+  if (!siteConfig.show.packages && !siteConfig.show.estimator) redirect(localizePath(locale, "/services"));
   const t = dict.pages.packages;
   const sp = await searchParams;
 
-  // A link can open the estimator with choices already made.
+  // Choices carried over from the stage designer.
   const guests = Number(sp.guests);
   const chosen = typeof sp.addons === "string" ? sp.addons.split(",") : undefined;
   const start = {
@@ -44,8 +44,8 @@ export default async function PackagesPage({ searchParams }: PageProps<"/[lang]/
         position="50% 35%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.packages }]}
       />
-      <Packages heading={false} />
-      <EstimatorSection start={start} />
+      {siteConfig.show.packages && <Packages heading={false} />}
+      {siteConfig.show.estimator && <EstimatorSection start={start} />}
       <DesignerTeaser />
       <CTA />
       <JsonLd

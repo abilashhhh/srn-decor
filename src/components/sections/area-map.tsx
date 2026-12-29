@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker, StyleSpecification } from "maplibre-gl";
 import { Box, Minus, Plus, Square } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { towns, type Town } from "@/data/content";
 import geometry from "@/data/map-geometry.json";
 import { format } from "@/i18n/config";
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /*
  * A real map: Palakkad district, the hills on both sides of the Palakkad
- * Gap, and the actual roads from our place to every town served.
+ * Gap, and the actual roads from town to every place served.
  *
  *  1. A light SVG drawn from the same coordinates (Web Mercator projection)
  *     is in the page from the start, so there is always a map.
@@ -245,16 +244,7 @@ export function AreaMap() {
           </div>
         )}
 
-        <div aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-14 z-10 sm:bottom-10 sm:inset-x-6">
-          {!current && (
-            <p className="pointer-events-auto inline-flex flex-wrap items-baseline gap-x-4 rounded-2xl bg-[#0b1410]/88 px-5 py-3 text-on-band">
-              <span className="t-h3">{home.name[locale]}</span>
-              <span className="text-[0.9375rem]">{siteConfig.address.line[locale]}</span>
-              <a href={siteConfig.mapUrl} target="_blank" rel="noopener noreferrer" className="text-[0.9375rem] text-band-accent underline underline-offset-4">
-                {t.directions}
-              </a>
-            </p>
-          )}
+        <div aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-10 z-10 sm:inset-x-6">
           {current && (
             <p className="pointer-events-auto inline-flex flex-wrap items-baseline gap-x-4 rounded-2xl bg-[#0b1410]/88 px-5 py-3 text-on-band">
               <span className="t-h3">{current.name[locale]}</span>

@@ -7,23 +7,16 @@ type Text = Dictionary["designer"];
 export type ColourId = keyof Text["colours"];
 export type BackdropId = keyof Text["backdrops"];
 export type FlowerKind = keyof Text["flowerKinds"];
-export type SeatId = keyof Text["seats"];
-export type LightId = keyof Text["glows"];
 export type PieceId = keyof Text["items"];
 
 export type StageDesign = {
   style: DecorStyleId;
   drape: ColourId;
   flower: ColourId;
-  carpet: ColourId;
   width: number;
   height: number;
   backdrop: BackdropId;
   flowers: FlowerKind;
-  seat: SeatId;
-  glow: LightId;
-  /** Lettering on the backdrop, typed by the visitor. */
-  names: string;
   pieces: PieceId[];
 };
 
@@ -33,78 +26,72 @@ export const colours: Record<ColourId, string> = {
   white: "#ffffff",
   gold: "#c9a14a",
   beige: "#c8b79a",
-  yellow: "#f0c838",
-  marigold: "#e8951c",
-  peach: "#f4bd9b",
-  blush: "#f2d0cd",
-  pink: "#e58aa3",
-  red: "#b3202e",
   maroon: "#6b1e2a",
-  purple: "#5a2c6e",
-  lavender: "#b7a2d4",
-  blue: "#27457f",
-  teal: "#1f6b6e",
-  sage: "#9bb08f",
-  green: "#3e6b45",
   brown: "#4a372d",
-};
-/** Needs a white tick on its swatch. */
-export const darkColours: ColourId[] = ["red", "maroon", "purple", "blue", "teal", "green", "brown"];
-
-export const drapeColours: ColourId[] = ["ivory", "white", "cream", "beige", "gold", "peach", "blush", "red", "maroon", "purple", "lavender", "blue", "teal", "sage", "green", "brown"];
-export const flowerColours: ColourId[] = ["white", "cream", "yellow", "marigold", "red", "pink", "blush", "peach", "lavender"];
-export const carpetColours: ColourId[] = ["red", "maroon", "cream", "gold", "green", "blue", "purple", "blush"];
-
-/** Colour of the light washing over the stage. */
-export const glows: Record<LightId, [near: string, mid: string, far: string]> = {
-  warm: ["#7a5a2c", "#3d3220", "#17140d"],
-  green: ["#4a6a58", "#21402f", "#10231b"],
-  rose: ["#83465c", "#47263a", "#1c1019"],
-  blue: ["#3f5f91", "#1f3357", "#0d1526"],
-  purple: ["#6a4a8c", "#372650", "#150f22"],
+  green: "#3e6b45",
+  sage: "#9bb08f",
+  blush: "#f2d0cd",
+  red: "#b3202e",
+  marigold: "#e8951c",
+  pink: "#e58aa3",
+  yellow: "#f2cf3f",
+  orange: "#e2701f",
+  peach: "#f3b997",
+  lavender: "#b9a5d6",
+  purple: "#6d4a8c",
+  blue: "#8fb4d9",
+  navy: "#27406b",
 };
 
-export const backdropIds: BackdropId[] = ["drape", "arch", "floral", "mandapam", "ring"];
+export const drapeColours: ColourId[] = ["ivory", "white", "cream", "beige", "gold", "maroon", "green", "sage", "blush", "pink", "red", "yellow", "peach", "lavender", "purple", "blue", "navy"];
+export const flowerColours: ColourId[] = ["white", "cream", "marigold", "red", "pink", "blush", "yellow", "orange", "peach", "lavender", "purple", "blue"];
+
+export const backdropIds: BackdropId[] = ["drape", "arch", "floral", "mandapam", "ring", "panels"];
 export const flowerKinds: FlowerKind[] = ["fresh", "artificial", "none"];
-export const seatIds: SeatId[] = ["sofa", "thrones", "swing", "none"];
-export const glowIds: LightId[] = ["warm", "green", "rose", "blue", "purple"];
 
+/** Everything that can be added to the stage, in the groups shown to visitors. */
 export const pieceGroups: { id: keyof Text["groups"]; pieces: PieceId[] }[] = [
-  { id: "kerala", pieces: ["lamps", "diyas", "umbrellas", "nettipattam", "banana", "pookalam"] },
-  { id: "flowers", pieces: ["pillars", "pathway", "strings", "balloons", "palms"] },
-  { id: "lights", pieces: ["lights", "chandelier", "spotlights", "sparklers"] },
-  { id: "extras", pieces: ["board", "cake", "chairs"] },
+  { id: "seating", pieces: ["sofa", "swing", "chairs"] },
+  { id: "traditional", pieces: ["lamps", "para", "vazha", "kuda", "pookalam", "urli"] },
+  { id: "flowers", pieces: ["pillars", "pathway", "entry", "plants"] },
+  { id: "lighting", pieces: ["lights", "chandelier", "lanterns", "spotlights", "screen"] },
+  { id: "extras", pieces: ["ceiling", "balloons", "board", "cake", "frame", "sparklers", "fog"] },
 ];
-export const pieceIds = pieceGroups.flatMap((g) => g.pieces);
+export const pieceIds: PieceId[] = pieceGroups.flatMap((g) => g.pieces);
+
+/** Adds or removes a piece. The sofa and the swing share one spot, so one replaces the other. */
+export function togglePiece(pieces: PieceId[], id: PieceId): PieceId[] {
+  if (pieces.includes(id)) return pieces.filter((p) => p !== id);
+  const rival = id === "sofa" ? "swing" : id === "swing" ? "sofa" : undefined;
+  return pieceIds.filter((p) => p === id || (pieces.includes(p) && p !== rival));
+}
+
 
 export const widthRange = { min: 12, max: 40, step: 2 };
 export const heightRange = { min: 8, max: 16, step: 1 };
-export const namesMax = 24;
 
 /** Where each signature style starts. */
 export const presets: Record<DecorStyleId, StageDesign> = {
-  kerala: { style: "kerala", drape: "ivory", flower: "marigold", carpet: "red", width: 26, height: 11, backdrop: "drape", flowers: "fresh", seat: "sofa", glow: "green", names: "", pieces: ["lamps", "diyas", "nettipattam", "banana", "pookalam"] },
-  royal: { style: "royal", drape: "maroon", flower: "red", carpet: "maroon", width: 32, height: 13, backdrop: "arch", flowers: "fresh", seat: "thrones", glow: "warm", names: "", pieces: ["pillars", "pathway", "chandelier", "spotlights"] },
-  garden: { style: "garden", drape: "blush", flower: "pink", carpet: "cream", width: 24, height: 10, backdrop: "floral", flowers: "fresh", seat: "swing", glow: "green", names: "", pieces: ["pillars", "palms", "lights", "board"] },
-  minimal: { style: "minimal", drape: "white", flower: "white", carpet: "cream", width: 20, height: 10, backdrop: "ring", flowers: "artificial", seat: "sofa", glow: "blue", names: "", pieces: ["pillars", "lights"] },
+  kerala: { style: "kerala", drape: "ivory", flower: "marigold", width: 24, height: 11, backdrop: "drape", flowers: "fresh", pieces: ["sofa", "lamps", "vazha", "kuda", "pathway", "lights"] },
+  royal: { style: "royal", drape: "maroon", flower: "red", width: 30, height: 13, backdrop: "arch", flowers: "fresh", pieces: ["sofa", "pillars", "pathway", "chandelier", "ceiling"] },
+  garden: { style: "garden", drape: "blush", flower: "pink", width: 24, height: 10, backdrop: "floral", flowers: "fresh", pieces: ["sofa", "pillars", "plants", "lights", "lanterns", "board"] },
+  minimal: { style: "minimal", drape: "white", flower: "white", width: 20, height: 10, backdrop: "arch", flowers: "artificial", pieces: ["sofa", "pillars", "plants"] },
 };
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
-/** A random stage, keeping the names. */
-export function surprise(current: StageDesign): StageDesign {
+/** A random design, for the "Surprise me" button. */
+export function surprise(style: DecorStyleId): StageDesign {
+  const size = (r: typeof widthRange) => r.min + r.step * Math.floor(Math.random() * ((r.max - r.min) / r.step + 1));
+  const seat = pick(["sofa", "swing"] as const);
   return {
-    style: current.style,
-    names: current.names,
+    style,
     drape: pick(drapeColours),
     flower: pick(flowerColours),
-    carpet: pick(carpetColours),
-    width: 20 + 2 * Math.floor(Math.random() * 8),
-    height: 10 + Math.floor(Math.random() * 4),
+    width: Math.max(20, size(widthRange)),
+    height: Math.max(10, size(heightRange)),
     backdrop: pick(backdropIds),
-    flowers: Math.random() < 0.8 ? "fresh" : "artificial",
-    seat: pick(["sofa", "thrones", "swing"] as const),
-    glow: pick(glowIds),
-    pieces: pieceIds.filter(() => Math.random() < 0.4),
+    flowers: pick(["fresh", "artificial"] as const),
+    pieces: pieceIds.filter((p) => p === seat || (p !== "sofa" && p !== "swing" && Math.random() < 0.35)),
   };
 }

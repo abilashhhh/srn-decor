@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { homeGallery } from "@/data/gallery";
 import { getServices } from "@/data/services";
 import { isLocale } from "@/i18n/config";
@@ -77,8 +78,8 @@ export default async function HomePage() {
       </section>
 
       <AllWork />
-      <EstimatorSection />
-      <Packages />
+      {siteConfig.show.estimator && <EstimatorSection />}
+      {siteConfig.show.packages && <Packages />}
       <Process />
       <Testimonials />
       <ServiceAreas />

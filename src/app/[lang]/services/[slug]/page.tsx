@@ -7,7 +7,7 @@ import { gallery, type GalleryPhoto } from "@/data/gallery";
 import { format, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
-import { formatINR, unsplash } from "@/lib/utils";
+import { unsplash } from "@/lib/utils";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/motion";
@@ -133,7 +133,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           <Reveal delay={0.1} className="lg:sticky lg:top-28 lg:self-start">
             <aside className="rounded-3xl bg-surface p-7 shadow-lift sm:p-9">
               <p className="t-h2 text-fg">
-                {siteConfig.confirmed.prices ? format(t.price, { price: formatINR(service.startingFrom) }) : dict.packages.contactPricing}
+                {dict.packages.contactPricing}
               </p>
               <p className="mt-1 text-sm text-fg-2">{dict.packages.priceHint}</p>
 
@@ -166,7 +166,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         </div>
       </section>
 
-      <Packages service={service} />
+      {siteConfig.show.packages && <Packages service={service} />}
 
       <section className="pb-20 sm:pb-28">
         <div className="container-x">

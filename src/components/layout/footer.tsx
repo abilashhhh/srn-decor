@@ -21,6 +21,7 @@ const socialLinks = [
 export async function Footer() {
   const { locale, dict } = await getI18n();
   const year = new Date().getFullYear();
+  const { address } = siteConfig;
   const heading = "font-display text-xl font-semibold text-on-band ml:text-base";
   const link = "link-underline inline-block py-1 transition-colors hover:text-on-band";
   const icon = "mt-1 size-4.5 shrink-0 text-band-accent";
@@ -108,8 +109,11 @@ export async function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className={icon} aria-hidden />
                 <address className="not-italic">
-                  <a href={siteConfig.mapUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-on-band">
-                    {siteConfig.address.line[locale]}
+                  {[address.street, address.locality, address.district, `${address.region} ${address.postalCode}`]
+                    .filter(Boolean)
+                    .join(", ")}
+                  <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer" className="block py-1 text-band-accent underline underline-offset-4">
+                    {dict.contact.directions}
                   </a>
                 </address>
               </li>

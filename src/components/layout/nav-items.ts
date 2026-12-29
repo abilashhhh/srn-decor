@@ -10,13 +10,13 @@ export const navItems: NavItem[] = [
   { href: "/", key: "home" },
   { href: "/about", key: "about" },
   { href: "/services", key: "services" },
+  { href: "/design-your-stage", key: "design" },
   ...(siteConfig.show.packages ? [{ href: "/packages", key: "packages" } as const] : []),
   { href: "/gallery", key: "gallery" },
-  { href: "/design-your-stage", key: "design" },
   { href: "/contact", key: "contact" },
 ];
 
-/** Extras: in the footer and the phone menu. */
+/** Planning tools and extras: in the footer and the phone menu. */
 export const extraItems: NavItem[] = [
   ...(siteConfig.show.estimator ? [{ href: "/packages#estimate", key: "estimate" } as const] : []),
   ...(hasEvents ? [{ href: "/events", key: "events" } as const] : []),
