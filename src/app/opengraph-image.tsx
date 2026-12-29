@@ -5,9 +5,9 @@ export const alt = `${siteConfig.name} — Event Management & Decorations in Pal
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const page = "#17392f";
-const text = "#f3f7f1";
-const accent = "#f4b8c8";
+const page = "#173c32";
+const text = "#f5f1e8";
+const accent = "#d4b77e";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -43,13 +43,13 @@ export default function OpenGraphImage() {
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: 20, letterSpacing: 8, color: accent, textTransform: "uppercase" }}>Palakkad · Kerala</div>
-            <div style={{ fontSize: 20, color: "#bccfc3", marginTop: 6 }}>{`Since ${siteConfig.foundedYear}`}</div>
+            <div style={{ fontSize: 20, color: "#c3ccc0", marginTop: 6 }}>{siteConfig.tagline}</div>
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 96, lineHeight: 1, letterSpacing: -2 }}>{siteConfig.name}</div>
-          <div style={{ fontSize: 40, color: accent, marginTop: 20, fontStyle: "italic" }}>Crafting unforgettable celebrations</div>
+          <div style={{ fontSize: 40, color: accent, marginTop: 20, fontStyle: "italic" }}>Creating beautiful moments</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
@@ -58,7 +58,7 @@ export default function OpenGraphImage() {
             <div style={{ display: "flex", height: 3, background: accent, marginTop: 2 }} />
             <div style={{ display: "flex", height: 1, background: accent, marginTop: 2 }} />
           </div>
-          <div style={{ fontSize: 24, color: "#bccfc3" }}>
+          <div style={{ fontSize: 24, color: "#c3ccc0" }}>
             Weddings · Receptions · Birthdays · Corporate Events · Traditional Kerala Décor
           </div>
         </div>

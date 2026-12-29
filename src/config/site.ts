@@ -13,6 +13,8 @@
  *  (The rest of the interface text lives in src/i18n/dictionaries.)
  */
 
+type Stat = { value: number; suffix: string; label: { en: string; ml: string } };
+
 export const siteConfig = {
   name: "SRN Decorations",
   shortName: "SRN",
@@ -34,12 +36,16 @@ export const siteConfig = {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "https://srndecorations.in"),
 
-  // TODO: real phone number, shown on the site and used for "Call" buttons
-  phone: "+91 00000 00000",
-  // TODO: WhatsApp number — country code + number, digits only (e.g. 919876543210)
-  whatsapp: "910000000000",
-  // TODO: real email address
-  email: "srndecorations@example.com",
+  /*
+   * TODO: real contact details. While one of these is empty, every button
+   * and link that would use it stays hidden, so no visitor can call or
+   * message a number that isn't yours.
+   */
+  /** Shown on the site and used for "Call" buttons, e.g. "+91 98765 43210". */
+  phone: "" as string,
+  /** Country code + number, digits only, e.g. "919876543210". */
+  whatsapp: "" as string,
+  email: "" as string,
 
   address: {
     // TODO: building name / street, if you want it shown publicly
@@ -64,21 +70,32 @@ export const siteConfig = {
 
   // TODO: paste full profile URLs. Empty links are hidden automatically.
   socials: {
-    instagram: "",
-    facebook: "",
-    youtube: "",
+    instagram: "" as string,
+    facebook: "" as string,
+    youtube: "" as string,
   },
 
-  // TODO: the year the business started
-  foundedYear: 2010,
+  /** TODO: Google Business Profile links. `reviewUrl` is the "write a review" link you can send to customers. */
+  google: { profileUrl: "" as string, reviewUrl: "" as string },
 
-  // TODO: replace with real numbers
-  stats: [
-    { value: 15, suffix: "+", label: { en: "Years of experience", ml: "വർഷത്തെ പരിചയം" } },
-    { value: 2500, suffix: "+", label: { en: "Events decorated", ml: "അലങ്കരിച്ച ഇവന്റുകൾ" } },
-    { value: 1800, suffix: "+", label: { en: "Happy families", ml: "സന്തുഷ്ട കുടുംബങ്ങൾ" } },
-    { value: 15, suffix: "+", label: { en: "Towns we serve", ml: "സേവനമെത്തുന്ന പട്ടണങ്ങൾ" } },
-  ],
+  /** TODO: the year the business started. Hidden while it is null. */
+  foundedYear: null as number | null,
+
+  /** TODO: headline numbers, once you can stand behind them. The row is hidden while this is empty. */
+  stats: [] as Stat[],
+
+  /**
+   * Set each of these to true once you have checked the matching values.
+   * Until then the website leaves them out or labels them clearly.
+   */
+  confirmed: {
+    /** `startingFrom` in data/services.ts and everything in data/estimator.ts. Shows "Contact for Pricing" until true. */
+    prices: false as boolean,
+    /** Guest, crew and set-up figures in data/services.ts. */
+    facts: false as boolean,
+    /** Every photo is of your own work. Until then a "sample photographs" note is shown with them. */
+    photos: false as boolean,
+  },
 } as const;
 
 export type SiteConfig = typeof siteConfig;

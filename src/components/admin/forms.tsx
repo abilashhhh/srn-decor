@@ -37,7 +37,7 @@ function Message({ state }: { state: FormState }) {
       role={error ? "alert" : "status"}
       className={cn(
         "rounded-md border px-4 py-3 text-sm",
-        error ? "border-[#a3322f]/25 bg-[#f6e1df] text-[#7e2623]" : "border-[#2f6b45]/25 bg-[#e3efe6] text-[#24553a]",
+        error ? "border-[#a3322f]/25 bg-danger-soft text-danger" : "border-[#2f6b45]/25 bg-ok-soft text-ok",
       )}
     >
       {state.message && <p className="font-medium">{state.message}</p>}
@@ -74,9 +74,9 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs text-[#a3322f]">{error}</p>
+        <p className="mt-1.5 text-[0.8125rem] text-danger">{error}</p>
       ) : (
-        hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>
+        hint && <p className="mt-1.5 text-[0.8125rem] text-fg-2">{hint}</p>
       )}
     </div>
   );
@@ -148,16 +148,16 @@ function PhotoField({
     <div className="sm:col-span-2">
       <p className={label}>Photo</p>
       <div className="flex items-center gap-4">
-        <span className="relative flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-cream">
+        <span className="relative flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-hair bg-tint">
           {shown ? (
             // Local previews and private photos can't go through the image optimiser.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="Item photo" className="h-full w-full object-cover" />
           ) : (
-            <Package className="size-10 text-line-strong" strokeWidth={1.25} aria-hidden />
+            <Package className="size-10 text-edge" strokeWidth={1.25} aria-hidden />
           )}
           {busy && (
-            <span className="absolute inset-0 flex items-center justify-center bg-ivory/70">
+            <span className="absolute inset-0 flex items-center justify-center bg-page">
               <Loader2 className="size-5 animate-spin" />
             </span>
           )}
@@ -183,8 +183,8 @@ function PhotoField({
               </button>
             )}
           </div>
-          <p className="text-xs text-muted">Take one with your phone or choose from the gallery — it&rsquo;s resized automatically.</p>
-          {error && <p className="text-xs text-[#a3322f]">{error}</p>}
+          <p className="text-[0.8125rem] text-fg-2">Take one with your phone or choose from the gallery — it&rsquo;s resized automatically.</p>
+          {error && <p className="text-[0.8125rem] text-danger">{error}</p>}
         </div>
       </div>
     </div>
@@ -289,8 +289,8 @@ export function ItemForm({
       </Field>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Submit>{editing ? "Save changes" : "Add item"}</Submit>
-        {state.ok && <span className="text-sm text-[#2f6b45]">{state.message}</span>}
-        {!state.ok && state.message && <span className="text-sm text-[#a3322f]">{state.message}</span>}
+        {state.ok && <span className="text-sm text-ok">{state.message}</span>}
+        {!state.ok && state.message && <span className="text-sm text-danger">{state.message}</span>}
       </div>
     </form>
   );
@@ -347,17 +347,17 @@ export function ImportForm() {
           name="file"
           type="file"
           accept=".csv,.tsv,.txt,text/csv"
-          className={cn(input, "file:mr-3 file:rounded file:border-0 file:bg-cream file:px-3 file:py-1.5 file:text-sm file:font-medium")}
+          className={cn(input, "file:mr-3 file:rounded file:border-0 file:bg-tint file:px-3 file:py-1.5 file:text-sm file:font-medium")}
         />
       </Field>
-      <p className="text-center text-xs font-semibold tracking-widest text-muted uppercase">or</p>
+      <p className="text-center text-[0.8125rem] font-semibold tracking-widest text-fg-2 uppercase">or</p>
       <Field name="text" title="Paste your list" hint="Copy the rows (with the header row) straight from Excel or Google Sheets and paste here.">
         <textarea
           id="text"
           name="text"
           rows={9}
           placeholder={"name\tcategory\tquantity\tunit\tlocation\nWhite chiavari chair\tFurniture\t200\tpcs\tGodown A"}
-          className={cn(input, "font-mono text-[0.8rem]")}
+          className={cn(input, "font-mono text-sm")}
         />
       </Field>
       <Message state={state} />
@@ -453,7 +453,7 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
       <div>
         <div className="mb-3 flex items-end justify-between gap-3">
           <p className={cn(label, "mb-0")}>Items</p>
-          <p className="text-xs text-muted">
+          <p className="text-[0.8125rem] text-fg-2">
             {checking ? (
               <span className="inline-flex items-center gap-1.5">
                 <Loader2 className="size-3 animate-spin" /> Checking stock…
@@ -471,7 +471,7 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
             const available = line.itemId && freeNow ? (freeNow[line.itemId] ?? 0) : null;
             const short = available !== null && line.qty > available;
             return (
-              <li key={line.key} className="grid grid-cols-[1fr_auto_auto] items-start gap-2 rounded-md border border-line bg-ivory/60 p-2 sm:p-3">
+              <li key={line.key} className="grid grid-cols-[1fr_auto_auto] items-start gap-2 rounded-md border border-hair bg-page p-2 sm:p-3">
                 <div className="min-w-0">
                   <select
                     aria-label="Item"
@@ -492,14 +492,14 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
                     ))}
                   </select>
                   {available !== null && (
-                    <p className={cn("mt-1 flex items-center gap-1 text-xs", short ? "text-[#a3322f]" : "text-muted")}>
+                    <p className={cn("mt-1 flex items-center gap-1 text-[0.8125rem]", short ? "text-danger" : "text-fg-2")}>
                       {short && <AlertTriangle className="size-3" />}
                       {available} {item?.unit} free on these dates
                     </p>
                   )}
                 </div>
-                <div className="flex items-center rounded-md border border-line-strong/70 bg-paper">
-                  <button type="button" aria-label="Fewer" onClick={() => update(line.key, { qty: Math.max(1, line.qty - 1) })} className="flex size-10 items-center justify-center text-muted hover:text-ink">
+                <div className="flex items-center rounded-md border border-edge bg-surface">
+                  <button type="button" aria-label="Fewer" onClick={() => update(line.key, { qty: Math.max(1, line.qty - 1) })} className="flex size-10 items-center justify-center text-fg-2 hover:text-fg">
                     <Minus className="size-3.5" />
                   </button>
                   <input
@@ -511,7 +511,7 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
                     onChange={(ev) => update(line.key, { qty: Math.max(1, Number(ev.target.value) || 1) })}
                     className="w-14 bg-transparent text-center text-sm font-semibold tabular-nums outline-none"
                   />
-                  <button type="button" aria-label="More" onClick={() => update(line.key, { qty: line.qty + 1 })} className="flex size-10 items-center justify-center text-muted hover:text-ink">
+                  <button type="button" aria-label="More" onClick={() => update(line.key, { qty: line.qty + 1 })} className="flex size-10 items-center justify-center text-fg-2 hover:text-fg">
                     <Plus className="size-3.5" />
                   </button>
                 </div>
@@ -519,7 +519,7 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
                   type="button"
                   aria-label="Remove item"
                   onClick={() => setLines((ls) => (ls.length > 1 ? ls.filter((l) => l.key !== line.key) : [{ key: Date.now(), itemId: 0, qty: 1 }]))}
-                  className="flex size-10 items-center justify-center rounded-md text-muted hover:bg-cream hover:text-[#a3322f]"
+                  className="flex size-10 items-center justify-center rounded-md text-fg-2 hover:bg-tint hover:text-danger"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -527,7 +527,7 @@ export function BookingForm({ items, booking }: { items: PickItem[]; booking?: B
             );
           })}
         </ul>
-        {e.items && <p className="mt-2 text-xs text-[#a3322f]">{e.items}</p>}
+        {e.items && <p className="mt-2 text-[0.8125rem] text-danger">{e.items}</p>}
         <button
           type="button"
           onClick={() => setLines((ls) => [...ls, { key: Date.now(), itemId: 0, qty: 1 }])}
@@ -554,13 +554,13 @@ export function ReturnForm({ bookingId, lines }: { bookingId: number; lines: { i
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="id" value={bookingId} />
-      <p className="text-sm text-muted">
+      <p className="text-sm text-fg-2">
         Count what came back. Damaged pieces go to repair; anything not returned is recorded as missing and taken out of stock.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[26rem] text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-xs tracking-wide text-muted uppercase">
+            <tr className="border-b border-hair text-left text-[0.8125rem] tracking-wide text-fg-2 uppercase">
               <th className="py-2 pr-3 font-semibold">Item</th>
               <th className="py-2 pr-3 text-right font-semibold">Sent</th>
               <th className="py-2 pr-3 font-semibold">Returned</th>
@@ -569,10 +569,10 @@ export function ReturnForm({ bookingId, lines }: { bookingId: number; lines: { i
           </thead>
           <tbody>
             {lines.map((l) => (
-              <tr key={l.itemId} className="border-b border-line last:border-0">
-                <td className="py-2.5 pr-3 font-medium text-ink">{l.name}</td>
+              <tr key={l.itemId} className="border-b border-hair last:border-0">
+                <td className="py-2.5 pr-3 font-medium text-fg">{l.name}</td>
                 <td className="py-2.5 pr-3 text-right tabular-nums">
-                  {l.qty} <span className="text-muted">{l.unit}</span>
+                  {l.qty} <span className="text-fg-2">{l.unit}</span>
                 </td>
                 <td className="py-2.5 pr-3">
                   <input name={`returned-${l.itemId}`} type="number" inputMode="numeric" min={0} max={l.qty} defaultValue={l.qty} aria-label={`${l.name} returned`} className={cn(input, "w-24")} />
@@ -611,7 +611,7 @@ export function EnquiryForm({ id, status, notes }: { id: number; status: string;
       </Field>
       <div className="flex items-center gap-3">
         <Submit variant="secondary">Save</Submit>
-        {state.message && <span className={cn("text-xs", state.ok ? "text-[#2f6b45]" : "text-[#a3322f]")}>{state.message}</span>}
+        {state.message && <span className={cn("text-[0.8125rem]", state.ok ? "text-ok" : "text-danger")}>{state.message}</span>}
       </div>
     </form>
   );

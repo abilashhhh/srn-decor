@@ -1,17 +1,23 @@
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { otherLocale } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { unsplash } from "@/lib/utils";
+import { cn, photo } from "@/lib/utils";
 import { SmartLink } from "@/components/ui/smart-link";
 
-/** Header for inner pages: the title, then a wide photograph with a scalloped edge. */
+/**
+ * Header for inner pages: a full-width photograph with the title at its
+ * foot, or a plain deep green band when there is no photo. It is always
+ * dark at the top, because the navigation bar starts out transparent.
+ */
 export async function PageHeader({
   title,
   titleAlt,
   highlight,
   description,
   image,
+  position = "center",
   crumbs,
 }: {
   title: string;
@@ -19,26 +25,48 @@ export async function PageHeader({
   titleAlt?: string;
   highlight?: string;
   description?: string;
-  image: string;
+  image?: string;
+  /** CSS object-position, to keep the decoration in view. */
+  position?: string;
   crumbs: { label: string; href?: string }[];
 }) {
   const { locale, dict } = await getI18n();
 
   return (
-    <section className="pt-24 lg:pt-32">
-      <div className="container-x">
+    <section
+      className={cn(
+        "relative isolate flex items-end overflow-hidden bg-band text-on-band [--focus:var(--band-accent)]",
+        image ? "min-h-[72svh] lg:min-h-[min(44rem,78svh)]" : "",
+      )}
+    >
+      {image ? (
+        <>
+          <Image
+            src={photo(image, 2200)}
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className="hero-zoom -z-20 object-cover"
+            style={{ objectPosition: position }}
+          />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0b1410]/92 via-[#0b1410]/50 to-[#0b1410]/45" />
+        </>
+      ) : (
+        <div aria-hidden className="pookalam absolute -top-40 -right-40 -z-10 size-[38rem] text-band-accent opacity-15" />
+      )}
+
+      <div className="container-x pt-36 pb-12 lg:pt-44 lg:pb-16">
         <nav aria-label={dict.common.breadcrumb}>
-          <ol className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] text-fg-2">
+          <ol className="flex flex-wrap items-center gap-1.5 text-sm text-on-band/85">
             {crumbs.map((c, i) => (
               <li key={c.label} className="flex items-center gap-1.5">
                 {c.href ? (
-                  <SmartLink href={c.href} className="link-underline transition-colors hover:text-fg">
+                  <SmartLink href={c.href} className="link-underline transition-colors hover:text-on-band">
                     {c.label}
                   </SmartLink>
                 ) : (
-                  <span aria-current="page" className="text-fg">
-                    {c.label}
-                  </span>
+                  <span aria-current="page">{c.label}</span>
                 )}
                 {i < crumbs.length - 1 && <ChevronRight className="size-3.5" aria-hidden />}
               </li>
@@ -46,27 +74,28 @@ export async function PageHeader({
           </ol>
         </nav>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:mt-10 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-16">
+        <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-5 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <div>
             {titleAlt && (
-              <p lang={otherLocale(locale)} className="mb-3 text-lg text-brand">
+              <p lang={otherLocale(locale)} className="mb-2 text-band-accent">
                 {titleAlt}
               </p>
             )}
-            <h1 className="t-h1 text-fg">
+            <h1 className="t-h1">
               {title}
               {highlight && ` ${highlight}`}
             </h1>
           </div>
-          {description && (
-            <p className="max-w-xl text-lg text-pretty text-fg-2 lg:pb-2 ml:text-base">{description}</p>
-          )}
+          {description && <p className="max-w-xl text-[1.0625rem] text-pretty text-on-band/90 lg:pb-2 ml:text-base">{description}</p>}
         </div>
-      </div>
-
-      <div className="relative mt-10 aspect-4/3 scallop-b bg-tint sm:mt-12 sm:aspect-auto sm:h-[clamp(20rem,38vw,34rem)]">
-        <Image src={unsplash(image, 2200)} alt="" fill preload sizes="100vw" className="object-cover" />
       </div>
     </section>
   );
+}
+
+/** "These are sample photographs", shown until `confirmed.photos` is true in config/site.ts. */
+export async function SamplePhotoNote({ className }: { className?: string }) {
+  if (siteConfig.confirmed.photos) return null;
+  const { dict } = await getI18n();
+  return <p className={cn("text-sm text-fg-2", className)}>{dict.common.sampleNote}</p>;
 }

@@ -7,65 +7,18 @@ import type { Locale, Localized } from "@/i18n/config";
  */
 
 /**
- * TODO: SAMPLE REVIEWS — replace these with genuine reviews from real
- * clients (with their permission) before the website goes live.
+ * TODO: real reviews from your customers, with their permission.
+ * The reviews section stays hidden while this list is empty.
+ *
+ *   {
+ *     quote: { en: "…", ml: "…" },
+ *     name: { en: "…", ml: "…" },
+ *     event: { en: "Wedding", ml: "വിവാഹം" },
+ *     place: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" },
+ *     photo: "/reviews/name.jpg", // optional
+ *   },
  */
-const testimonialData: { quote: Localized; name: Localized; event: Localized; place: Localized }[] = [
-  {
-    quote: {
-      en: "The mandapam looked exactly like the picture we had in our heads — only more beautiful. Every relative asked who did the decoration!",
-      ml: "മണ്ഡപം ഞങ്ങൾ മനസ്സിൽ കണ്ടതുപോലെ തന്നെ — അതിലും മനോഹരം. ഡെക്കറേഷൻ ആരാണ് ചെയ്തതെന്ന് എല്ലാ ബന്ധുക്കളും ചോദിച്ചു!",
-    },
-    name: { en: "Anjali & Vishnu", ml: "അഞ്ജലി & വിഷ്ണു" },
-    event: { en: "Wedding", ml: "വിവാഹം" },
-    place: { en: "Palakkad", ml: "പാലക്കാട്" },
-  },
-  {
-    quote: {
-      en: "They understood the Kerala traditions perfectly. The nilavilakku setup and the jasmine work at the Gruhapravesham were stunning.",
-      ml: "കേരളീയ ആചാരങ്ങൾ അവർക്ക് നന്നായി അറിയാം. ഗൃഹപ്രവേശത്തിന്റെ നിലവിളക്ക് ഒരുക്കവും മുല്ലപ്പൂ അലങ്കാരവും അതിമനോഹരമായിരുന്നു.",
-    },
-    name: { en: "Ramesh Menon", ml: "രമേശ് മേനോൻ" },
-    event: { en: "Gruhapravesham", ml: "ഗൃഹപ്രവേശം" },
-    place: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" },
-  },
-  {
-    quote: {
-      en: "Our son's first birthday felt magical. The balloon arch and theme backdrop were ready well before the guests arrived.",
-      ml: "മകന്റെ ഒന്നാം പിറന്നാൾ ഒരു മാന്ത്രിക അനുഭവമായി. ബലൂൺ ആർച്ചും തീം ബാക്ക്ഡ്രോപ്പും അതിഥികൾ എത്തുന്നതിന് ഏറെ മുമ്പേ തയ്യാറായിരുന്നു.",
-    },
-    name: { en: "Fathima Nasrin", ml: "ഫാത്തിമ നസ്രിൻ" },
-    event: { en: "1st Birthday", ml: "ഒന്നാം പിറന്നാൾ" },
-    place: { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" },
-  },
-  {
-    quote: {
-      en: "Professional from the first call. Stage, LED wall and sound for our annual day were flawless and delivered on time.",
-      ml: "ആദ്യ കോൾ മുതൽ തികഞ്ഞ പ്രൊഫഷണലിസം. ഞങ്ങളുടെ വാർഷികാഘോഷത്തിനുള്ള സ്റ്റേജും LED വാളും സൗണ്ടും കുറ്റമറ്റതായിരുന്നു — അതും കൃത്യസമയത്ത്.",
-    },
-    name: { en: "Principal, Senior Secondary School", ml: "പ്രിൻസിപ്പൽ, സീനിയർ സെക്കൻഡറി സ്കൂൾ" },
-    event: { en: "Annual Day", ml: "വാർഷികാഘോഷം" },
-    place: { en: "Chittur", ml: "ചിറ്റൂർ" },
-  },
-  {
-    quote: {
-      en: "The reception stage lighting was breathtaking. The team handled everything so our family could simply enjoy the evening.",
-      ml: "റിസപ്ഷൻ സ്റ്റേജിന്റെ ലൈറ്റിംഗ് അതിശയിപ്പിക്കുന്നതായിരുന്നു. എല്ലാം ടീം തന്നെ നോക്കിയതിനാൽ ഞങ്ങളുടെ കുടുംബത്തിന് ആ സായാഹ്നം മനസ്സുനിറഞ്ഞ് ആസ്വദിക്കാനായി.",
-    },
-    name: { en: "Sreelakshmi & Arjun", ml: "ശ്രീലക്ഷ്മി & അർജുൻ" },
-    event: { en: "Reception", ml: "റിസപ്ഷൻ" },
-    place: { en: "Thrissur", ml: "തൃശ്ശൂർ" },
-  },
-  {
-    quote: {
-      en: "Tasteful, colourful and so much fun — our Haldi photos came out gorgeous thanks to the marigold setup.",
-      ml: "ഭംഗിയുള്ളതും വർണ്ണാഭവും രസകരവും — ജമന്തിപ്പൂ ഒരുക്കത്തിന് നന്ദി, ഞങ്ങളുടെ ഹൽദി ഫോട്ടോകൾ അതിമനോഹരമായി.",
-    },
-    name: { en: "Devika R.", ml: "ദേവിക ആർ." },
-    event: { en: "Haldi", ml: "ഹൽദി" },
-    place: { en: "Alathur", ml: "ആലത്തൂർ" },
-  },
-];
+const testimonialData: { quote: Localized; name: Localized; event: Localized; place: Localized; photo?: string }[] = [];
 
 const faqData: { q: Localized; a: Localized }[] = [
   {
@@ -126,38 +79,33 @@ const faqData: { q: Localized; a: Localized }[] = [
   },
 ];
 
-export const serviceAreaData: Localized[] = [
-  { en: "Palakkad Town", ml: "പാലക്കാട് ടൗൺ" },
-  { en: "Olavakkode", ml: "ഒലവക്കോട്" },
-  { en: "Kalmandapam", ml: "കൽമണ്ഡപം" },
-  { en: "Malampuzha", ml: "മലമ്പുഴ" },
-  { en: "Kanjikode", ml: "കഞ്ചിക്കോട്" },
-  { en: "Chittur", ml: "ചിറ്റൂർ" },
-  { en: "Kollengode", ml: "കൊല്ലങ്കോട്" },
-  { en: "Nemmara", ml: "നെന്മാറ" },
-  { en: "Chittilamchery", ml: "ചിറ്റിലഞ്ചേരി" },
-  { en: "Alathur", ml: "ആലത്തൂർ" },
-  { en: "Vadakkencherry", ml: "വടക്കഞ്ചേരി" },
-  { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" },
-  { en: "Shoranur", ml: "ഷൊർണൂർ" },
-  { en: "Pattambi", ml: "പട്ടാമ്പി" },
-  { en: "Cherpulassery", ml: "ചെർപ്പുളശ്ശേരി" },
-  { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" },
-  { en: "Thrissur", ml: "തൃശ്ശൂർ" },
-  { en: "Malappuram", ml: "മലപ്പുറം" },
-  { en: "Coimbatore", ml: "കോയമ്പത്തൂർ" },
-];
+/**
+ * Towns we serve. `km` is the distance by road from Palakkad town, and the
+ * matching road is drawn from data/map-geometry.json (routed on
+ * OpenStreetMap data). `major` towns are labelled on the map at every size.
+ */
+export type Town = { id: string; name: Localized; at: [lng: number, lat: number]; km: number; major?: boolean };
 
-/** Towns on the service-area map, at their approximate real bearing from Palakkad (in %). */
-export const mapPoints: { name: Localized; left: number; top: number }[] = [
-  { name: { en: "Thrissur", ml: "തൃശ്ശൂർ" }, left: 19, top: 68 },
-  { name: { en: "Coimbatore", ml: "കോയമ്പത്തൂർ" }, left: 72, top: 35 },
-  { name: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" }, left: 31, top: 51 },
-  { name: { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" }, left: 37, top: 35 },
-  { name: { en: "Malappuram", ml: "മലപ്പുറം" }, left: 10, top: 31 },
-  { name: { en: "Nemmara", ml: "നെന്മാറ" }, left: 47, top: 64 },
-  { name: { en: "Chittur", ml: "ചിറ്റൂർ" }, left: 58, top: 56 },
-  { name: { en: "Pattambi", ml: "പട്ടാമ്പി" }, left: 18, top: 45 },
+export const towns: Town[] = [
+  { id: "palakkad", name: { en: "Palakkad Town", ml: "പാലക്കാട് ടൗൺ" }, at: [76.6548, 10.7867], km: 0, major: true },
+  { id: "olavakkode", name: { en: "Olavakkode", ml: "ഒലവക്കോട്" }, at: [76.639, 10.797], km: 3 },
+  { id: "kalmandapam", name: { en: "Kalmandapam", ml: "കൽമണ്ഡപം" }, at: [76.668, 10.777], km: 3 },
+  { id: "malampuzha", name: { en: "Malampuzha", ml: "മലമ്പുഴ" }, at: [76.684, 10.831], km: 7 },
+  { id: "kanjikode", name: { en: "Kanjikode", ml: "കഞ്ചിക്കോട്" }, at: [76.7501, 10.7983], km: 13 },
+  { id: "chittur", name: { en: "Chittur", ml: "ചിറ്റൂർ" }, at: [76.747, 10.699], km: 20, major: true },
+  { id: "kollengode", name: { en: "Kollengode", ml: "കൊല്ലങ്കോട്" }, at: [76.6974, 10.6125], km: 25 },
+  { id: "nemmara", name: { en: "Nemmara", ml: "നെന്മാറ" }, at: [76.6014, 10.5939], km: 28, major: true },
+  { id: "chittilamchery", name: { en: "Chittilamchery", ml: "ചിറ്റിലഞ്ചേരി" }, at: [76.5546, 10.6005], km: 35 },
+  { id: "alathur", name: { en: "Alathur", ml: "ആലത്തൂർ" }, at: [76.5436, 10.6459], km: 26, major: true },
+  { id: "vadakkencherry", name: { en: "Vadakkencherry", ml: "വടക്കഞ്ചേരി" }, at: [76.48, 10.592], km: 34 },
+  { id: "ottapalam", name: { en: "Ottapalam", ml: "ഒറ്റപ്പാലം" }, at: [76.3772, 10.7732], km: 35, major: true },
+  { id: "shoranur", name: { en: "Shoranur", ml: "ഷൊർണൂർ" }, at: [76.27, 10.762], km: 50 },
+  { id: "pattambi", name: { en: "Pattambi", ml: "പട്ടാമ്പി" }, at: [76.195, 10.806], km: 66, major: true },
+  { id: "cherpulassery", name: { en: "Cherpulassery", ml: "ചെർപ്പുളശ്ശേരി" }, at: [76.311, 10.877], km: 44 },
+  { id: "mannarkkad", name: { en: "Mannarkkad", ml: "മണ്ണാർക്കാട്" }, at: [76.461, 10.992], km: 37, major: true },
+  { id: "thrissur", name: { en: "Thrissur", ml: "തൃശ്ശൂർ" }, at: [76.2144, 10.5276], km: 67, major: true },
+  { id: "malappuram", name: { en: "Malappuram", ml: "മലപ്പുറം" }, at: [76.074, 11.051], km: 81, major: true },
+  { id: "coimbatore", name: { en: "Coimbatore", ml: "കോയമ്പത്തൂർ" }, at: [76.9558, 11.0168], km: 56, major: true },
 ];
 
 const processStepData: { title: Localized; text: Localized; icon: IconName }[] = [
@@ -331,12 +279,12 @@ const aboutData: {
   highlight: { en: "Crafted with heart.", ml: "ഹൃദയപൂർവം ഒരുക്കുന്നു." },
   paragraphs: {
     en: [
-      "SRN Decorations began with a simple belief — every celebration, big or small, deserves to look and feel extraordinary. From humble beginnings decorating family functions around Palakkad, we have grown into a full-service event management and decoration company trusted by thousands of families.",
-      "Our team blends the timeless beauty of Kerala traditions — nilavilakku, kasavu, jasmine and pookalam — with modern design, lighting and staging. Whether it's an intimate Noolukettu at home or a thousand-guest wedding, we treat every event as if it were our own family's.",
+      "SRN Decorations works from a simple belief: every celebration, big or small, deserves to look and feel extraordinary. We plan, build and decorate the whole setting, from the first sketch to the last lamp.",
+      "Our team brings Kerala traditions like nilavilakku, kasavu, jasmine and pookalam together with modern design, lighting and staging. A Noolukettu at home and a full wedding hall get the same care.",
     ],
     ml: [
-      "ചെറുതായാലും വലുതായാലും, ഓരോ ആഘോഷവും അസാധാരണമായ ഭംഗിയും അനുഭവവും അർഹിക്കുന്നു — ഈ ലളിതമായ വിശ്വാസത്തിൽ നിന്നാണ് SRN Decorations തുടങ്ങിയത്. പാലക്കാട്ടെ കുടുംബച്ചടങ്ങുകൾ അലങ്കരിച്ചുകൊണ്ടുള്ള എളിയ തുടക്കത്തിൽ നിന്ന്, ആയിരക്കണക്കിന് കുടുംബങ്ങൾ വിശ്വസിക്കുന്ന ഒരു സമ്പൂർണ്ണ ഇവന്റ് മാനേജ്മെന്റ് & ഡെക്കറേഷൻ സ്ഥാപനമായി ഞങ്ങൾ വളർന്നു.",
-      "നിലവിളക്ക്, കസവ്, മുല്ലപ്പൂ, പൂക്കളം — കേരള പാരമ്പര്യത്തിന്റെ കാലാതീതമായ സൗന്ദര്യത്തെ ആധുനിക ഡിസൈൻ, ലൈറ്റിംഗ്, സ്റ്റേജിംഗ് എന്നിവയുമായി ഞങ്ങളുടെ ടീം ഇണക്കിച്ചേർക്കുന്നു. വീട്ടിലെ ഒരു ചെറിയ നൂലുകെട്ടായാലും ആയിരം അതിഥികളുള്ള വിവാഹമായാലും, ഓരോ ഇവന്റും ഞങ്ങളുടെ സ്വന്തം കുടുംബത്തിലേതെന്ന പോലെയാണ് ഞങ്ങൾ കാണുന്നത്.",
+      "ചെറുതായാലും വലുതായാലും, ഓരോ ആഘോഷവും മനോഹരമായിരിക്കണം എന്ന ലളിതമായ വിശ്വാസമാണ് SRN Decorations-ന്റെ അടിത്തറ. ആദ്യത്തെ രേഖാചിത്രം മുതൽ അവസാനത്തെ വിളക്ക് വരെ, മുഴുവൻ ഒരുക്കവും ഞങ്ങൾ പ്ലാൻ ചെയ്ത് നിർമ്മിച്ച് അലങ്കരിക്കുന്നു.",
+      "നിലവിളക്ക്, കസവ്, മുല്ലപ്പൂ, പൂക്കളം തുടങ്ങിയ കേരളീയ പാരമ്പര്യങ്ങളെ ആധുനിക ഡിസൈനും ലൈറ്റിംഗുമായി ഞങ്ങൾ ഇണക്കിച്ചേർക്കുന്നു. വീട്ടിലെ ഒരു നൂലുകെട്ടിനും വലിയൊരു വിവാഹ ഹാളിനും ഒരേ ശ്രദ്ധ.",
     ],
   },
 };
@@ -347,6 +295,7 @@ export function getTestimonials(locale: Locale) {
     name: t.name[locale],
     event: t.event[locale],
     place: t.place[locale],
+    photo: t.photo,
   }));
 }
 
@@ -359,7 +308,7 @@ export function getFaqs(locale: Locale) {
 export type Faq = ReturnType<typeof getFaqs>[number];
 
 export function getServiceAreas(locale: Locale) {
-  return serviceAreaData.map((area) => area[locale]);
+  return towns.map((town) => town.name[locale]);
 }
 
 export function getProcessSteps(locale: Locale) {

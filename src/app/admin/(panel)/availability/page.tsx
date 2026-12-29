@@ -32,7 +32,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
         description={`What's free ${start === date && end === date ? "right now" : `for ${formatRange(start, end)}`} — after reservations, stock out at events and repairs.`}
       />
 
-      <form className="mb-4 grid gap-3 rounded-lg border border-line bg-paper p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
+      <form className="mb-4 grid gap-3 rounded-2xl border border-hair bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
         <label>
           <span className={label}>From</span>
           <input type="date" name="from" defaultValue={start} className={input} />
@@ -51,8 +51,8 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
           </select>
         </label>
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-ink/80">
-            <input type="checkbox" name="free" value="1" defaultChecked={onlyFree} className="size-4 accent-ink" />
+          <label className="flex items-center gap-2 text-sm text-fg">
+            <input type="checkbox" name="free" value="1" defaultChecked={onlyFree} className="size-4 accent-brand" />
             Only free
           </label>
           <button type="submit" className={adminButton()}>
@@ -70,7 +70,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
               href={`/admin/availability?from=${r.from}&to=${r.to}${category ? `&category=${encodeURIComponent(category)}` : ""}`}
               className={cn(
                 "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                active ? "border-ink bg-ink text-ivory" : "border-line-strong/70 text-ink/75 hover:border-ink/50",
+                active ? "border-brand bg-brand text-on-brand" : "border-edge text-fg-2 hover:border-brand",
               )}
             >
               {r.label}
@@ -84,17 +84,17 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
           {items.length ? "Every item is fully booked or in repair for this range." : "Add stock in Inventory to see availability."}
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-line bg-paper">
+        <div className="overflow-hidden rounded-2xl border border-hair bg-surface">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line bg-cream/60 text-left text-xs tracking-wide text-muted uppercase">
+              <tr className="border-b border-hair bg-tint text-left text-[0.8125rem] tracking-wide text-fg-2 uppercase">
                 <th className="px-4 py-3 font-semibold">Item</th>
                 <th className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Usable</th>
                 <th className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Booked</th>
                 <th className="px-4 py-3 text-right font-semibold">Free</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-hair">
               {shown.map((item) => {
                 const usable = item.total - item.repair;
                 return (
@@ -103,10 +103,10 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
                       <span className="flex items-center gap-3">
                         <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={40} />
                         <span className="min-w-0">
-                          <Link href={`/admin/inventory/${item.id}`} className="font-medium text-ink hover:underline">
+                          <Link href={`/admin/inventory/${item.id}`} className="font-medium text-fg hover:underline">
                             {item.name}
                           </Link>
-                          <span className="block text-xs text-muted">
+                          <span className="block text-[0.8125rem] text-fg-2">
                             {item.category}
                             <span className="sm:hidden">
                               {" "}
@@ -117,12 +117,12 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
                       </span>
                     </td>
                     <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{usable}</td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{item.booked || <span className="text-muted">—</span>}</td>
+                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{item.booked || <span className="text-fg-2">—</span>}</td>
                     <td className="px-4 py-3 text-right">
-                      <span className={cn("text-xl font-medium tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
+                      <span className={cn("text-xl font-medium tabular-nums", item.available <= 0 ? "text-danger" : "text-fg")}>
                         {Math.max(0, item.available)}
                       </span>{" "}
-                      <span className="text-xs text-muted">{item.unit}</span>
+                      <span className="text-[0.8125rem] text-fg-2">{item.unit}</span>
                       <span className="flex justify-end">
                         <StockBar available={item.available} total={usable} />
                       </span>

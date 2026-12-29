@@ -91,6 +91,7 @@ const addedColumns: [table: string, column: string, definition: string][] = [
   ["items", "sample", "INTEGER NOT NULL DEFAULT 0"],
   ["bookings", "sample", "INTEGER NOT NULL DEFAULT 0"],
   ["enquiries", "sample", "INTEGER NOT NULL DEFAULT 0"],
+  ["enquiries", "whatsapp", "TEXT NOT NULL DEFAULT ''"],
 ];
 
 async function migrate(client: Client) {

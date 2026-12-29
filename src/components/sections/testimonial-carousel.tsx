@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Testimonial } from "@/data/content";
@@ -31,7 +32,8 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
 
   return (
     <div
-      className="mx-auto mt-10 max-w-3xl text-center">
+      className="mx-auto mt-10 max-w-3xl text-center"
+    >
       <div className="relative min-h-[16rem] sm:min-h-[14rem]" aria-live={interacted ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.figure
@@ -54,6 +56,9 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
           >
             <blockquote className="t-quote text-balance text-fg">{item.quote}</blockquote>
             <figcaption className="mt-8">
+              {item.photo && (
+                <Image src={item.photo} alt="" width={64} height={64} className="mx-auto mb-4 size-16 rounded-full object-cover" />
+              )}
               <span className="block font-medium text-fg">{item.name}</span>
               <span className="mt-1 block text-base text-fg-2">
                 {item.event} · {item.place}
@@ -89,7 +94,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
               <span
                 className={cn(
                   "block h-0.5 rounded-full transition-all duration-500",
-                  i === index ? "w-8 bg-brand" : "w-4 bg-edge group-hover:bg-fg",
+                  i === index ? "w-8 bg-gold" : "w-4 bg-edge group-hover:bg-fg",
                 )}
               />
             </button>

@@ -28,7 +28,7 @@ export default function ImportPage() {
     <div className="max-w-5xl">
       <PageTitle
         back={
-          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> Inventory
           </Link>
         }
@@ -39,10 +39,10 @@ export default function ImportPage() {
         <Card>
           <ImportForm />
         </Card>
-        <div className="space-y-4 text-sm leading-relaxed text-muted">
+        <div className="space-y-4 text-sm leading-relaxed text-fg-2">
           <Card title="Columns">
             <p>
-              Only <strong className="text-ink">name</strong> is required. Use any of: <em>category</em>, <em>quantity</em>, <em>unit</em>,{" "}
+              Only <strong className="text-fg">name</strong> is required. Use any of: <em>category</em>, <em>quantity</em>, <em>unit</em>,{" "}
               <em>location</em>, <em>min_qty</em> (low-stock alert level) and <em>notes</em>. Common alternatives such as
               &ldquo;qty&rdquo;, &ldquo;stock&rdquo; or &ldquo;godown&rdquo; are understood too.
             </p>

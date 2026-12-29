@@ -120,6 +120,9 @@ export const estimatorAddons = [
 
 export type EstimatorAddonId = (typeof estimatorAddons)[number]["id"];
 
+/** Slider for the visitor's own budget, in ₹. */
+export const budgetRange = { min: 25000, max: 1000000, step: 25000, default: 200000 };
+
 export const guestRange = { min: 25, max: 1500, step: 25, default: 250 };
 
 /** Estimate shown as a range: ±12% around the calculated figure. */
@@ -140,9 +143,18 @@ export function estimate({
     .filter((a) => addons.includes(a.id))
     .reduce((sum, a) => sum + a.price, 0);
 
-  const core = (event.base + event.perGuest * guests) * tier.multiplier;
+  const guestCost = event.perGuest * guests;
+  const core = (event.base + guestCost) * tier.multiplier;
   const total = core + addonTotal;
   const round = (n: number) => Math.round(n / 500) * 500;
 
-  return { low: round(total * 0.88), high: round(total * 1.12), event, tier };
+  return {
+    low: round(total * 0.88),
+    high: round(total * 1.12),
+    total,
+    /** What the middle of the range is made of; the parts add up to `total`. */
+    parts: { base: event.base, guests: guestCost, tier: core - event.base - guestCost, addons: addonTotal },
+    event,
+    tier,
+  };
 }

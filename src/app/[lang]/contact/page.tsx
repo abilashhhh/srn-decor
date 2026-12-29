@@ -4,6 +4,7 @@ import { getService } from "@/data/services";
 import { format, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
+import { isIsoDate } from "@/lib/dates";
 import { guestBucket } from "@/lib/enquiry";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/page-header";
@@ -19,8 +20,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/contact">)
   return pageMetadata({ locale: lang, path: "/contact", ...meta.contact });
 }
 
-function param(value: string | string[] | undefined) {
-  return typeof value === "string" ? value.slice(0, 120) : undefined;
+function param(value: string | string[] | undefined, max = 120) {
+  return typeof value === "string" ? value.slice(0, max) : undefined;
 }
 
 export default async function ContactPage({ searchParams }: PageProps<"/[lang]/contact">) {
@@ -28,32 +29,37 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   const t = dict.pages.contact;
   const sp = await searchParams;
 
-  // Pre-fill from the budget estimator or a service page.
+  // Pre-fill from the home page, the budget estimator, the stage designer, a package or an event.
   const service = getService(locale, param(sp.service) ?? "");
   const guests = Number(param(sp.guests));
-  const estimate = param(sp.estimate);
-  const style = param(sp.style);
+  const guestRange = param(sp.guestRange);
+  const date = param(sp.date);
   const tier = estimatorTiers.find((x) => x.id === param(sp.package));
 
   const defaults: EnquiryDefaults = {
     eventType: service?.title,
-    guests: Number.isFinite(guests) && guests > 0 ? guestBucket(guests, dict.form.guestOptions) : undefined,
+    eventDate: isIsoDate(date) ? date : undefined,
+    location: param(sp.place),
+    guests:
+      Number.isFinite(guests) && guests > 0
+        ? guestBucket(guests, dict.form.guestOptions)
+        : dict.form.guestOptions.find((o) => o === guestRange),
     message:
-      estimate && style
-        ? format(dict.form.prefill, { style, guests, estimate })
-        : tier && service
+      param(sp.message, 1500) ??
+      (tier &&
+        (service
           ? format(dict.form.prefillPackage, { tier: tier.label[locale], service: service.title })
-          : undefined,
+          : format(dict.form.prefillTier, { tier: tier.label[locale] }))),
   };
 
   return (
     <>
       <PageHeader
-       
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1789971649652-ae5dfeeaa7b4"
+        image="1772127822525-7eda37383b9f"
+        position="50% 45%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.contact }]}
       />
       <ContactSection defaults={defaults} />

@@ -80,7 +80,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
         <input type="hidden" name="status" value={status} />
         <label className="relative">
           <span className="sr-only">Search items</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-2" />
           <input name="q" defaultValue={q} placeholder="Search by name or location" className={cn(input, "pl-9")} />
         </label>
         <label>
@@ -107,7 +107,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
             aria-current={status === f.value ? "page" : undefined}
             className={cn(
               "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-              status === f.value ? "border-ink bg-ink text-ivory" : "border-line-strong/70 text-ink/75 hover:border-ink/50",
+              status === f.value ? "border-brand bg-brand text-on-brand" : "border-edge text-fg-2 hover:border-brand",
             )}
           >
             {f.label}
@@ -135,15 +135,15 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
         )
       ) : (
         <>
-          <p className="mb-3 text-xs text-muted">
+          <p className="mb-3 text-[0.8125rem] text-fg-2">
             {items.length} item{items.length === 1 ? "" : "s"} · {items.reduce((s, i) => s + i.total, 0).toLocaleString("en-IN")} pieces
           </p>
 
           {/* Desktop table */}
-          <div className="hidden overflow-hidden rounded-lg border border-line bg-paper md:block">
+          <div className="hidden overflow-hidden rounded-2xl border border-hair bg-surface md:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line bg-cream/60 text-left text-xs tracking-wide text-muted uppercase">
+                <tr className="border-b border-hair bg-tint text-left text-[0.8125rem] tracking-wide text-fg-2 uppercase">
                   <th className="px-4 py-3 font-semibold">Item</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
                   <th className="px-4 py-3 text-right font-semibold">Owned</th>
@@ -152,35 +152,35 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
                   <th className="px-4 py-3 text-right font-semibold">Repair</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody className="divide-y divide-hair">
                 {items.map((item) => (
-                  <tr key={item.id} className="group hover:bg-ivory">
+                  <tr key={item.id} className="group hover:bg-page">
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-3">
                         <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={44} />
                         <span className="min-w-0">
-                          <Link href={`/admin/inventory/${item.id}`} className="font-medium text-ink group-hover:underline">
+                          <Link href={`/admin/inventory/${item.id}`} className="font-medium text-fg group-hover:underline">
                             {item.name}
                           </Link>
-                          <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                          <span className="mt-0.5 flex items-center gap-2 text-[0.8125rem] text-fg-2">
                             {item.location || "—"}
                             {item.low && <Badge tone="gold">Low stock</Badge>}
                           </span>
                         </span>
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-ink/80">{item.category}</td>
+                    <td className="px-4 py-3 text-fg">{item.category}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {item.total} <span className="text-xs text-muted">{item.unit}</span>
+                      {item.total} <span className="text-[0.8125rem] text-fg-2">{item.unit}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={cn("font-semibold tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
+                      <span className={cn("font-semibold tabular-nums", item.available <= 0 ? "text-danger" : "text-fg")}>
                         {item.available < 0 ? `${Math.abs(item.available)} short` : item.available}
                       </span>
                       <StockBar available={item.available} total={item.total - item.repair} />
                     </td>
-                    <td className="px-4 py-3 text-right tabular-nums">{item.out || <span className="text-muted">—</span>}</td>
-                    <td className="px-4 py-3 text-right tabular-nums">{item.repair || <span className="text-muted">—</span>}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{item.out || <span className="text-fg-2">—</span>}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{item.repair || <span className="text-fg-2">—</span>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -191,21 +191,21 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
           <ul className="space-y-2 md:hidden">
             {items.map((item) => (
               <li key={item.id}>
-                <Link href={`/admin/inventory/${item.id}`} className="block rounded-lg border border-line bg-paper p-4 active:bg-ivory">
+                <Link href={`/admin/inventory/${item.id}`} className="block rounded-2xl border border-hair bg-surface p-4 active:bg-page">
                   <span className="flex items-start justify-between gap-3">
                     <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={52} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-ink">{item.name}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block font-medium text-fg">{item.name}</span>
+                      <span className="block text-[0.8125rem] text-fg-2">
                         {item.category}
                         {item.location && ` · ${item.location}`}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className={cn("block text-2xl leading-none font-medium tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
+                      <span className={cn("block text-2xl leading-none font-medium tabular-nums", item.available <= 0 ? "text-danger" : "text-fg")}>
                         {Math.max(0, item.available)}
                       </span>
-                      <span className="text-[0.7rem] text-muted">free of {item.total}</span>
+                      <span className="text-xs text-fg-2">free of {item.total}</span>
                     </span>
                   </span>
                   {(item.out > 0 || item.repair > 0 || item.low) && (

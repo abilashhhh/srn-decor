@@ -4,8 +4,9 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
+import { EventsSection } from "@/components/sections/events-list";
 import { CTA } from "@/components/sections/cta";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/gallery">): Promise<Metadata> {
@@ -22,18 +23,20 @@ export default async function GalleryPage() {
   return (
     <>
       <PageHeader
-       
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1587271407850-8d438ca9fdf2"
+        image="1744805624954-a6686543c3ff"
+        position="50% 78%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.gallery }]}
       />
       <section className="py-16 sm:py-24">
         <div className="container-x">
+          <SamplePhotoNote className="mb-6" />
           <GalleryGrid items={galleryPhotos(locale)} />
         </div>
       </section>
+      <EventsSection />
       <CTA />
       <JsonLd
         data={breadcrumbJsonLd(locale, [

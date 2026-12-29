@@ -24,12 +24,12 @@ export function FaqList({ items }: { items: Faq[] }) {
                 id={`faq-q-${i}`}
                 className="group flex w-full items-start gap-5 py-5 text-left"
               >
-                <span className="t-h3 flex-1 text-fg transition-colors group-hover:text-brand">
+                <span className="t-h3 flex-1 text-fg transition-colors group-hover:text-gold-ink">
                   {f.q}
                 </span>
                 <span
                   className={cn(
-                    "mt-1 shrink-0 text-brand transition-transform duration-300",
+                    "mt-1 shrink-0 text-gold-ink transition-transform duration-300",
                     isOpen && "rotate-45",
                   )}
                 >

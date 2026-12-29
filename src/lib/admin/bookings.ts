@@ -83,6 +83,16 @@ export async function listBookings({ view = "active", q = "" }: { view?: Booking
   return rows.map(toBooking);
 }
 
+/** Everything except cancelled bookings that touches these days, for the calendar. */
+export async function listBookingsBetween(from: string, to: string) {
+  const db = await getDb();
+  const { rows } = await db.execute({
+    sql: `${bookingSelect} WHERE b.status != 'cancelled' AND b.start_date <= :to AND b.end_date >= :from ORDER BY b.start_date, b.id`,
+    args: { from, to },
+  });
+  return rows.map(toBooking);
+}
+
 export async function getBooking(id: number) {
   const db = await getDb();
   const [booking, lines] = await Promise.all([

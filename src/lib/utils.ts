@@ -17,6 +17,13 @@ export function formatINR(value: number) {
   return inr.format(Math.round(value));
 }
 
+/** Which contact channels have real details in config/site.ts. */
+export const has = {
+  phone: siteConfig.phone !== "",
+  whatsapp: siteConfig.whatsapp !== "",
+  email: siteConfig.email !== "",
+};
+
 /** Link that opens a WhatsApp chat (with the business by default), optionally pre-filled. */
 export function whatsappLink(message?: string, number: string = siteConfig.whatsapp) {
   const base = `https://wa.me/${number}`;
@@ -47,6 +54,11 @@ export function unsplash(id: string, width = 1800, height?: number) {
     params.set("crop", "entropy");
   }
   return `https://images.unsplash.com/photo-${id}?${params.toString()}`;
+}
+
+/** Photo source: a path in /public, or an Unsplash id. */
+export function photo(id: string, width?: number) {
+  return id.startsWith("/") ? id : unsplash(id, width);
 }
 
 export function absoluteUrl(path = "/") {

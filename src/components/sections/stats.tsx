@@ -3,8 +3,9 @@ import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { Counter } from "@/components/ui/motion";
 
-/** Headline numbers from config/site.ts. */
+/** Headline numbers from config/site.ts. Hidden until real ones are filled in. */
 export async function Stats({ className }: { className?: string }) {
+  if (siteConfig.stats.length === 0) return null;
   const { locale } = await getI18n();
   return (
     <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-8 border-t border-hair pt-8 lg:grid-cols-4", className)}>

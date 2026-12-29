@@ -14,7 +14,7 @@ export function SectionHeading({
   highlight?: string;
   description?: string;
   align?: "center" | "left";
-  /** `band` for headings on green sections. */
+  /** `band` for headings on deep green sections. */
   tone?: "page" | "band";
   className?: string;
 }) {
@@ -26,7 +26,7 @@ export function SectionHeading({
         {highlight && ` ${highlight}`}
       </h2>
       {description && (
-        <p className={cn("max-w-2xl text-lg text-pretty ml:text-base", tone === "band" ? "text-on-band-2" : "text-fg-2")}>
+        <p className={cn("max-w-xl text-[1.0625rem] text-pretty ml:text-base", tone === "band" ? "text-on-band-2" : "text-fg-2")}>
           {description}
         </p>
       )}

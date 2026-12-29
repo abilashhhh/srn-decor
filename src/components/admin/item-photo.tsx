@@ -26,11 +26,11 @@ export function ItemPhoto({
   className?: string;
 }) {
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-md bg-cream", className)} style={{ width: size, height: size }}>
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-md bg-tint", className)} style={{ width: size, height: size }}>
       {version ? (
         <Image src={itemImageUrl(itemId, version)} alt={name} fill unoptimized sizes={`${size}px`} className="object-cover" />
       ) : (
-        <span className="flex h-full w-full items-center justify-center text-line-strong" aria-hidden>
+        <span className="flex h-full w-full items-center justify-center text-edge" aria-hidden>
           <Package style={{ width: size * 0.42, height: size * 0.42 }} strokeWidth={1.25} />
         </span>
       )}

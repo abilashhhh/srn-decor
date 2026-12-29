@@ -36,7 +36,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/adm
     <>
       <PageTitle
         back={
-          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> Inventory
           </Link>
         }
@@ -65,19 +65,19 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/adm
         <div className="space-y-6">
           <Card title="Booked for events" flush>
             {bookings.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-muted">Not reserved for any upcoming event.</p>
+              <p className="px-5 py-6 text-sm text-fg-2">Not reserved for any upcoming event.</p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-hair">
                 {bookings.map((b) => (
                   <li key={b.id}>
-                    <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ivory">
+                    <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-page">
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-ink">{b.title}</span>
-                        <span className="block text-xs text-muted">{formatRange(b.start, b.end)}</span>
+                        <span className="block truncate font-medium text-fg">{b.title}</span>
+                        <span className="block text-[0.8125rem] text-fg-2">{formatRange(b.start, b.end)}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-3">
                         <span className="text-sm font-semibold tabular-nums">
-                          {b.qty} <span className="text-xs font-normal text-muted">{item.unit}</span>
+                          {b.qty} <span className="text-[0.8125rem] font-normal text-fg-2">{item.unit}</span>
                         </span>
                         <BookingStatus status={b.status as "reserved" | "out"} />
                       </span>
@@ -97,12 +97,12 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/adm
           </Card>
 
           <Card title="History" flush>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hair">
               {movements.map((m) => (
                 <li key={m.id} className="flex items-start justify-between gap-4 px-5 py-3 text-sm">
                   <span className="min-w-0">
-                    <span className="block text-ink">{movementLabel[m.kind] ?? m.kind}</span>
-                    <span className="block text-xs text-muted">
+                    <span className="block text-fg">{movementLabel[m.kind] ?? m.kind}</span>
+                    <span className="block text-[0.8125rem] text-fg-2">
                       {formatTimestamp(m.createdAt)}
                       {m.bookingId && (
                         <>
@@ -115,7 +115,7 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/adm
                       {m.note && ` · ${m.note}`}
                     </span>
                   </span>
-                  <span className={cn("shrink-0 font-semibold tabular-nums", m.qty > 0 ? "text-[#2f6b45]" : m.qty < 0 ? "text-[#a3322f]" : "text-muted")}>
+                  <span className={cn("shrink-0 font-semibold tabular-nums", m.qty > 0 ? "text-ok" : m.qty < 0 ? "text-danger" : "text-fg-2")}>
                     {m.kind === "damaged" || m.kind === "repaired" || m.kind === "returned-damaged" || m.kind === "return"
                       ? m.qty
                       : m.qty > 0
@@ -131,17 +131,17 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/adm
         <div className="space-y-6 lg:sticky lg:top-10 lg:self-start">
           {item.imageVersion && (
             <a href={itemImageUrl(item.id, item.imageVersion)} target="_blank" rel="noopener noreferrer" className="block" aria-label="Open photo full size">
-              <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={352} className="aspect-square h-auto! w-full! border border-line" />
+              <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={352} className="aspect-square h-auto! w-full! border border-hair" />
             </a>
           )}
           <Card title="Update stock">
             <AdjustForm itemId={item.id} unit={item.unit} />
           </Card>
-          <form action={archiveItem} className="rounded-lg border border-line p-5">
+          <form action={archiveItem} className="rounded-2xl border border-hair p-5">
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="archive" value={item.archived ? "0" : "1"} />
-            <p className="text-sm font-semibold text-ink">{item.archived ? "Restore item" : "Archive item"}</p>
-            <p className="mt-1 mb-4 text-xs leading-relaxed text-muted">
+            <p className="text-sm font-semibold text-fg">{item.archived ? "Restore item" : "Archive item"}</p>
+            <p className="mt-1 mb-4 text-[0.8125rem] leading-relaxed text-fg-2">
               {item.archived
                 ? "Bring it back into the inventory and bookings."
                 : "Hides it from the inventory and booking forms. Its history is kept."}

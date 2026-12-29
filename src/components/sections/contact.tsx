@@ -1,94 +1,75 @@
-import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
+import Image from "next/image";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { eventTypeOptions } from "@/data/services";
-import { format } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { mailLink, telLink, whatsappLink } from "@/lib/utils";
+import { has, mailLink, photo, telLink } from "@/lib/utils";
 import { EnquiryForm, type EnquiryDefaults } from "@/components/forms/enquiry-form";
-import { Reveal } from "@/components/ui/motion";
+import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { CallLink, WhatsAppLink } from "@/components/ui/contact-links";
 
+/** Left: a photograph with who we are and how to reach us. Right: the enquiry form. */
 export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults }) {
   const { locale, dict } = await getI18n();
   const t = dict.contact;
   const { address } = siteConfig;
-  const addressLine = [address.street, address.locality, `${address.region} ${address.postalCode}`]
-    .filter(Boolean)
-    .join(", ");
+  const addressLine = [address.street, address.locality, `${address.region} ${address.postalCode}`].filter(Boolean).join(", ");
 
   const rows = [
-    { icon: Phone, label: t.callUs, value: siteConfig.phone, href: telLink() },
-    { icon: WhatsAppIcon, label: dict.common.whatsapp, value: t.whatsappValue, href: whatsappLink(dict.whatsapp.plan), external: true },
-    { icon: Mail, label: t.email, value: siteConfig.email, href: mailLink() },
-    { icon: Clock, label: siteConfig.hours.label[locale], value: siteConfig.hours.time[locale] },
+    ...(has.phone ? [{ icon: Phone, label: t.callUs, value: siteConfig.phone, href: telLink() }] : []),
+    ...(has.email ? [{ icon: Mail, label: t.email, value: siteConfig.email, href: mailLink() }] : []),
+    { icon: MapPin, label: t.visit, value: addressLine, href: undefined },
+    { icon: Clock, label: t.hours, value: `${siteConfig.hours.label[locale]}, ${siteConfig.hours.time[locale]}`, href: undefined },
   ];
 
   return (
-    <section id="contact" className="scroll-mt-24 py-20 sm:py-28">
-      <div className="container-x grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
-        <Reveal>
-          <div className="rounded-3xl border border-hair bg-surface p-6 sm:p-10">
-            <h2 className="t-h2 text-balance text-fg">
-              {t.title} {t.highlight}
-            </h2>
-            <p className="mt-4 mb-10 max-w-lg text-fg-2">{t.intro}</p>
-            <EnquiryForm defaults={defaults} eventTypes={eventTypeOptions(locale, dict.form.otherEvent)} />
+    <section id="contact" className="scroll-mt-20 py-16 sm:py-24">
+      <div className="container-x grid grid-cols-1 lg:grid-cols-[1fr_1.35fr]">
+        <div className="relative isolate flex min-h-[34rem] flex-col justify-end overflow-hidden rounded-t-3xl bg-band p-7 text-on-band [--focus:var(--band-accent)] sm:p-10 lg:rounded-l-3xl lg:rounded-tr-none">
+          <Image
+            src={photo("1744804298565-a25360f791ec", 1300)}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 42vw, 100vw"
+            className="-z-20 object-cover object-[50%_30%]"
+          />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0b1410]/95 via-[#0b1410]/75 to-[#0b1410]/5" />
+          <h2 className="t-h2">{t.introTitle}</h2>
+          <p className="mt-4 max-w-md text-on-band/90">{t.introText}</p>
+          <ul className="mt-7 space-y-4 text-[0.9375rem]">
+            {rows.map(({ icon: Icon, label, value, href }) => (
+              <li key={label} className="flex items-start gap-3.5">
+                <Icon className="mt-1 size-4.5 shrink-0 text-band-accent" strokeWidth={1.6} aria-hidden />
+                <span className="min-w-0">
+                  <span className="sr-only">{label}: </span>
+                  {href ? (
+                    <a href={href} className="link-underline wrap-anywhere">
+                      {value}
+                    </a>
+                  ) : (
+                    value
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-7 flex flex-wrap gap-3 empty:hidden">
+            <WhatsAppLink message={dict.whatsapp.plan} className={buttonClass({ variant: "band" })}>
+              <WhatsAppIcon className="size-4" /> {dict.common.whatsapp}
+            </WhatsAppLink>
+            <CallLink className={buttonClass({ variant: "outline-band" })}>
+              <Phone className="size-4" aria-hidden /> {dict.common.callNow}
+            </CallLink>
           </div>
-        </Reveal>
+        </div>
 
-        <div className="flex flex-col gap-8">
-          <Reveal delay={0.1}>
-            <ul className="border-t border-hair">
-              {rows.map(({ icon: Icon, label, value, href, external }) => {
-                const content = (
-                  <>
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-hair text-brand transition-colors group-hover:border-edge">
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="label block text-fg-2">{label}</span>
-                      <span className="mt-1 block font-medium wrap-break-word text-fg">{value}</span>
-                    </span>
-                    {href && <ArrowUpRight className="size-4 shrink-0 text-fg-2 transition-colors group-hover:text-fg" aria-hidden />}
-                  </>
-                );
-                const cls = "group flex items-center gap-4 border-b border-hair py-5";
-                return (
-                  <li key={label}>
-                    {href ? (
-                      <a href={href} className={cls} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                        {content}
-                      </a>
-                    ) : (
-                      <div className={cls}>{content}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-
-          <Reveal delay={0.2} className="flex-1">
-            <div className="relative h-full min-h-80 overflow-hidden rounded-3xl border border-hair bg-tint">
-              <iframe
-                title={format(t.mapTitle, { name: siteConfig.name, place: address.locality })}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(siteConfig.mapQuery)}&z=12&output=embed&hl=${locale}`}
-                className="absolute inset-0 h-full w-full dark:filter-[invert(0.9)_hue-rotate(180deg)]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <a
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteConfig.mapQuery)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl border border-hair bg-surface p-4 transition-colors hover:border-edge"
-              >
-                <MapPin className="size-4 shrink-0 text-brand" aria-hidden />
-                <span className="flex-1 text-base text-fg">{addressLine}</span>
-                <span className="label shrink-0 text-brand">{t.directions}</span>
-              </a>
-            </div>
-          </Reveal>
+        <div className="rounded-b-3xl bg-surface p-6 sm:p-10 lg:rounded-r-3xl lg:rounded-bl-none lg:p-12">
+          <h2 className="t-h2 text-fg">
+            {t.title} {t.highlight}
+          </h2>
+          <p className="mt-4 mb-9 max-w-lg text-fg-2">{t.intro}</p>
+          <EnquiryForm defaults={defaults} eventTypes={eventTypeOptions(locale, dict.form.otherEvent)} />
         </div>
       </div>
     </section>

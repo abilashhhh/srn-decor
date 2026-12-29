@@ -7,16 +7,19 @@ import { gallery, type GalleryPhoto } from "@/data/gallery";
 import { format, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
-import { formatINR, telLink, unsplash, whatsappLink } from "@/lib/utils";
+import { formatINR, unsplash } from "@/lib/utils";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SmartLink } from "@/components/ui/smart-link";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { CallLink, WhatsAppLink } from "@/components/ui/contact-links";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { ServicesGrid } from "@/components/sections/services-grid";
+import { EventsSection } from "@/components/sections/events-list";
+import { Films } from "@/components/sections/films";
 import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
 import { Packages } from "@/components/sections/packages";
@@ -43,8 +46,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services/[
   };
 }
 
-const shapes: GalleryPhoto["shape"][] = ["wide", "tall", "square", "square", "wide", "tall"];
-
 export default async function ServicePage({ params }: PageProps<"/[lang]/services/[slug]">) {
   const { slug } = await params;
   const { locale, dict } = await getI18n();
@@ -52,16 +53,18 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   if (!service) notFound();
   const t = dict.pages.service;
 
-  const photos: GalleryPhoto[] = [service.image, ...service.gallery].map((id, i) => ({
-    id,
-    alt: gallery.find((g) => g.id === id)?.alt[locale] ?? format(dict.gallery.photoAlt, { title: service.title }),
-    category: service.category,
-    shape: shapes[i % shapes.length],
-  }));
+  const photos: GalleryPhoto[] = service.gallery.map((id) => {
+    const known = gallery.find((g) => g.id === id);
+    return {
+      id,
+      alt: known?.alt[locale] ?? format(dict.gallery.photoAlt, { title: service.title }),
+      category: service.category,
+      ratio: known?.ratio ?? 1.5,
+    };
+  });
 
   const heading = "t-h3 text-fg";
-  const range = ([a, b]: readonly [number, number, ...unknown[]]) =>
-    `${a.toLocaleString("en-IN")} – ${b.toLocaleString("en-IN")}`;
+  const range = ([a, b]: readonly [number, number, ...unknown[]]) => `${a.toLocaleString("en-IN")} – ${b.toLocaleString("en-IN")}`;
   const { facts } = service;
   const glance = [
     { label: dict.facts.guests, value: range(facts.guests) },
@@ -73,16 +76,11 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   return (
     <>
       <PageHeader
-       
         titleAlt={service.titleAlt}
         title={service.title}
         description={service.short}
         image={service.image}
-        crumbs={[
-          { label: dict.common.home, href: "/" },
-          { label: dict.nav.services, href: "/services" },
-          { label: service.title },
-        ]}
+        crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.services, href: "/services" }, { label: service.title }]}
       />
 
       <section className="py-20 sm:py-28">
@@ -94,24 +92,26 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               </p>
             </Reveal>
 
-            <Reveal delay={0.05}>
-              <h2 className={`${heading} mt-12`}>{dict.facts.title}</h2>
-              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
-                {glance.map((f) => (
-                  <div key={f.label}>
-                    <dt className="label text-fg-2">{f.label}</dt>
-                    <dd className="mt-0.5 font-medium text-fg tabular-nums">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
+            {siteConfig.confirmed.facts && (
+              <Reveal delay={0.05}>
+                <h2 className={`${heading} mt-12`}>{dict.facts.title}</h2>
+                <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+                  {glance.map((f) => (
+                    <div key={f.label}>
+                      <dt className="label text-fg-2">{f.label}</dt>
+                      <dd className="mt-0.5 font-medium text-fg tabular-nums">{f.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Reveal>
+            )}
 
             <Reveal delay={0.1}>
               <h2 className={`${heading} mt-12`}>{t.touches}</h2>
               <ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-10">
                 {service.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-3 py-2">
-                    <Check className="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={2} aria-hidden />
+                    <Check className="mt-1 size-4.5 shrink-0 text-gold-ink" strokeWidth={1.75} aria-hidden />
                     <span className="text-fg">{h}</span>
                   </li>
                 ))}
@@ -122,7 +122,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
               <h2 className={`${heading} mt-12`}>{t.perfectFor}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {service.idealFor.map((x) => (
-                  <li key={x} className="rounded-full bg-tint px-4 py-1.5 text-base text-fg">
+                  <li key={x} className="rounded-full border border-gold/60 px-4 py-1.5 text-[0.9375rem] text-fg">
                     {x}
                   </li>
                 ))}
@@ -131,37 +131,35 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           </div>
 
           <Reveal delay={0.1} className="lg:sticky lg:top-28 lg:self-start">
-            <aside className="rounded-3xl border border-hair bg-surface p-7 sm:p-9">
-              <p className="label text-fg-2">{t.packagesFrom}</p>
-              <p className="mt-1 text-4xl leading-tight font-medium text-fg tabular-nums ml:text-3xl ml:leading-normal">
-                {format(t.price, { price: formatINR(service.startingFrom) })}
+            <aside className="rounded-3xl bg-surface p-7 shadow-lift sm:p-9">
+              <p className="t-h2 text-fg">
+                {siteConfig.confirmed.prices ? format(t.price, { price: formatINR(service.startingFrom) }) : dict.packages.contactPricing}
               </p>
+              <p className="mt-1 text-sm text-fg-2">{dict.packages.priceHint}</p>
 
               <h2 className="mt-7 font-medium text-fg">{t.included}</h2>
               <ul className="mt-4 space-y-3">
                 {service.includes.map((item) => (
                   <li key={item} className="flex items-start gap-3 text-base text-fg">
-                    <Check className="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={2} aria-hidden />
+                    <Check className="mt-1 size-4.5 shrink-0 text-gold-ink" strokeWidth={1.75} aria-hidden />
                     {item}
                   </li>
                 ))}
               </ul>
 
               <div className="mt-9 grid gap-3">
-                <a
-                  href={whatsappLink(format(dict.whatsapp.service, { service: service.title }))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonClass({ size: "lg" })}
+                <SmartLink href={`/contact?service=${service.slug}`} className={buttonClass({ size: "lg" })}>
+                  {dict.common.bookConsultation} <ArrowRight className="size-4" aria-hidden />
+                </SmartLink>
+                <WhatsAppLink
+                  message={format(dict.whatsapp.service, { service: service.title })}
+                  className={buttonClass({ variant: "outline", size: "lg" })}
                 >
                   <WhatsAppIcon className="size-4" /> {t.enquire}
-                </a>
-                <SmartLink href={`/contact?service=${service.slug}`} className={buttonClass({ variant: "outline", size: "lg" })}>
-                  {dict.common.bookConsultation} <ArrowRight className="size-4" />
-                </SmartLink>
-                <a href={telLink()} className="mt-2 flex items-center justify-center gap-2 py-2 text-base text-fg-2 transition-colors hover:text-fg">
-                  <Phone className="size-4" /> {siteConfig.phone}
-                </a>
+                </WhatsAppLink>
+                <CallLink className="mt-2 flex items-center justify-center gap-2 py-2 text-base text-fg-2 transition-colors hover:text-fg">
+                  <Phone className="size-4" aria-hidden /> {siteConfig.phone}
+                </CallLink>
               </div>
             </aside>
           </Reveal>
@@ -170,13 +168,16 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
       <Packages service={service} />
 
-      <section className="py-20 sm:py-28">
+      <section className="pb-20 sm:pb-28">
         <div className="container-x">
           <SectionHeading title={service.title} highlight={t.galleryHighlight} />
-          <GalleryGrid items={photos} showFilters={false} className="mt-14" />
+          <GalleryGrid items={photos} showFilters={false} className="mt-12" />
+          <SamplePhotoNote className="mt-6" />
         </div>
       </section>
 
+      <EventsSection service={service.slug} />
+      <Films service={service.slug} />
       <Process />
 
       <section className="py-20 sm:py-28">

@@ -48,9 +48,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
       {typeof sp.error === "string" && <Notice tone="error">{sp.error}</Notice>}
 
       {sample && (
-        <div className="mb-8 flex flex-col gap-3 rounded-lg border border-gold/40 bg-gold-pale/50 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-ink/85">
-            <strong className="text-ink">You&rsquo;re looking at sample data</strong> — example stock, bookings and enquiries to try things out.
+        <div className="mb-8 flex flex-col gap-3 rounded-lg border border-gold/40 bg-warn-soft px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-fg">
+            <strong className="text-fg">You&rsquo;re looking at sample data</strong> — example stock, bookings and enquiries to try things out.
             Remove it before adding your own.
           </p>
           <form action={clearSampleData}>
@@ -95,7 +95,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
       </div>
 
       {stock.overbooked.length > 0 && (
-        <div role="alert" className="mt-6 rounded-md border border-[#a3322f]/25 bg-[#f6e1df] px-4 py-3 text-sm text-[#7e2623]">
+        <div role="alert" className="mt-6 rounded-md border border-[#a3322f]/25 bg-danger-soft px-4 py-3 text-sm text-danger">
           <strong>Short of stock today:</strong>{" "}
           {stock.overbooked.map((i, n) => (
             <span key={i.id}>
@@ -110,29 +110,29 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
         </div>
       )}
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card
           title="Out right now"
-          actions={<Link href="/admin/bookings" className="text-xs font-semibold text-gold-deep hover:underline">All bookings</Link>}
+          actions={<Link href="/admin/bookings" className="text-[0.8125rem] font-semibold text-gold-ink hover:underline">All bookings</Link>}
           flush
         >
           {bookings.out.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted">Everything is in the godown.</p>
+            <p className="px-5 py-6 text-sm text-fg-2">Everything is in the godown.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hair">
               {bookings.out.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ivory">
+                  <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-page">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">{b.title}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block truncate font-medium text-fg">{b.title}</span>
+                      <span className="block text-[0.8125rem] text-fg-2">
                         {b.venue || "—"} · {b.pieces} pcs
                       </span>
                     </span>
                     {b.end < date ? (
                       <Badge tone="red">Overdue since {formatDay(b.end)}</Badge>
                     ) : (
-                      <span className="shrink-0 text-xs text-muted">Back {formatDay(b.end)}</span>
+                      <span className="shrink-0 text-[0.8125rem] text-fg-2">Back {formatDay(b.end)}</span>
                     )}
                   </Link>
                 </li>
@@ -143,19 +143,19 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
 
         <Card
           title="Next 14 days"
-          actions={<Link href="/admin/bookings/new" className="text-xs font-semibold text-gold-deep hover:underline">New booking</Link>}
+          actions={<Link href="/admin/bookings/new" className="text-[0.8125rem] font-semibold text-gold-ink hover:underline">New booking</Link>}
           flush
         >
           {bookings.upcoming.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted">No reservations in the next two weeks.</p>
+            <p className="px-5 py-6 text-sm text-fg-2">No reservations in the next two weeks.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hair">
               {bookings.upcoming.map((b) => (
                 <li key={b.id}>
-                  <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ivory">
+                  <Link href={`/admin/bookings/${b.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-page">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">{b.title}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block truncate font-medium text-fg">{b.title}</span>
+                      <span className="block text-[0.8125rem] text-fg-2">
                         {formatRange(b.start, b.end)} · {b.pieces} pcs
                       </span>
                     </span>
@@ -169,18 +169,18 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
 
         <Card
           title="Low stock"
-          actions={<Link href="/admin/inventory?status=low" className="text-xs font-semibold text-gold-deep hover:underline">View</Link>}
+          actions={<Link href="/admin/inventory?status=low" className="text-[0.8125rem] font-semibold text-gold-ink hover:underline">View</Link>}
           flush
         >
           {stock.low.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted">Nothing is below its minimum.</p>
+            <p className="px-5 py-6 text-sm text-fg-2">Nothing is below its minimum.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hair">
               {stock.low.slice(0, 8).map((i) => (
                 <li key={i.id}>
-                  <Link href={`/admin/inventory/${i.id}`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-ivory">
-                    <span className="min-w-0 truncate font-medium text-ink">{i.name}</span>
-                    <span className="shrink-0 text-xs text-muted tabular-nums">
+                  <Link href={`/admin/inventory/${i.id}`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-page">
+                    <span className="min-w-0 truncate font-medium text-fg">{i.name}</span>
+                    <span className="shrink-0 text-[0.8125rem] text-fg-2 tabular-nums">
                       {i.total - i.repair} usable · keep {i.minQty}
                     </span>
                   </Link>
@@ -192,23 +192,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin"
 
         <Card
           title="New enquiries"
-          actions={<Link href="/admin/enquiries" className="text-xs font-semibold text-gold-deep hover:underline">Inbox</Link>}
+          actions={<Link href="/admin/enquiries" className="text-[0.8125rem] font-semibold text-gold-ink hover:underline">Inbox</Link>}
           flush
         >
           {enquiries.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted">No new enquiries. Website enquiries appear here.</p>
+            <p className="px-5 py-6 text-sm text-fg-2">No new enquiries. Website enquiries appear here.</p>
           ) : (
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-hair">
               {enquiries.slice(0, 6).map((e) => (
                 <li key={e.id}>
-                  <Link href={`/admin/enquiries#enquiry-${e.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-ivory">
+                  <Link href={`/admin/enquiries#enquiry-${e.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-page">
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-ink">
+                      <span className="block truncate font-medium text-fg">
                         {e.name} · {e.eventType}
                       </span>
-                      <span className="block text-xs text-muted">{formatTimestamp(e.createdAt)}</span>
+                      <span className="block text-[0.8125rem] text-fg-2">{formatTimestamp(e.createdAt)}</span>
                     </span>
-                    <ArrowRight className="size-4 shrink-0 text-muted" />
+                    <ArrowRight className="size-4 shrink-0 text-fg-2" />
                   </Link>
                 </li>
               ))}

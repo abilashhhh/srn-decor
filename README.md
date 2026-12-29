@@ -14,11 +14,14 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 | Route | What's there |
 | --- | --- |
-| `/` | Home: hero, about and stats, services, why us, process, budget estimator, gallery, testimonials, service areas, FAQ, call to action |
+| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, budget estimator, packages, process, map, FAQ, call to action |
 | `/services` | All services |
-| `/services/[slug]` | One page per service (8 total): description, "at a glance" facts, signature touches, Classic / Premium / Royal packages with prices, what's included and a photo gallery |
+| `/services/[slug]` | One page per service (8 total): description, signature touches, packages, what's included and a photo gallery |
+| `/packages` | Classic, Premium and Royal, and the budget estimator |
+| `/design-your-stage` | Stage designer: style, colours, size, flowers and pieces drawn to scale, with an indicative price |
+| `/events`, `/events/[slug]` | Real events. Hidden until there is one in `src/data/events.ts` |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
-| `/contact` | Enquiry form, contact cards and an embedded Google Map |
+| `/contact` | Enquiry form, contact details and the map of towns served |
 | `/about` | Our story, values, the team behind the scenes, process and reviews |
 | 404 | A bilingual "page not found" page |
 | `/admin` | **Admin portal** (password-protected): inventory, availability, bookings and website enquiries — see below |
@@ -26,14 +29,15 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 **Interactive features**
 
 - **Budget estimator.** Visitors choose the event type, number of guests, décor style and add-ons, and see a live price range. They can send it straight to WhatsApp or carry it into the contact form.
-- **Quick availability check** in the hero section. It opens WhatsApp with the event, date and guest count already filled in.
+- **Quick availability check** in the hero section. It carries the event, date and guest count to WhatsApp (or to the enquiry form while no WhatsApp number is set). It never says whether a date is free.
 - **Enquiry form.** It validates input in the browser and again on the server, blocks spam with a hidden honeypot field and per-device rate limiting, and delivers by email and/or webhook. A "Send via WhatsApp" fallback is always available.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
 - **English and Malayalam.** A language switch in the header, menu and footer moves to the same page in the other language and remembers the choice. Every word on the site, including form errors and pre-filled WhatsApp messages, is translated.
-- **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal) with colour palettes; hover a name to see its photograph.
-- **Design.** Jasmine white, banana-leaf green and lotus pink, in a light and a dark theme. The site follows the visitor's device setting until they use the sun/moon button in the header. Headings are Rosarivo (Manjari in Malayalam) and text is Anek, one family drawn for both scripts.
+- **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal), each opening in the stage designer.
+- **Design.** Forest green, champagne gold and warm ivory, in a light and a dark theme, on the website and in the admin portal. The site follows the visitor's device setting until they use the sun/moon button. Headings are Cormorant Garamond (Noto Serif Malayalam) and text is Manrope (Noto Sans Malayalam).
 - **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
-- **Kerala touches:** scalloped photo and section edges like the frill of a wedding pandal, Malayalam accents on English pages, and a compass map of Palakkad service areas plotted by their real direction.
+- **Real map.** Palakkad district in 3D with the actual roads to each town served. It uses MapLibre with free OpenStreetMap data (OpenFreeMap tiles and AWS terrain tiles), so there is no API key. A drawing of the same map shows until it loads. Towns are in `src/data/content.ts`; roads and the district outline are in `src/data/map-geometry.json`.
+- **Kasavu and pookalam details** in the background, drawn in CSS and SVG.
 
 **SEO and quality**
 
@@ -73,11 +77,14 @@ Nearly everything can be changed without touching the components.
 
 | What | File |
 | --- | --- |
-| Phone, WhatsApp, email, address, hours, social links, stats, year founded | `src/config/site.ts` |
+| Phone, WhatsApp, email, address, hours, social links, Google profile, stats, year founded, and `confirmed` (what may be shown) | `src/config/site.ts` |
 | Services: text, prices, photos, what's included | `src/data/services.ts` |
 | Gallery photos and descriptions | `src/data/gallery.ts` |
-| Testimonials, FAQs, service areas, process steps, "why us", about text | `src/data/content.ts` |
+| Reviews, FAQs, towns served, process steps, highlights, about text | `src/data/content.ts` |
 | Budget-estimator prices | `src/data/estimator.ts` |
+| Real events (with the family's permission) | `src/data/events.ts` |
+| Films: YouTube links or files | `src/data/films.ts` |
+| Stage designer options and starting points | `src/data/designer.ts` |
 | Headings, buttons, labels, form messages and page titles | `src/i18n/dictionaries/en.ts` and `ml.ts` |
 | Colours and fonts | `src/app/globals.css` (light colours under `:root`, dark under `[data-theme="dark"]`) and `src/app/fonts.ts` |
 
@@ -93,7 +100,7 @@ The site currently uses free Unsplash stock photos as **placeholders**. To use r
 
 1. Put the photos in `public/gallery/`, for example `public/gallery/wedding-01.jpg`. Keep each under about 3 MB; 2000px wide is plenty.
 2. In `src/data/gallery.ts`, set `id` to the path, e.g. `id: "/gallery/wedding-01.jpg"`, and write a short description in `alt`.
-3. For service pages and other sections that use Unsplash ids through `unsplash("…")`, replace those with your own paths. Unsplash ids appear in `services.ts`, `hero.tsx`, `about.tsx`, `why-us.tsx`, `cta.tsx` and the page headers.
+3. For service pages and other sections, replace the Unsplash ids with your own paths. They appear in `services.ts`, `styles.ts`, `hero.tsx`, `about.tsx`, `cta.tsx` and the page headers. When all photos are your own, set `confirmed.photos` to `true` in `site.ts` to remove the "sample photographs" notes.
 4. Once no Unsplash photos remain, you can delete `remotePatterns` from `next.config.ts`.
 
 ---
@@ -110,7 +117,7 @@ Open **`/admin`** and sign in. It is built for phones as well as computers.
 | **Update stock** | On an item: *bought*, *damaged → repair*, *repaired*, *lost*, or a *stock count* that sets the total |
 | **Import / export** | Paste your list from Excel or Google Sheets, or upload a CSV. Items are matched by name, so re-importing updates quantities. Export downloads everything as a spreadsheet. |
 | **Availability** | What's free right now, tomorrow, this weekend or for any dates |
-| **Bookings** | Reserve stock for an event → *Mark as dispatched* when it leaves → *Mark as returned* and count what came back. Damaged pieces go to repair; missing pieces are removed from stock. Double-booking is blocked. |
+| **Bookings** | A list or a month calendar. Reserve stock for an event → *Mark as dispatched* when it leaves → *Mark as returned* and count what came back. Damaged pieces go to repair; missing pieces are removed from stock. Double-booking is blocked. |
 | **Enquiries** | Every website enquiry, with call / WhatsApp buttons, a status and notes. *Create booking* fills in a booking from the enquiry. |
 
 **Trying it out:** on an empty dashboard, *Try it with sample data* loads 31 example items (some with photos), 8 bookings and 6 enquiries. *Remove sample data* deletes exactly those rows and nothing you've added.
@@ -193,20 +200,20 @@ After launch:
 
 ## ✅ Before-launch checklist
 
-Replace everything marked `TODO` in the code:
+Details that aren't confirmed are hidden from visitors, not filled with samples. Add each one (marked `TODO` in the code) and it appears:
 
 - [ ] Real **phone**, **WhatsApp number**, **email** and **address** in `src/config/site.ts`
 - [ ] Real **year founded** and **stats** (years, events, families)
 - [ ] **Instagram / Facebook / YouTube** links (links left empty are hidden)
 - [ ] **Your own photos** instead of the Unsplash placeholders. Showing stock photos as your own work would mislead customers.
-- [ ] **Genuine client testimonials** (with permission) instead of the samples in `src/data/content.ts`
+- [ ] **Genuine client reviews** (with permission) in `src/data/content.ts`
 - [ ] Real **starting prices** in `services.ts` and **estimator prices** in `estimator.ts`
 - [ ] Check the **About** story and **FAQ** answers (especially payment terms)
 - [ ] Have a native speaker **proofread the Malayalam** (`src/i18n/dictionaries/ml.ts` and the `ml:` text in `src/data/`)
 - [ ] Set up **enquiry delivery** (Resend and/or Google Sheets)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the live domain
 - [ ] Admin portal: set `ADMIN_PASSWORD`, and a Turso database (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`)
-- [ ] Confirm the **package prices** (they follow the estimator's Classic / Premium / Royal multipliers) and the **"at a glance" facts** in `services.ts`
+- [ ] Confirm the **prices** and the **"at a glance" facts** in `services.ts`, then set `confirmed.prices` and `confirmed.facts` to `true` in `site.ts`. Until then packages say "Contact for Pricing" and estimates are marked as trial figures.
 - [ ] Replace the placeholder "behind the scenes" photos on the About page
 
 ---

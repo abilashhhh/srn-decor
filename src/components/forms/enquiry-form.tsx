@@ -1,21 +1,22 @@
 "use client";
 
-import { Fragment, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, Fragment, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { Check, ChevronDown, Loader2, Send } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { enquirySchema, enquiryToText, errorCode, type EnquiryField, type EnquiryInput } from "@/lib/enquiry";
-import { cn, whatsappLink } from "@/lib/utils";
+import { cn, has, whatsappLink } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { WhatsAppLink } from "@/components/ui/contact-links";
 
 type Errors = Partial<Record<EnquiryField, string>>;
 
-export type EnquiryDefaults = Partial<Pick<EnquiryInput, "eventType" | "guests" | "message">>;
+export type EnquiryDefaults = Partial<Pick<EnquiryInput, "eventType" | "eventDate" | "guests" | "location" | "message">>;
 
 const inputClass =
-  "peer w-full mt-2 min-h-12 rounded-xl border border-edge bg-page px-4 py-2.5 text-[1.0625rem] text-fg outline-none transition-colors placeholder:text-fg-2 hover:border-fg focus:border-brand focus:ring-2 focus:ring-brand/30 aria-[invalid=true]:border-danger";
+  "peer w-full mt-2 min-h-12 rounded-xl border border-edge bg-page px-4 py-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-2 hover:border-fg focus:border-brand focus:ring-2 focus:ring-brand/30 aria-[invalid=true]:border-danger";
 
 /** Replaces `{key}` in a translated sentence with rich content. */
 function rich(template: string, parts: Record<string, ReactNode>) {
@@ -44,7 +45,7 @@ function Field({
     <div className={cn("relative flex flex-col", className)}>
       <label htmlFor={name} className="label text-fg">
         {label}
-        {required && <span className="text-brand"> *</span>}
+        {required && <span className="text-gold-ink"> *</span>}
       </label>
       {children}
       <AnimatePresence>
@@ -97,6 +98,10 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
 
   const toText = (data: EnquiryInput) => enquiryToText(data, t.text, locale);
 
+  const showThanks = useCallback((el: HTMLElement | null) => {
+    el?.scrollIntoView({ block: "center" });
+  }, []);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     const data = validate();
@@ -118,10 +123,12 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
       setStatus("idle");
       toast.error(t.errorTitle, {
         description: err instanceof Error && err.message ? err.message : t.errorFallback,
-        action: {
-          label: dict.common.whatsapp,
-          onClick: () => window.open(whatsappLink(toText(data)), "_blank", "noopener,noreferrer"),
-        },
+        action: has.whatsapp
+          ? {
+              label: dict.common.whatsapp,
+              onClick: () => window.open(whatsappLink(toText(data)), "_blank", "noopener,noreferrer"),
+            }
+          : undefined,
       });
     }
   }
@@ -143,31 +150,28 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
             exit={{ opacity: 0 }}
             className="flex min-h-120 flex-col items-center justify-center text-center"
             role="status"
+            // The form is much taller than this: bring the thank-you into view.
+            ref={showThanks}
           >
             <motion.span
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.1 }}
-              className="flex size-16 items-center justify-center rounded-full border border-brand text-brand"
+              className="flex size-16 items-center justify-center rounded-full border border-gold text-gold-ink"
             >
               <Check className="size-7" strokeWidth={1.5} />
             </motion.span>
             <h3 className="t-h2 mt-8 text-fg">{rich(t.thanks, { name: submitted.name.split(" ")[0] })}</h3>
             <p className="mt-4 max-w-md text-fg-2">
               {rich(t.received, {
-                event: <span className="text-brand">{submitted.eventType}</span>,
+                event: <span className="font-semibold text-fg">{submitted.eventType}</span>,
                 phone: <span className="text-fg">{submitted.phone}</span>,
               })}
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <a
-                href={whatsappLink(toText(submitted))}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass({ variant: "primary" })}
-              >
+              <WhatsAppLink message={toText(submitted)} className={buttonClass({ variant: "primary" })}>
                 <WhatsAppIcon className="size-4" /> {t.fasterReply}
-              </a>
+              </WhatsAppLink>
               <button type="button" onClick={() => setStatus("idle")} className={buttonClass({ variant: "outline" })}>
                 {t.another}
               </button>
@@ -209,6 +213,19 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                 aria-describedby={errors.phone ? "phone-error" : undefined}
               />
             </Field>
+            <Field name="whatsapp" label={t.whatsapp} error={errors.whatsapp}>
+              <input
+                id="whatsapp"
+                name="whatsapp"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                placeholder={t.whatsappHint}
+                className={inputClass}
+                aria-invalid={!!errors.whatsapp}
+                aria-describedby={errors.whatsapp ? "whatsapp-error" : undefined}
+              />
+            </Field>
             <Field name="email" label={t.email} error={errors.email}>
               <input
                 id="email"
@@ -240,7 +257,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
               <SelectChevron />
             </Field>
             <Field name="eventDate" label={t.eventDate} error={errors.eventDate}>
-              <input id="eventDate" name="eventDate" type="date" className={inputClass} />
+              <input id="eventDate" name="eventDate" type="date" defaultValue={defaults?.eventDate} className={inputClass} />
             </Field>
             <Field name="guests" label={t.guests} error={errors.guests}>
               <select
@@ -269,6 +286,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
               <input
                 id="location"
                 name="location"
+                defaultValue={defaults?.location}
                 placeholder={t.locationPlaceholder}
                 className={inputClass}
                 aria-invalid={!!errors.location}
@@ -278,7 +296,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
               <textarea
                 id="message"
                 name="message"
-                rows={4}
+                rows={defaults?.message ? 9 : 4}
                 defaultValue={defaults?.message}
                 placeholder={t.messagePlaceholder}
                 className={cn(inputClass, "resize-y")}
@@ -308,13 +326,15 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                   </>
                 )}
               </button>
-              <button
-                type="button"
-                onClick={sendViaWhatsApp}
-                className={buttonClass({ variant: "outline", size: "lg", className: "flex-1" })}
-              >
-                <WhatsAppIcon className="size-4 text-whatsapp" /> {t.sendWhatsApp}
-              </button>
+              {has.whatsapp && (
+                <button
+                  type="button"
+                  onClick={sendViaWhatsApp}
+                  className={buttonClass({ variant: "outline", size: "lg", className: "flex-1" })}
+                >
+                  <WhatsAppIcon className="size-4 text-whatsapp" /> {t.sendWhatsApp}
+                </button>
+              )}
             </div>
             <p className="text-[0.9375rem] text-fg-2 sm:col-span-2">{t.privacy}</p>
           </motion.form>

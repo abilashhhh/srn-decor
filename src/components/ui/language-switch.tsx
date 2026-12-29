@@ -57,8 +57,7 @@ export function LanguageSwitch({
         {...switchTo(target)}
         aria-label={dict.common.switchLanguage}
         className={cn(
-          "inline-flex h-11 items-center gap-2 px-1 text-base transition-colors",
-          tone === "light" ? "text-on-band-2 hover:text-on-band" : "text-fg-2 hover:text-fg",
+          "inline-flex h-11 items-center gap-2 px-1 text-[0.9375rem] opacity-85 transition-opacity hover:opacity-100",
           className,
         )}
       >
@@ -86,8 +85,8 @@ export function LanguageSwitch({
             lang={l}
             aria-current="true"
             className={cn(
-              "flex h-11 items-center rounded-full px-5 text-base",
-              tone === "light" ? "bg-on-band text-[#17392f]" : "bg-brand-soft text-fg",
+              "flex h-10 items-center rounded-full px-5 text-[0.9375rem]",
+              tone === "light" ? "bg-on-band text-[#173c32]" : "bg-brand-soft text-fg",
             )}
           >
             {languageNames[l]}
@@ -97,7 +96,7 @@ export function LanguageSwitch({
             key={l}
             {...switchTo(l)}
             className={cn(
-              "flex h-11 items-center rounded-full px-5 text-base transition-colors",
+              "flex h-10 items-center rounded-full px-5 text-[0.9375rem] transition-colors",
               tone === "light" ? "text-on-band-2 hover:text-on-band" : "text-fg-2 hover:text-fg",
             )}
           >

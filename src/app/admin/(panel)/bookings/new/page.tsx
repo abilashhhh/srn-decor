@@ -17,13 +17,13 @@ export default async function NewBookingPage({ searchParams }: PageProps<"/admin
     Number.isInteger(enquiryId) && enquiryId > 0 ? getEnquiry(enquiryId) : null,
   ]);
 
-  const date = enquiry && isIsoDate(enquiry.eventDate) ? enquiry.eventDate : undefined;
+  const date = enquiry && isIsoDate(enquiry.eventDate) ? enquiry.eventDate : isIsoDate(sp.date) ? sp.date : undefined;
 
   return (
     <div className="max-w-4xl">
       <PageTitle
         back={
-          <Link href="/admin/bookings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href="/admin/bookings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> Bookings
           </Link>
         }
@@ -53,7 +53,9 @@ export default async function NewBookingPage({ searchParams }: PageProps<"/admin
                       .join("\n"),
                     enquiryId: enquiry.id,
                   }
-                : undefined
+                : date
+                  ? { start: date, end: date }
+                  : undefined
             }
           />
         </Card>

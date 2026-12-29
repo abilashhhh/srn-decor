@@ -21,7 +21,7 @@ export default async function EditBookingPage({ params }: PageProps<"/admin/book
     <div className="max-w-4xl">
       <PageTitle
         back={
-          <Link href={`/admin/bookings/${id}`} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href={`/admin/bookings/${id}`} className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> {booking.title}
           </Link>
         }

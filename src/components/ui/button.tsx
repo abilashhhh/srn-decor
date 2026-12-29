@@ -4,21 +4,21 @@ type Variant = "primary" | "outline" | "band" | "outline-band";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn inline-flex items-center justify-center gap-2.5 rounded-full text-center leading-snug font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60";
+  "group/btn inline-flex items-center justify-center gap-2.5 rounded-full text-center leading-snug font-semibold transition-[background-color,border-color,color,transform] duration-300 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  /** The main call to action. */
+  /** The main call to action: green in light mode, champagne in dark mode. */
   primary: "bg-brand text-on-brand hover:bg-brand-hover",
-  outline: "border border-edge text-fg hover:border-fg hover:bg-tint",
-  /** The same pair, for green sections. */
-  band: "bg-band-accent text-[#38101f] hover:bg-on-band",
-  "outline-band": "border border-on-band-2/60 text-on-band hover:border-on-band hover:bg-band-2",
+  outline: "border border-edge text-fg hover:border-fg hover:bg-fg hover:text-page",
+  /** The same pair, for photographs and deep green sections. */
+  band: "bg-band-accent text-[#1c1a12] hover:bg-on-band",
+  "outline-band": "border border-on-band/60 text-on-band hover:border-on-band hover:bg-on-band hover:text-[#173c32]",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "min-h-11 px-5 py-2 text-base ml:text-[0.95rem]",
-  md: "min-h-12 px-6 py-2.5 text-[1.0625rem] ml:text-base",
-  lg: "min-h-14 px-7 py-3 text-[1.0625rem] ml:text-base",
+  sm: "min-h-11 px-5 py-2 text-[0.9375rem] ml:text-[0.875rem]",
+  md: "min-h-12 px-6 py-2.5 text-[0.9375rem]",
+  lg: "min-h-14 px-8 py-3 text-base ml:px-6 ml:text-[0.9375rem]",
 };
 
 /** Class names for button-styled links and buttons. */

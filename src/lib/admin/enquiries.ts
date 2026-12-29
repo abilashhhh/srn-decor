@@ -9,6 +9,8 @@ export type StoredEnquiry = {
   id: number;
   name: string;
   phone: string;
+  /** Empty when it is the same as the phone number. */
+  whatsapp: string;
   email: string;
   eventType: string;
   eventDate: string;
@@ -30,6 +32,7 @@ function toEnquiry(r: Row): StoredEnquiry {
     id: num(r.id),
     name: str(r.name),
     phone: str(r.phone),
+    whatsapp: str(r.whatsapp),
     email: str(r.email),
     eventType: str(r.event_type),
     eventDate: str(r.event_date),
@@ -48,11 +51,12 @@ function toEnquiry(r: Row): StoredEnquiry {
 export async function saveEnquiry(data: EnquiryInput) {
   const db = await getDb();
   await db.execute({
-    sql: `INSERT INTO enquiries (name, phone, email, event_type, event_date, guests, budget, location, message, locale)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO enquiries (name, phone, whatsapp, email, event_type, event_date, guests, budget, location, message, locale)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       data.name,
       data.phone,
+      data.whatsapp ?? "",
       data.email ?? "",
       data.eventType,
       data.eventDate ?? "",
@@ -65,12 +69,24 @@ export async function saveEnquiry(data: EnquiryInput) {
   });
 }
 
-export async function listEnquiries(status: EnquiryStatus | "all" = "all") {
+export async function listEnquiries(status: EnquiryStatus | "all" = "all", q = "") {
   const db = await getDb();
   const { rows } = await db.execute({
     sql: `SELECT * FROM enquiries WHERE (:status = 'all' OR status = :status)
+          AND (:q = '' OR name LIKE '%' || :q || '%' OR phone LIKE '%' || :q || '%' OR whatsapp LIKE '%' || :q || '%'
+            OR location LIKE '%' || :q || '%' OR event_type LIKE '%' || :q || '%' OR message LIKE '%' || :q || '%')
           ORDER BY status = 'new' DESC, id DESC LIMIT 300`,
-    args: { status },
+    args: { status, q: q.trim() },
+  });
+  return rows.map(toEnquiry);
+}
+
+/** Enquiries still being talked about, with an event date in this span. */
+export async function listOpenEnquiriesBetween(from: string, to: string) {
+  const db = await getDb();
+  const { rows } = await db.execute({
+    sql: "SELECT * FROM enquiries WHERE status IN ('new', 'contacted') AND event_date BETWEEN :from AND :to ORDER BY id",
+    args: { from, to },
   });
   return rows.map(toEnquiry);
 }

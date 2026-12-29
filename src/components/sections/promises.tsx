@@ -8,7 +8,7 @@ export async function Promises() {
   const t = dict.promises;
 
   return (
-    <section className="bg-tint py-20 sm:py-24">
+    <section className="py-20 sm:py-28">
       <div className="container-x grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <SectionHeading title={t.title} highlight={t.highlight} />
         <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2">

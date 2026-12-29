@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { events, hasEvents } from "@/data/events";
 import { serviceSlugs } from "@/data/services";
 import { defaultLocale, htmlLang, localizePath, locales } from "@/i18n/config";
 import { absoluteUrl } from "@/lib/utils";
@@ -8,6 +9,10 @@ const pages: { path: string; changeFrequency: "weekly" | "monthly" | "yearly"; p
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/services", changeFrequency: "monthly", priority: 0.9 },
   ...serviceSlugs.map((slug) => ({ path: `/services/${slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
+  { path: "/packages", changeFrequency: "monthly", priority: 0.8 },
+  { path: "/design-your-stage", changeFrequency: "monthly", priority: 0.7 },
+  ...(hasEvents ? [{ path: "/events", changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+  ...events.map((e) => ({ path: `/events/${e.slug}`, changeFrequency: "yearly" as const, priority: 0.7 })),
   { path: "/gallery", changeFrequency: "weekly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.7 },
 ];

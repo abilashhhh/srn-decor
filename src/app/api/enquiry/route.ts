@@ -44,6 +44,7 @@ function emailHtml(data: EnquiryInput) {
   const rows: [string, string | undefined][] = [
     ["Name", data.name],
     ["Phone", data.phone],
+    ["WhatsApp", data.whatsapp],
     ["Email", data.email],
     ["Event", data.eventType],
     ["Date", data.eventDate ? formatDate(data.eventDate) : undefined],

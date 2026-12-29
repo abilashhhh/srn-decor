@@ -64,12 +64,12 @@ export function localBusinessJsonLd(locale: Locale) {
     slogan: siteConfig.tagline,
     url: absoluteUrl(localizePath(locale, "/")),
     inLanguage: htmlLang[locale],
-    telephone: siteConfig.phone,
-    email: siteConfig.email,
+    telephone: siteConfig.phone || undefined,
+    email: siteConfig.email || undefined,
     image: absoluteUrl("/opengraph-image"),
     logo: absoluteUrl("/icon.svg"),
     priceRange: "₹₹",
-    foundingDate: String(siteConfig.foundedYear),
+    foundingDate: siteConfig.foundedYear ? String(siteConfig.foundedYear) : undefined,
     address: {
       "@type": "PostalAddress",
       streetAddress: address.street || undefined,
@@ -93,11 +93,9 @@ export function localBusinessJsonLd(locale: Locale) {
       itemListElement: getServices(locale).map((s) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name: s.title, url: absoluteUrl(localizePath(locale, `/services/${s.slug}`)) },
-        priceSpecification: {
-          "@type": "PriceSpecification",
-          priceCurrency: "INR",
-          minPrice: s.startingFrom,
-        },
+        ...(siteConfig.confirmed.prices && {
+          priceSpecification: { "@type": "PriceSpecification", priceCurrency: "INR", minPrice: s.startingFrom },
+        }),
       })),
     },
   };
@@ -129,12 +127,14 @@ export function serviceJsonLd(service: Service, locale: Locale) {
     url: absoluteUrl(path),
     provider: { "@id": businessId },
     areaServed: getServiceAreas(locale).map((name) => ({ "@type": "Place", name })),
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "INR",
-      price: service.startingFrom,
-      description: "Starting price — final quote depends on requirements.",
-    },
+    ...(siteConfig.confirmed.prices && {
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "INR",
+        price: service.startingFrom,
+        description: "Starting price. The final quote depends on requirements.",
+      },
+    }),
   };
 }
 

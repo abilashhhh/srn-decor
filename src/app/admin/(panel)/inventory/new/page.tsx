@@ -13,7 +13,7 @@ export default async function NewItemPage() {
     <div className="max-w-3xl">
       <PageTitle
         back={
-          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> Inventory
           </Link>
         }

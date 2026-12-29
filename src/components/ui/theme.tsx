@@ -51,14 +51,19 @@ function toggleTheme() {
 /** Sun / moon button. The icon follows data-theme in CSS, so it is right from the first paint. */
 export function ThemeToggle({ className }: { className?: string }) {
   const { dict } = useI18n();
+  return <ThemeButton label={dict.common.switchTheme} className={className} />;
+}
+
+/** The same button without the website's dictionary, for the admin portal. */
+export function ThemeButton({ label, className }: { label: string; className?: string }) {
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={dict.common.switchTheme}
-      title={dict.common.switchTheme}
+      aria-label={label}
+      title={label}
       className={cn(
-        "flex size-11 shrink-0 items-center justify-center rounded-full text-fg transition-colors hover:bg-tint",
+        "flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-current/10",
         className,
       )}
     >

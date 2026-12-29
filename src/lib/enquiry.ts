@@ -19,6 +19,7 @@ const indianMobile = /^(?:\+?91[\s-]?)?0?[6-9]\d{4}[\s-]?\d{5}$/;
 export const enquirySchema = z.object({
   name: z.string().trim().min(2, "nameRequired").max(80, "nameTooLong"),
   phone: z.string().trim().regex(indianMobile, "phoneInvalid"),
+  whatsapp: z.union([z.literal(""), z.string().trim().regex(indianMobile, "whatsappInvalid")]).optional(),
   email: z.union([z.literal(""), z.email("emailInvalid")]).optional(),
   eventType: z.string().trim().min(1, "eventRequired").max(80, "tooLong"),
   eventDate: z
@@ -55,6 +56,7 @@ export function enquiryToText(data: Partial<EnquiryInput>, labels: Dictionary["f
     "",
     data.name && `${labels.name}: ${data.name}`,
     data.phone && `${labels.phone}: ${data.phone}`,
+    data.whatsapp && `${labels.whatsapp}: ${data.whatsapp}`,
     data.email && `${labels.email}: ${data.email}`,
     data.eventType && `${labels.event}: ${data.eventType}`,
     data.eventDate && `${labels.date}: ${formatDate(data.eventDate, locale)}`,

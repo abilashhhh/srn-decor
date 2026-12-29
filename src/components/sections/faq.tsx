@@ -1,10 +1,10 @@
 import { getFaqs } from "@/data/content";
 import { getI18n } from "@/i18n/server";
-import { whatsappLink } from "@/lib/utils";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { WhatsAppLink } from "@/components/ui/contact-links";
 import { FaqList } from "@/components/sections/faq-list";
 
 export async function FAQ() {
@@ -17,14 +17,9 @@ export async function FAQ() {
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
           <Reveal delay={0.2}>
-            <a
-              href={whatsappLink(dict.whatsapp.question)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass({ variant: "outline", className: "mt-10" })}
-            >
+            <WhatsAppLink message={dict.whatsapp.question} className={buttonClass({ variant: "outline", className: "mt-10" })}>
               <WhatsAppIcon className="size-4 text-whatsapp" /> {t.ask}
-            </a>
+            </WhatsAppLink>
           </Reveal>
         </div>
         <FaqList items={getFaqs(locale)} />

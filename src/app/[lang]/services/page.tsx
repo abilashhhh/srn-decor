@@ -3,7 +3,7 @@ import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
@@ -24,16 +24,17 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHeader
-       
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1744805624954-a6686543c3ff"
+        image="1744891470493-44321ef136a2"
+        position="50% 40%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.services }]}
       />
       <section className="py-20 sm:py-28">
         <div className="container-x">
           <ServicesGrid />
+          <SamplePhotoNote className="mt-6" />
         </div>
       </section>
       <Promises />

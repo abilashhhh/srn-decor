@@ -1,28 +1,62 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AnimatePresence, LayoutGroup, motion, type PanInfo } from "motion/react";
-import { ChevronLeft, ChevronRight, Loader2, Plus, X } from "lucide-react";
-import type { GalleryCategory, GalleryPhoto } from "@/data/gallery";
+import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
+import { galleryCategories, type GalleryCategory, type GalleryPhoto } from "@/data/gallery";
+import { siteConfig } from "@/config/site";
 import { format } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
-import { cn, unsplash } from "@/lib/utils";
+import { cn, photo } from "@/lib/utils";
 import { getLenis } from "@/lib/lenis";
 
-/** Local images start with "/", everything else is an Unsplash id. */
-function src(id: string, width: number) {
-  return id.startsWith("/") ? id : unsplash(id, width);
-}
-
+const ease = [0.16, 1, 0.3, 1] as const;
 const noopSubscribe = () => () => {};
 
-const shapeClass: Record<GalleryPhoto["shape"], string> = {
-  tall: "row-span-2",
-  wide: "col-span-2",
-  square: "",
-};
+/**
+ * Photos close to their own shapes: columns of mixed heights, broken by a
+ * full-width photograph wherever one is marked `featured`.
+ */
+function toBlocks(items: GalleryPhoto[]) {
+  const blocks: { featured: boolean; start: number; items: GalleryPhoto[] }[] = [];
+  items.forEach((item, i) => {
+    const last = blocks.at(-1);
+    if (item.featured) blocks.push({ featured: true, start: i, items: [item] });
+    else if (last && !last.featured) last.items.push(item);
+    else blocks.push({ featured: false, start: i, items: [item] });
+  });
+  return blocks;
+}
+
+type Placed = { item: GalleryPhoto; index: number };
+
+/** Each photo goes to the shortest column so far; the columns then stretch to end level (cropping slightly). */
+function toColumns(placed: Placed[], count: number) {
+  const columns = Array.from({ length: count }, () => ({ height: 0, photos: [] as Placed[] }));
+  for (const p of placed) {
+    const shortest = columns.reduce((a, b) => (b.height < a.height - 0.01 ? b : a));
+    shortest.photos.push(p);
+    shortest.height += 1 / p.item.ratio;
+  }
+  return { columns, aspect: (count * count) / columns.reduce((sum, c) => sum + c.height, 0) };
+}
+
+function Masonry({ placed, count, onOpen, className }: { placed: Placed[]; count: number; onOpen: (i: number) => void; className?: string }) {
+  const { columns, aspect } = toColumns(placed, count);
+  return (
+    <div className={cn("gap-3 sm:gap-4", className)} style={{ aspectRatio: aspect }}>
+      {columns.map((column) => (
+        <div key={column.photos[0].item.id} className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
+          {column.photos.map(({ item, index }) => (
+            <Tile key={item.id} item={item} grow={1 / item.ratio} onOpen={() => onOpen(index)} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export function GalleryGrid({
   items,
@@ -38,16 +72,11 @@ export function GalleryGrid({
   const [filter, setFilter] = useState<GalleryCategory | "all">("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-  const categories = useMemo(() => {
-    const counts = new Map<GalleryCategory, number>();
-    for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
-    return [["all", items.length] as const, ...counts.entries()];
-  }, [items]);
-
   const visible = useMemo(
     () => (filter === "all" ? items : items.filter((i) => i.category === filter)),
     [items, filter],
   );
+  const filters = ["all", ...galleryCategories.filter((c) => items.some((i) => i.category === c))] as const;
 
   return (
     <div className={className}>
@@ -56,9 +85,9 @@ export function GalleryGrid({
           <div
             role="toolbar"
             aria-label={t.filterLabel}
-            className="no-scrollbar -mx-5 mb-8 flex gap-7 overflow-x-auto border-b border-hair px-5 sm:mx-0 sm:flex-wrap sm:gap-x-9 sm:px-0"
+            className="no-scrollbar -mx-5 mb-8 flex gap-1 overflow-x-auto px-5 sm:mx-0 sm:mb-10 sm:flex-wrap sm:px-0"
           >
-            {categories.map(([name, count]) => {
+            {filters.map((name) => {
               const active = filter === name;
               return (
                 <button
@@ -67,19 +96,18 @@ export function GalleryGrid({
                   onClick={() => setFilter(name)}
                   aria-pressed={active}
                   className={cn(
-                    "relative shrink-0 min-h-11 pb-3 text-base whitespace-nowrap transition-colors duration-300",
-                    active ? "text-fg" : "text-fg-2 hover:text-fg",
+                    "relative isolate min-h-11 shrink-0 rounded-full px-5 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-300",
+                    active ? "text-on-brand" : "text-fg-2 hover:text-fg",
                   )}
                 >
-                  {name === "all" ? t.all : t.categories[name]}
-                  <sup className="ml-1 text-xs text-brand">{count}</sup>
                   {active && (
                     <motion.span
                       layoutId="gallery-filter"
-                      className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand"
-                      transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-brand"
+                      transition={{ duration: 0.45, ease }}
                     />
                   )}
+                  {name === "all" ? t.all : t.categories[name]}
                 </button>
               );
             })}
@@ -87,47 +115,66 @@ export function GalleryGrid({
         </LayoutGroup>
       )}
 
-      <motion.ul layout className="grid grid-flow-dense auto-rows-40 grid-cols-2 gap-2 sm:auto-rows-56 sm:gap-3 lg:grid-cols-4">
-        <AnimatePresence mode="popLayout">
-          {visible.map((item, i) => (
-            <motion.li
-              key={item.id}
-              layout
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className={cn("relative", shapeClass[item.shape])}
-            >
-              <button
-                type="button"
-                onClick={() => setOpenIndex(i)}
-                className="group relative block focus-visible:z-10 h-full w-full overflow-hidden rounded-2xl bg-tint"
-                aria-label={format(t.openPhoto, { alt: item.alt })}
-              >
-                <Image
-                  src={src(item.id, 1000)}
-                  alt={item.alt}
-                  fill
-                  sizes={item.shape === "wide" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
-                  className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.05]"
-                />
-                <span className="absolute inset-0 bg-linear-to-t from-[#0e1916]/90 via-[#0e1916]/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                <span className="absolute inset-x-4 bottom-4 flex translate-y-2 items-end justify-between gap-3 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                  <span>
-                    <span className="label block text-band-accent">{t.categories[item.category]}</span>
-                    <span className="mt-1 line-clamp-2 block text-base text-on-band">{item.alt}</span>
-                  </span>
-                  <Plus className="size-4 shrink-0 text-on-band" aria-hidden />
-                </span>
-              </button>
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </motion.ul>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={filter}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease }}
+          className="space-y-3 sm:space-y-4"
+        >
+          {toBlocks(visible).map((block) => {
+            const [first] = block.items;
+            if (block.featured || block.items.length === 1) {
+              return <Tile key={first.id} item={first} featured onOpen={() => setOpenIndex(block.start)} />;
+            }
+            const placed = block.items.map((item, i) => ({ item, index: block.start + i }));
+            // Two columns on phones, three on wide screens. The hidden one is never downloaded.
+            const three = placed.length > 2;
+            return (
+              <Fragment key={first.id}>
+                <Masonry placed={placed} count={2} onOpen={setOpenIndex} className={cn("flex", three && "lg:hidden")} />
+                {three && <Masonry placed={placed} count={3} onOpen={setOpenIndex} className="hidden lg:flex" />}
+              </Fragment>
+            );
+          })}
+        </motion.div>
+      </AnimatePresence>
 
       <Lightbox items={visible} index={openIndex} onChange={setOpenIndex} />
     </div>
+  );
+}
+
+function Tile({ item, featured = false, grow, onOpen }: { item: GalleryPhoto; featured?: boolean; grow?: number; onOpen: () => void }) {
+  const { dict } = useI18n();
+  const t = dict.gallery;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        "group relative block min-h-0 w-full overflow-hidden rounded-xl bg-hair sm:rounded-2xl",
+        featured && "aspect-3/2 sm:aspect-21/9",
+      )}
+      style={grow ? { flex: `${grow} 1 0` } : undefined}
+      aria-label={format(t.openPhoto, { alt: item.alt })}
+    >
+      <Image
+        src={photo(item.id, featured ? 2200 : 1100)}
+        alt={item.alt}
+        fill
+        sizes={featured ? "100vw" : "(min-width: 1024px) 32vw, 50vw"}
+        className={cn("object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.04]", featured && "object-[50%_62%]")}
+      />
+      <span
+        aria-hidden
+        className="shade-b absolute inset-0 flex items-end p-5 text-left text-[0.9375rem] leading-snug text-on-band opacity-0 transition-opacity duration-500 group-hover:opacity-100 max-sm:hidden"
+      >
+        {item.alt}
+      </span>
+    </button>
   );
 }
 
@@ -201,7 +248,7 @@ function Lightbox({
           role="dialog"
           aria-modal="true"
           aria-label={t.viewer}
-          className="fixed inset-0 z-90 flex flex-col bg-[#0e1916] text-on-band"
+          className="fixed inset-0 z-90 flex flex-col bg-[#0b1410] text-on-band"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -247,7 +294,7 @@ function Lightbox({
                   <Loader2 className="absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2 animate-spin text-band-accent" />
                 )}
                 <Image
-                  src={src(item.id, 1800)}
+                  src={photo(item.id, 2000)}
                   alt={item.alt}
                   fill
                   sizes="100vw"
@@ -286,6 +333,7 @@ function Lightbox({
             <p className="label text-band-accent">{t.categories[item.category]}</p>
             <p className="mt-2 text-base text-on-band-2">{item.alt}</p>
             <p className="mt-2 text-[0.9375rem] text-on-band-2 sm:hidden">{t.swipe}</p>
+            {!siteConfig.confirmed.photos && <p className="mt-2 text-sm text-on-band-2">{dict.common.sampleNote}</p>}
           </div>
         </motion.div>
       )}

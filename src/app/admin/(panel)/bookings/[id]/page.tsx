@@ -32,7 +32,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
     <>
       <PageTitle
         back={
-          <Link href="/admin/bookings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+          <Link href="/admin/bookings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
             <ArrowLeft className="size-4" /> Bookings
           </Link>
         }
@@ -61,12 +61,12 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           {steps.map((s, i) => {
             const done = i <= stepIndex;
             return (
-              <li key={s.key} className={cn("border-t-2 pt-2.5 text-xs font-semibold tracking-wide uppercase", done ? "border-gold text-ink" : "border-line text-muted")}>
+              <li key={s.key} className={cn("border-t-2 pt-2.5 text-[0.8125rem] font-semibold tracking-wide uppercase", done ? "border-gold text-fg" : "border-hair text-fg-2")}>
                 <span className="flex items-center gap-1.5">
-                  {done && <Check className="size-3.5 text-gold-deep" />}
+                  {done && <Check className="size-3.5 text-gold-ink" />}
                   {s.label}
                 </span>
-                <span className="mt-0.5 block font-normal tracking-normal normal-case text-muted">
+                <span className="mt-0.5 block font-normal tracking-normal normal-case text-fg-2">
                   {s.key === "reserved" && formatTimestamp(b.createdAt)}
                   {s.key === "out" && b.dispatchedAt && formatTimestamp(b.dispatchedAt)}
                   {s.key === "returned" && b.returnedAt && formatTimestamp(b.returnedAt)}
@@ -87,31 +87,31 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             <Card title={`Items · ${b.pieces} pieces`} flush>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-line text-left text-xs tracking-wide text-muted uppercase">
+                  <tr className="border-b border-hair text-left text-[0.8125rem] tracking-wide text-fg-2 uppercase">
                     <th className="px-5 py-2.5 font-semibold">Item</th>
                     <th className="px-5 py-2.5 text-right font-semibold">Qty</th>
                     {b.status === "returned" && <th className="px-5 py-2.5 text-right font-semibold">Back</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-hair">
                   {lines.map((l) => (
                     <tr key={l.itemId}>
                       <td className="px-5 py-3">
                         <span className="flex items-center gap-3">
                           <ItemPhoto itemId={l.itemId} version={l.imageVersion} name={l.name} size={40} />
                           <span>
-                            <Link href={`/admin/inventory/${l.itemId}`} className="font-medium text-ink hover:underline">
+                            <Link href={`/admin/inventory/${l.itemId}`} className="font-medium text-fg hover:underline">
                               {l.name}
                             </Link>
-                            <span className="block text-xs text-muted">{l.category}</span>
+                            <span className="block text-[0.8125rem] text-fg-2">{l.category}</span>
                           </span>
                         </span>
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums">
-                        {l.qty} <span className="text-xs text-muted">{l.unit}</span>
+                        {l.qty} <span className="text-[0.8125rem] text-fg-2">{l.unit}</span>
                       </td>
                       {b.status === "returned" && (
-                        <td className="px-5 py-3 text-right text-xs">
+                        <td className="px-5 py-3 text-right text-[0.8125rem]">
                           <span className="tabular-nums">{l.returnedQty ?? l.qty}</span>
                           {l.damagedQty > 0 && <Badge tone="gold">{l.damagedQty} damaged</Badge>}
                           {l.returnedQty !== null && l.returnedQty < l.qty && <Badge tone="red">{l.qty - l.returnedQty} missing</Badge>}
@@ -126,7 +126,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
 
           {b.notes && (
             <Card title="Notes">
-              <p className="text-sm leading-relaxed whitespace-pre-line text-ink/85">{b.notes}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-line text-fg">{b.notes}</p>
             </Card>
           )}
         </div>
@@ -135,22 +135,22 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           <Card title="Event">
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs text-muted">Dates</dt>
-                <dd className="text-ink">{formatRange(b.start, b.end)}</dd>
+                <dt className="text-[0.8125rem] text-fg-2">Dates</dt>
+                <dd className="text-fg">{formatRange(b.start, b.end)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Venue</dt>
-                <dd className="text-ink">{b.venue || "—"}</dd>
+                <dt className="text-[0.8125rem] text-fg-2">Venue</dt>
+                <dd className="text-fg">{b.venue || "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted">Client</dt>
-                <dd className="text-ink">{b.clientName || "—"}</dd>
+                <dt className="text-[0.8125rem] text-fg-2">Client</dt>
+                <dd className="text-fg">{b.clientName || "—"}</dd>
               </div>
               {b.clientPhone && (
                 <div>
-                  <dt className="text-xs text-muted">Phone</dt>
+                  <dt className="text-[0.8125rem] text-fg-2">Phone</dt>
                   <dd>
-                    <a href={telLink(b.clientPhone)} className="inline-flex items-center gap-1.5 text-ink underline">
+                    <a href={telLink(b.clientPhone)} className="inline-flex items-center gap-1.5 text-fg underline">
                       <Phone className="size-3.5" /> {b.clientPhone}
                     </a>
                   </dd>
@@ -158,9 +158,9 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
               )}
               {b.enquiryId && (
                 <div>
-                  <dt className="text-xs text-muted">From enquiry</dt>
+                  <dt className="text-[0.8125rem] text-fg-2">From enquiry</dt>
                   <dd>
-                    <Link href={`/admin/enquiries#enquiry-${b.enquiryId}`} className="text-ink underline">
+                    <Link href={`/admin/enquiries#enquiry-${b.enquiryId}`} className="text-fg underline">
                       View enquiry
                     </Link>
                   </dd>
@@ -170,15 +170,15 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           </Card>
 
           {b.status === "reserved" && (
-            <div className="space-y-3 rounded-lg border border-line p-5">
+            <div className="space-y-3 rounded-2xl border border-hair p-5">
               <form action={dispatch}>
                 <input type="hidden" name="id" value={b.id} />
                 <button type="submit" className={adminButton({ className: "w-full" })}>
                   <Truck className="size-4" /> Mark as dispatched
                 </button>
               </form>
-              <p className="text-xs leading-relaxed text-muted">Do this when the stock leaves for the venue.</p>
-              <form action={cancel} className="border-t border-line pt-3">
+              <p className="text-[0.8125rem] leading-relaxed text-fg-2">Do this when the stock leaves for the venue.</p>
+              <form action={cancel} className="border-t border-hair pt-3">
                 <input type="hidden" name="id" value={b.id} />
                 <button type="submit" className={adminButton({ variant: "danger", size: "sm" })}>
                   Cancel booking

@@ -4,13 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUp, Phone, Send } from "lucide-react";
+import { ArrowUp, Calculator, Phone, Send } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/i18n/client";
-import { telLink, whatsappLink } from "@/lib/utils";
+import { cn, has } from "@/lib/utils";
 import { getLenis, scrollToHash, setLenis } from "@/lib/lenis";
 import { SmartLink } from "@/components/ui/smart-link";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
+import { CallLink, WhatsAppLink } from "@/components/ui/contact-links";
+
+const tab = "flex h-16 flex-col items-center justify-center gap-1.5 text-fg";
 
 /** Buttery smooth scrolling (skipped automatically for reduced-motion users). */
 export function SmoothScroll() {
@@ -71,24 +74,25 @@ export function FloatingActions() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-hair bg-page pb-[env(safe-area-inset-bottom)] md:hidden"
+            className="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-hair bg-page/95 pb-[env(safe-area-inset-bottom)] text-[0.8125rem] font-semibold backdrop-blur-md md:hidden"
           >
-            <a href={telLink()} className="flex h-16 flex-col items-center justify-center gap-1.5 text-fg" aria-label={`${dict.common.call} ${siteConfig.phone}`}>
-              <Phone className="size-5" aria-hidden />
-              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.call}</span>
-            </a>
-            <a
-              href={whatsappLink(dict.whatsapp.general)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-16 flex-col items-center justify-center gap-1.5 border-x border-hair text-whatsapp"
-            >
+            <CallLink label={`${dict.common.call} ${siteConfig.phone}`} className={tab}>
+              <Phone className="size-5" strokeWidth={1.6} aria-hidden />
+              <span className="leading-none">{dict.common.call}</span>
+            </CallLink>
+            <WhatsAppLink message={dict.whatsapp.general} className={cn(tab, "text-whatsapp")}>
               <WhatsAppIcon className="size-5" />
-              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.whatsapp}</span>
-            </a>
-            <SmartLink href="/contact" className="flex h-16 flex-col items-center justify-center gap-1.5 bg-brand text-on-brand">
-              <Send className="size-5" aria-hidden />
-              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.enquire}</span>
+              <span className="leading-none">{dict.common.whatsapp}</span>
+            </WhatsAppLink>
+            {!has.phone && !has.whatsapp && (
+              <SmartLink href="/packages#estimate" className={tab}>
+                <Calculator className="size-5" strokeWidth={1.6} aria-hidden />
+                <span className="leading-none">{dict.nav.estimate}</span>
+              </SmartLink>
+            )}
+            <SmartLink href="/contact" className={cn(tab, "bg-brand text-on-brand")}>
+              <Send className="size-5" strokeWidth={1.6} aria-hidden />
+              <span className="leading-none">{dict.common.enquire}</span>
             </SmartLink>
           </motion.nav>
         )}
@@ -111,15 +115,13 @@ export function FloatingActions() {
             </motion.button>
           )}
         </AnimatePresence>
-        <a
-          href={whatsappLink(dict.whatsapp.general)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex size-14 items-center justify-center rounded-full bg-[#1a7044] text-white shadow-lg shadow-black/20 transition-colors hover:bg-[#145a36]"
-          aria-label={dict.common.chatOnWhatsApp}
+        <WhatsAppLink
+          message={dict.whatsapp.general}
+          label={dict.common.chatOnWhatsApp}
+          className="flex size-14 items-center justify-center rounded-full bg-[#1a7044] text-white shadow-lift transition-colors hover:bg-[#145a36]"
         >
           <WhatsAppIcon className="size-6" />
-        </a>
+        </WhatsAppLink>
       </div>
     </>
   );
