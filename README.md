@@ -31,9 +31,9 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
 - **English and Malayalam.** A language switch in the header, menu and footer moves to the same page in the other language and remembers the choice. Every word on the site, including form errors and pre-filled WhatsApp messages, is translated.
 - **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal) with colour palettes; hover a name to see its photograph.
-- **Design.** A calm "kasavu" palette: warm ivory, ink and a single thread of antique gold, with Cormorant Garamond and Manrope (Noto Serif / Sans Malayalam for Malayalam). Motion is gentle: photo reveals, soft fades, subtle parallax, a slow hero slideshow and a process timeline that draws itself as you scroll.
+- **Design.** Jasmine white, banana-leaf green and lotus pink, in a light and a dark theme. The site follows the visitor's device setting until they use the sun/moon button in the header. Headings are Rosarivo (Manjari in Malayalam) and text is Anek, one family drawn for both scripts.
 - **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
-- **Kerala touches:** an arched "temple doorway" photo frame, a kasavu gold-border motif, Malayalam accents on English pages, and a compass map of Palakkad service areas plotted by their real direction.
+- **Kerala touches:** scalloped photo and section edges like the frill of a wedding pandal, Malayalam accents on English pages, and a compass map of Palakkad service areas plotted by their real direction.
 
 **SEO and quality**
 
@@ -79,7 +79,7 @@ Nearly everything can be changed without touching the components.
 | Testimonials, FAQs, service areas, process steps, "why us", about text | `src/data/content.ts` |
 | Budget-estimator prices | `src/data/estimator.ts` |
 | Headings, buttons, labels, form messages and page titles | `src/i18n/dictionaries/en.ts` and `ml.ts` |
-| Colours and fonts | `src/app/globals.css` (the `@theme` block) and `src/app/[lang]/layout.tsx` |
+| Colours and fonts | `src/app/globals.css` (light colours under `:root`, dark under `[data-theme="dark"]`) and `src/app/fonts.ts` |
 
 ### Editing text in both languages
 

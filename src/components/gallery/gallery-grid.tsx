@@ -56,7 +56,7 @@ export function GalleryGrid({
           <div
             role="toolbar"
             aria-label={t.filterLabel}
-            className="no-scrollbar -mx-5 mb-12 flex gap-7 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-x-9 sm:px-0"
+            className="no-scrollbar -mx-5 mb-8 flex gap-7 overflow-x-auto border-b border-hair px-5 sm:mx-0 sm:flex-wrap sm:gap-x-9 sm:px-0"
           >
             {categories.map(([name, count]) => {
               const active = filter === name;
@@ -67,16 +67,16 @@ export function GalleryGrid({
                   onClick={() => setFilter(name)}
                   aria-pressed={active}
                   className={cn(
-                    "relative shrink-0 pb-4 text-sm whitespace-nowrap transition-colors duration-300",
-                    active ? "text-ink" : "text-muted hover:text-ink",
+                    "relative shrink-0 min-h-11 pb-3 text-base whitespace-nowrap transition-colors duration-300",
+                    active ? "text-fg" : "text-fg-2 hover:text-fg",
                   )}
                 >
                   {name === "all" ? t.all : t.categories[name]}
-                  <sup className="ml-1 text-[0.65rem] text-gold-deep">{count}</sup>
+                  <sup className="ml-1 text-xs text-brand">{count}</sup>
                   {active && (
                     <motion.span
                       layoutId="gallery-filter"
-                      className="absolute inset-x-0 -bottom-px h-px bg-ink"
+                      className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand"
                       transition={{ type: "spring", stiffness: 380, damping: 34 }}
                     />
                   )}
@@ -102,7 +102,7 @@ export function GalleryGrid({
               <button
                 type="button"
                 onClick={() => setOpenIndex(i)}
-                className="group relative block h-full w-full overflow-hidden bg-cream"
+                className="group relative block focus-visible:z-10 h-full w-full overflow-hidden rounded-2xl bg-tint"
                 aria-label={format(t.openPhoto, { alt: item.alt })}
               >
                 <Image
@@ -112,13 +112,13 @@ export function GalleryGrid({
                   sizes={item.shape === "wide" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
                   className="object-cover transition-transform duration-[1.4s] ease-out-expo group-hover:scale-[1.05]"
                 />
-                <span className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <span className="absolute inset-0 bg-linear-to-t from-[#0e1916]/90 via-[#0e1916]/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                 <span className="absolute inset-x-4 bottom-4 flex translate-y-2 items-end justify-between gap-3 text-left opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   <span>
-                    <span className="label block text-gold-soft">{t.categories[item.category]}</span>
-                    <span className="mt-1 line-clamp-2 block text-sm text-ivory">{item.alt}</span>
+                    <span className="label block text-band-accent">{t.categories[item.category]}</span>
+                    <span className="mt-1 line-clamp-2 block text-base text-on-band">{item.alt}</span>
                   </span>
-                  <Plus className="size-4 shrink-0 text-ivory" aria-hidden />
+                  <Plus className="size-4 shrink-0 text-on-band" aria-hidden />
                 </span>
               </button>
             </motion.li>
@@ -191,7 +191,7 @@ function Lightbox({
   if (!isClient) return null;
 
   const navButton =
-    "absolute top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full border border-ivory/25 text-ivory transition-colors hover:border-ivory hover:bg-ivory hover:text-ink sm:flex";
+    "absolute top-1/2 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full border border-on-band-2/50 text-on-band transition-colors hover:border-on-band hover:bg-band-2 sm:flex";
 
   // Portalled to <body> so no transformed ancestor can trap the fixed overlay.
   return createPortal(
@@ -201,21 +201,21 @@ function Lightbox({
           role="dialog"
           aria-modal="true"
           aria-label={t.viewer}
-          className="fixed inset-0 z-90 flex flex-col bg-ink/96 text-ivory backdrop-blur-sm"
+          className="fixed inset-0 z-90 flex flex-col bg-[#0e1916] text-on-band"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={() => onChange(null)}
         >
-          <div className="flex items-center justify-between px-5 py-4 text-sm" onClick={(e) => e.stopPropagation()}>
-            <span className="font-display text-lg tabular-nums">
-              {String(index + 1).padStart(2, "0")} <span className="text-ivory/50">/ {String(items.length).padStart(2, "0")}</span>
+          <div className="flex items-center justify-between px-5 py-4 text-base" onClick={(e) => e.stopPropagation()}>
+            <span className="text-base tabular-nums">
+              {String(index + 1).padStart(2, "0")} <span className="text-on-band/50">/ {String(items.length).padStart(2, "0")}</span>
             </span>
             <button
               ref={closeRef}
               type="button"
               onClick={() => onChange(null)}
-              className="flex size-11 items-center justify-center rounded-full border border-ivory/25 transition-colors hover:border-ivory"
+              className="flex size-11 items-center justify-center rounded-full border border-on-band-2/50 transition-colors hover:border-on-band"
               aria-label={t.close}
             >
               <X className="size-5" />
@@ -244,7 +244,7 @@ function Lightbox({
                 onClick={(e) => e.stopPropagation()}
               >
                 {loadedId !== item.id && (
-                  <Loader2 className="absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2 animate-spin text-gold-soft" />
+                  <Loader2 className="absolute top-1/2 left-1/2 size-7 -translate-x-1/2 -translate-y-1/2 animate-spin text-band-accent" />
                 )}
                 <Image
                   src={src(item.id, 1800)}
@@ -283,9 +283,9 @@ function Lightbox({
           </div>
 
           <div className="px-5 py-6 text-center" onClick={(e) => e.stopPropagation()}>
-            <p className="label text-gold-soft">{t.categories[item.category]}</p>
-            <p className="mt-2 text-sm text-sand">{item.alt}</p>
-            <p className="mt-2 text-xs text-stone sm:hidden">{t.swipe}</p>
+            <p className="label text-band-accent">{t.categories[item.category]}</p>
+            <p className="mt-2 text-base text-on-band-2">{item.alt}</p>
+            <p className="mt-2 text-[0.9375rem] text-on-band-2 sm:hidden">{t.swipe}</p>
           </div>
         </motion.div>
       )}

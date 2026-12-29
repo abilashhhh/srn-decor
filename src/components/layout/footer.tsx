@@ -20,106 +20,98 @@ export async function Footer() {
   const { locale, dict } = await getI18n();
   const year = new Date().getFullYear();
   const { address } = siteConfig;
-  const heading = "label text-gold-soft";
-  const link = "link-underline text-sand transition-colors hover:text-ivory";
+  const heading = "font-medium text-on-band";
+  const link = "link-underline inline-block py-1 transition-colors hover:text-on-band";
+  const icon = "mt-1 size-4.5 shrink-0 text-band-accent";
 
   return (
-    <footer className="relative overflow-hidden bg-ink text-sand">
-      <div className="kasavu text-gold/70" aria-hidden />
+    <footer className="bg-band text-on-band-2 [--focus:var(--band-accent)]">
+      <div className="container-x">
+        <div className="grid gap-x-10 gap-y-12 border-t border-on-band-2/20 pt-14 pb-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="sm:col-span-2 lg:col-span-4">
+            <Logo tone="light" tagline={dict.common.logoTagline} />
+            <p lang="ml" className="mt-6 max-w-sm font-display text-xl leading-relaxed text-on-band">
+              {siteConfig.taglineMl}
+            </p>
+            <LanguageSwitch variant="full" tone="light" className="mt-6" />
+            <div className="mt-6 flex gap-2">
+              {socialLinks.map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex size-11 items-center justify-center rounded-full border border-on-band-2/40 text-on-band transition-colors hover:bg-band-2"
+                >
+                  <Icon className="size-5" />
+                </a>
+              ))}
+            </div>
+          </div>
 
-      <div className="container-x grid gap-12 pt-16 pb-12 sm:grid-cols-2 lg:grid-cols-12 lg:pt-20">
-        <div className="sm:col-span-2 lg:col-span-4">
-          <Logo tone="light" tagline={dict.common.logoTagline} />
-          <p className="mt-7 max-w-sm text-sm leading-relaxed text-sand/80 ml:leading-loose">{dict.meta.description}</p>
-          <p lang="ml" className="mt-6 font-display text-lg text-gold-soft">
-            {siteConfig.taglineMl}
-          </p>
-          <div className="mt-7 flex gap-2">
-            {socialLinks.map(({ href, label, Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="flex size-10 items-center justify-center rounded-full border border-ivory/15 text-sand transition-colors duration-300 hover:border-gold-soft hover:text-gold-soft"
-              >
-                <Icon className="size-4" />
-              </a>
-            ))}
+          <div className="lg:col-span-2">
+            <h2 className={heading}>{dict.footer.explore}</h2>
+            <ul className="mt-4 space-y-1">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <SmartLink href={item.href} className={link}>
+                    {dict.nav[item.key]}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h2 className={heading}>{dict.footer.services}</h2>
+            <ul className="mt-4 space-y-1">
+              {getServices(locale).map((s) => (
+                <li key={s.slug}>
+                  <SmartLink href={`/services/${s.slug}`} className={link}>
+                    {s.title}
+                  </SmartLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-3">
+            <h2 className={heading}>{dict.footer.contact}</h2>
+            <ul className="mt-5 space-y-4">
+              <li>
+                <a href={telLink()} className="flex items-start gap-3 transition-colors hover:text-on-band">
+                  <Phone className={icon} aria-hidden />
+                  {siteConfig.phone}
+                </a>
+              </li>
+              <li>
+                <a href={mailLink()} className="flex items-start gap-3 break-all transition-colors hover:text-on-band">
+                  <Mail className={icon} aria-hidden />
+                  {siteConfig.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin className={icon} aria-hidden />
+                <address className="not-italic">
+                  {[address.street, address.locality, `${address.region} ${address.postalCode}`]
+                    .filter(Boolean)
+                    .join(", ")}
+                </address>
+              </li>
+              <li className="flex items-start gap-3">
+                <Clock className={icon} aria-hidden />
+                <span>
+                  {siteConfig.hours.label[locale]}
+                  <br />
+                  {siteConfig.hours.time[locale]}
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="lg:col-span-2">
-          <h2 className={heading}>{dict.footer.explore}</h2>
-          <ul className="mt-6 space-y-3 text-sm">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <SmartLink href={item.href} className={link}>
-                  {dict.nav[item.key]}
-                </SmartLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="lg:col-span-3">
-          <h2 className={heading}>{dict.footer.services}</h2>
-          <ul className="mt-6 space-y-3 text-sm">
-            {getServices(locale).map((s) => (
-              <li key={s.slug}>
-                <SmartLink href={`/services/${s.slug}`} className={link}>
-                  {s.title}
-                </SmartLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="sm:col-span-2 lg:col-span-3">
-          <h2 className={heading}>{dict.footer.contact}</h2>
-          <ul className="mt-6 space-y-4 text-sm">
-            <li>
-              <a href={telLink()} className="flex items-start gap-3 transition-colors hover:text-ivory">
-                <Phone className="mt-0.5 size-4 shrink-0 text-gold-soft" aria-hidden />
-                {siteConfig.phone}
-              </a>
-            </li>
-            <li>
-              <a href={mailLink()} className="flex items-start gap-3 break-all transition-colors hover:text-ivory">
-                <Mail className="mt-0.5 size-4 shrink-0 text-gold-soft" aria-hidden />
-                {siteConfig.email}
-              </a>
-            </li>
-            <li className="flex items-start gap-3">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-gold-soft" aria-hidden />
-              <address className="not-italic">
-                {[address.street, address.locality, `${address.region} ${address.postalCode}`]
-                  .filter(Boolean)
-                  .join(", ")}
-              </address>
-            </li>
-            <li className="flex items-start gap-3">
-              <Clock className="mt-0.5 size-4 shrink-0 text-gold-soft" aria-hidden />
-              <span>
-                {siteConfig.hours.label[locale]}
-                <br />
-                {siteConfig.hours.time[locale]}
-              </span>
-            </li>
-          </ul>
-          <LanguageSwitch variant="full" tone="light" className="mt-8" />
-        </div>
-      </div>
-
-      <div aria-hidden className="pointer-events-none overflow-hidden select-none">
-        <p className="mb-[-0.18em] text-center font-display text-[15.5vw] leading-none whitespace-nowrap text-ivory/4.5">
-          SRN Decorations
-        </p>
-      </div>
-
-      <div className="border-t border-ivory/10">
-        <div className="container-x flex flex-col items-center gap-x-6 gap-y-2 py-6 pb-24 text-xs text-stone sm:flex-row sm:justify-between md:pb-6">
+        <div className="flex flex-col gap-x-6 gap-y-1 border-t border-on-band-2/20 py-6 pb-24 text-[0.9375rem] sm:flex-row sm:justify-between md:pb-6 md:pr-20">
           <p>
             © {year} {siteConfig.legalName}. {dict.footer.rights}
           </p>

@@ -8,9 +8,9 @@ export async function SignatureStyles() {
   const t = dict.styles;
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-20 sm:py-28">
       <div className="container-x">
-        <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
+        <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
         <StylePicker styles={getStyles(locale)} paletteLabel={t.palette} cta={t.cta} />
       </div>
     </section>

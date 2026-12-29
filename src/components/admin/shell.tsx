@@ -30,7 +30,7 @@ export function AdminShell({ newEnquiries, children }: { newEnquiries: number; c
         <Link href="/admin" className="flex items-center gap-3 px-2">
           <LogoMark className="size-9 text-gold-soft" />
           <span className="leading-none">
-            <span className="block font-display text-xl text-ivory">SRN Decorations</span>
+            <span className="block font-display text-lg whitespace-nowrap text-ivory">SRN Decorations</span>
             <span className="mt-1 block text-[0.65rem] font-semibold tracking-[0.25em] text-stone uppercase">Admin</span>
           </span>
         </Link>
@@ -85,7 +85,7 @@ export function AdminShell({ newEnquiries, children }: { newEnquiries: number; c
         {/* Phones and tablets */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-ivory/95 px-4 backdrop-blur lg:hidden">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark className="size-8" />
+            <LogoMark className="size-8 text-gold" />
             <span className="font-display text-lg text-ink">SRN Admin</span>
           </Link>
           <form action={logout}>

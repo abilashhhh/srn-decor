@@ -57,13 +57,13 @@ export function LanguageSwitch({
         {...switchTo(target)}
         aria-label={dict.common.switchLanguage}
         className={cn(
-          "inline-flex h-10 items-center gap-2 px-1 text-sm font-medium transition-colors",
-          tone === "light" ? "text-ivory/85 hover:text-ivory" : "text-ink/75 hover:text-ink",
+          "inline-flex h-11 items-center gap-2 px-1 text-base transition-colors",
+          tone === "light" ? "text-on-band-2 hover:text-on-band" : "text-fg-2 hover:text-fg",
           className,
         )}
       >
         <Languages className="size-4 shrink-0" aria-hidden />
-        <span className="link-underline pb-0.5">{languageNames[target]}</span>
+        <span className="link-underline whitespace-nowrap pb-0.5">{languageNames[target]}</span>
       </a>
     );
   }
@@ -73,8 +73,8 @@ export function LanguageSwitch({
       role="group"
       aria-label={dict.common.language}
       className={cn(
-        "inline-flex border",
-        tone === "light" ? "border-ivory/25" : "border-ink/20",
+        "inline-flex rounded-full border p-1",
+        tone === "light" ? "border-on-band-2/40" : "border-hair",
         className,
       )}
     >
@@ -86,8 +86,8 @@ export function LanguageSwitch({
             lang={l}
             aria-current="true"
             className={cn(
-              "flex h-10 items-center px-4 text-sm font-medium",
-              tone === "light" ? "bg-ivory text-ink" : "bg-ink text-ivory",
+              "flex h-11 items-center rounded-full px-5 text-base",
+              tone === "light" ? "bg-on-band text-[#17392f]" : "bg-brand-soft text-fg",
             )}
           >
             {languageNames[l]}
@@ -97,8 +97,8 @@ export function LanguageSwitch({
             key={l}
             {...switchTo(l)}
             className={cn(
-              "flex h-10 items-center px-4 text-sm font-medium transition-colors",
-              tone === "light" ? "text-ivory/75 hover:text-ivory" : "text-ink/70 hover:text-ink",
+              "flex h-11 items-center rounded-full px-5 text-base transition-colors",
+              tone === "light" ? "text-on-band-2 hover:text-on-band" : "text-fg-2 hover:text-fg",
             )}
           >
             {languageNames[l]}

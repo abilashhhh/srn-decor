@@ -69,6 +69,7 @@ export const en = {
     backToTop: "Back to top",
     chatWithUs: "Chat with us",
     language: "Language",
+    switchTheme: "Switch between light and dark mode",
     /** Label of the language switch, which leads to the *other* language. */
     switchLanguage: "Read this page in Malayalam",
   },
@@ -91,9 +92,8 @@ export const en = {
   },
 
   hero: {
-    eyebrow: "Palakkad's celebration specialists",
     titleLead: "Crafting unforgettable",
-    words: ["weddings.", "receptions.", "birthdays.", "festivals.", "celebrations."],
+    titleAccent: "celebrations",
     srTitle:
       "SRN Decorations — event management and decorations in Palakkad, Kerala. Crafting unforgettable celebrations.",
     description:
@@ -101,6 +101,8 @@ export const en = {
     ctaPrimary: "Plan my event",
     ctaSecondary: "Explore our work",
     slides: ["Wedding stage", "Outdoor mandapam", "Traditional lamps", "Floral entrance"],
+    pause: "Pause the photos",
+    play: "Play the photos",
     slideLabel: "Show slide {n}: {label}",
     quick: {
       label: "Check date availability on WhatsApp",
@@ -115,35 +117,12 @@ export const en = {
     },
   },
 
-  marquee: {
-    label: "Occasions we decorate",
-    items: [
-      "Weddings",
-      "Receptions",
-      "Engagements",
-      "Haldi & Mehendi",
-      "Birthdays",
-      "Baby Showers",
-      "Noolukettu",
-      "Corporate Events",
-      "Onam Pookalam",
-      "Gruhapravesham",
-      "Temple Festivals",
-      "Anniversaries",
-    ],
-  },
-
   about: {
-    eyebrow: "Our story",
-    since: "Celebrating since",
-    sinceYear: "{year}",
     imageAlt: "Ornate stage with chandeliers decorated for a wedding",
-    imageAlt2: "Marigold and jasmine garlands",
     readStory: "Read our story",
   },
 
   styles: {
-    eyebrow: "Signature styles",
     title: "Four moods,",
     highlight: "endless ways to make them yours.",
     description:
@@ -153,7 +132,6 @@ export const en = {
   },
 
   packages: {
-    eyebrow: "Packages",
     title: "Three ways to",
     highlight: "celebrate.",
     description: "Indicative starting prices for {service}. Every package is tailored to you after a free consultation.",
@@ -164,7 +142,6 @@ export const en = {
   },
 
   promises: {
-    eyebrow: "Our promise",
     title: "With every booking,",
     highlight: "without exception.",
   },
@@ -182,21 +159,16 @@ export const en = {
   },
 
   aboutPage: {
-    eyebrow: "About us",
     description: "A Palakkad team decorating weddings, homes and festivals across Kerala since {year}.",
     signature: "— The SRN Decorations team",
-    numbersEyebrow: "In numbers",
-    valuesEyebrow: "What we believe",
     valuesTitle: "Four things we",
     valuesHighlight: "never compromise on.",
-    studioEyebrow: "Behind the scenes",
     studioTitle: "The details",
     studioHighlight: "you never see.",
     studio: ["Flowers chosen fresh, the morning of", "Brass lamps, polished by hand", "Lighting tested before every event"],
   },
 
   services: {
-    eyebrow: "What we do",
     title: "Décor for every",
     highlight: "chapter of life.",
     description:
@@ -206,7 +178,6 @@ export const en = {
   },
 
   whyUs: {
-    eyebrow: "Why SRN",
     title: "Tradition and technique,",
     highlight: "in perfect harmony.",
     description:
@@ -215,15 +186,12 @@ export const en = {
   },
 
   process: {
-    eyebrow: "How it works",
     title: "From first call to",
     highlight: "final applause.",
     description: "A calm, transparent process — you always know what's happening and what comes next.",
-    step: "Step {n}",
   },
 
   estimator: {
-    eyebrow: "Budget estimator",
     title: "Plan your budget in",
     highlight: "under a minute.",
     description:
@@ -259,7 +227,6 @@ export const en = {
   },
 
   gallery: {
-    eyebrow: "Gallery",
     title: "Moments we've",
     highlight: "dressed up.",
     description: "A glimpse of the stages, mandapams and celebrations we love creating.",
@@ -286,7 +253,6 @@ export const en = {
   },
 
   testimonials: {
-    eyebrow: "Kind words",
     title: "Loved by families",
     highlight: "across Palakkad.",
     description: "Every event is personal. Here's what some of the families we've worked with have to say.",
@@ -296,7 +262,6 @@ export const en = {
   },
 
   areas: {
-    eyebrow: "Where we work",
     title: "Based in Palakkad,",
     highlight: "celebrating everywhere.",
     description:
@@ -305,7 +270,6 @@ export const en = {
   },
 
   faq: {
-    eyebrow: "FAQ",
     title: "Questions,",
     highlight: "answered.",
     description: "Everything families usually ask before booking. Can't find yours? We're a message away.",
@@ -404,35 +368,29 @@ export const en = {
 
   pages: {
     services: {
-      eyebrow: "Our services",
       title: "Every occasion,",
       highlight: "beautifully handled.",
       description: "Explore what we create — each service can be tailored to your traditions, venue and budget.",
     },
     gallery: {
-      eyebrow: "Gallery",
       title: "A celebration",
       highlight: "of celebrations.",
       description:
         "Filter by occasion and tap any photo to view it full screen. Swipe or use your arrow keys to browse.",
     },
     contact: {
-      eyebrow: "Contact",
       title: "Let's plan something",
       highlight: "beautiful.",
       description: "Call, WhatsApp or send us the details below — we usually reply within a few hours.",
     },
     service: {
-      eyebrow: "Our services",
       touches: "Signature touches",
       perfectFor: "Perfect for",
       packagesFrom: "Packages from",
       price: "{price}",
       included: "What's included",
       enquire: "Enquire on WhatsApp",
-      inspiration: "Inspiration",
       galleryHighlight: "gallery.",
-      moreEyebrow: "Explore more",
       moreTitle: "Other ways we",
       moreHighlight: "celebrate with you.",
     },

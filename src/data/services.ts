@@ -57,7 +57,7 @@ const serviceData: ServiceData[] = [
     startingFrom: 75000,
     copy: {
       en: {
-        title: "Wedding Decor",
+        title: "Wedding Décor",
         short: "Grand mandapams, floral canopies and stage décor that turn your muhurtham into a masterpiece.",
         description:
           "From a serene Kerala-style kalyana mandapam draped in jasmine and kasavu, to a grand North Indian-inspired stage with chandeliers — we design, build and style every inch of your wedding venue. Our team handles the concept, fabrication, fresh flowers, lighting and on-the-day coordination so your family can simply be present.",

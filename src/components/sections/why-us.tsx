@@ -3,7 +3,7 @@ import { getHighlights } from "@/data/content";
 import { getI18n } from "@/i18n/server";
 import { unsplash } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
-import { ImageReveal, Reveal } from "@/components/ui/motion";
+import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 export async function WhyUs() {
@@ -11,43 +11,31 @@ export async function WhyUs() {
   const t = dict.whyUs;
 
   return (
-    <section className="py-24 sm:py-32">
-      <div className="container-x grid grid-cols-1 gap-16 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
-          <ImageReveal className="mt-12 aspect-4/3 bg-cream">
-            <Image
-              src={unsplash("1787295779612-b3182bea0a81", 1200)}
-              alt={t.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover"
-            />
-          </ImageReveal>
-        </div>
-
-        <ol className="border-t border-line lg:mt-28">
-          {getHighlights(locale).map((item, i) => (
-            <li key={item.title} className="border-b border-line">
-              <Reveal
-                delay={i * 0.05}
-                y={16}
-                className="grid grid-cols-[2.75rem_1fr] gap-x-4 py-8 sm:grid-cols-[3.5rem_3.5rem_1fr] sm:gap-x-6 sm:py-10"
-              >
-                <span className="font-display text-2xl leading-none text-gold tabular-nums sm:pt-3">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="hidden size-12 items-center justify-center rounded-full border border-line text-gold-deep sm:flex">
-                  <Icon name={item.icon} className="size-5" strokeWidth={1.5} />
-                </span>
+    <section className="bg-tint py-20 sm:py-28">
+      <div className="container-x grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center lg:gap-20">
+        <div>
+          <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
+          <ul className="mt-10 space-y-6">
+            {getHighlights(locale).map((item) => (
+              <li key={item.title} className="grid grid-cols-[1.75rem_1fr] gap-x-4">
+                <Icon name={item.icon} className="mt-0.5 size-6 text-brand" strokeWidth={1.5} />
                 <div>
-                  <h3 className="t-h3 text-ink">{item.title}</h3>
-                  <p className="mt-2 leading-relaxed text-muted ml:leading-loose">{item.text}</p>
+                  <h3 className="font-medium text-fg">{item.title}</h3>
+                  <p className="text-fg-2">{item.text}</p>
                 </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Reveal className="relative aspect-4/3 overflow-hidden rounded-3xl bg-hair lg:aspect-4/5">
+          <Image
+            src={unsplash("1787295779612-b3182bea0a81", 1200)}
+            alt={t.imageAlt}
+            fill
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            className="object-cover"
+          />
+        </Reveal>
       </div>
     </section>
   );

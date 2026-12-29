@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Testimonial } from "@/data/content";
@@ -8,25 +8,13 @@ import { format } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
-const ADVANCE_MS = 8000;
-
-/** One review at a time; advances on its own until the visitor takes over. */
+/** One review at a time. */
 export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
   const { dict } = useI18n();
   const t = dict.testimonials;
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [paused, setPaused] = useState(false);
   const [interacted, setInteracted] = useState(false);
-
-  useEffect(() => {
-    if (paused || interacted) return;
-    const id = window.setTimeout(() => {
-      setDirection(1);
-      setIndex((i) => (i + 1) % items.length);
-    }, ADVANCE_MS);
-    return () => window.clearTimeout(id);
-  }, [index, paused, interacted, items.length]);
 
   function go(delta: number) {
     setInteracted(true);
@@ -43,17 +31,8 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
 
   return (
     <div
-      className="mx-auto mt-14 max-w-4xl text-center sm:mt-16"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <span aria-hidden className="block font-display text-8xl leading-[0.6] text-gold">
-        &ldquo;
-      </span>
-
-      <div className="relative mt-6 min-h-[16rem] sm:min-h-[14rem]" aria-live={interacted ? "polite" : "off"}>
+      className="mx-auto mt-10 max-w-3xl text-center">
+      <div className="relative min-h-[16rem] sm:min-h-[14rem]" aria-live={interacted ? "polite" : "off"}>
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           <motion.figure
             key={index}
@@ -73,10 +52,10 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
             onDragEnd={onDragEnd}
             className="cursor-grab touch-pan-y active:cursor-grabbing"
           >
-            <blockquote className="t-quote text-balance text-ink">{item.quote}</blockquote>
+            <blockquote className="t-quote text-balance text-fg">{item.quote}</blockquote>
             <figcaption className="mt-8">
-              <span className="block font-medium text-ink">{item.name}</span>
-              <span className="mt-1 block text-sm text-muted">
+              <span className="block font-medium text-fg">{item.name}</span>
+              <span className="mt-1 block text-base text-fg-2">
                 {item.event} · {item.place}
               </span>
             </figcaption>
@@ -89,7 +68,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
           type="button"
           onClick={() => go(-1)}
           aria-label={t.previous}
-          className="flex size-11 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
+          className="flex size-11 items-center justify-center rounded-full border border-edge text-fg transition-colors hover:border-fg"
         >
           <ArrowLeft className="size-4" />
         </button>
@@ -109,8 +88,8 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
             >
               <span
                 className={cn(
-                  "block h-px transition-all duration-500",
-                  i === index ? "w-8 bg-ink" : "w-4 bg-line-strong group-hover:bg-ink/50",
+                  "block h-0.5 rounded-full transition-all duration-500",
+                  i === index ? "w-8 bg-brand" : "w-4 bg-edge group-hover:bg-fg",
                 )}
               />
             </button>
@@ -120,7 +99,7 @@ export function TestimonialCarousel({ items }: { items: Testimonial[] }) {
           type="button"
           onClick={() => go(1)}
           aria-label={t.next}
-          className="flex size-11 items-center justify-center rounded-full border border-line text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
+          className="flex size-11 items-center justify-center rounded-full border border-edge text-fg transition-colors hover:border-fg"
         >
           <ArrowRight className="size-4" />
         </button>

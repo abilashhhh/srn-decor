@@ -15,7 +15,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { SmartLink } from "@/components/ui/smart-link";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
-import { Icon } from "@/components/ui/icon";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { Process } from "@/components/sections/process";
@@ -60,7 +59,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
     shape: shapes[i % shapes.length],
   }));
 
-  const heading = "eyebrow";
+  const heading = "t-h3 text-fg";
   const range = ([a, b]: readonly [number, number, ...unknown[]]) =>
     `${a.toLocaleString("en-IN")} – ${b.toLocaleString("en-IN")}`;
   const { facts } = service;
@@ -74,7 +73,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
   return (
     <>
       <PageHeader
-        eyebrow={t.eyebrow}
+       
         titleAlt={service.titleAlt}
         title={service.title}
         description={service.short}
@@ -90,40 +89,40 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         <div className="container-x grid grid-cols-1 gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           <div>
             <Reveal>
-              <p className="font-display text-[1.5rem] leading-[1.45] text-ink/90 sm:text-[1.9rem] sm:leading-snug ml:text-lg ml:leading-loose sm:ml:text-xl">
+              <p className="max-w-[62ch] text-[1.2rem] leading-relaxed text-pretty text-fg ml:text-[1.05rem] ml:leading-loose">
                 {service.description}
               </p>
             </Reveal>
 
             <Reveal delay={0.05}>
-              <h2 className={`${heading} mt-14`}>{dict.facts.title}</h2>
-              <dl className="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-4">
+              <h2 className={`${heading} mt-12`}>{dict.facts.title}</h2>
+              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
                 {glance.map((f) => (
-                  <div key={f.label} className="border-r border-b border-line px-4 py-5">
-                    <dt className="text-xs text-muted">{f.label}</dt>
-                    <dd className="mt-2 font-display text-xl leading-tight text-ink tabular-nums ml:text-base ml:font-medium">{f.value}</dd>
+                  <div key={f.label}>
+                    <dt className="label text-fg-2">{f.label}</dt>
+                    <dd className="mt-0.5 font-medium text-fg tabular-nums">{f.value}</dd>
                   </div>
                 ))}
               </dl>
             </Reveal>
 
             <Reveal delay={0.1}>
-              <h2 className={`${heading} mt-16`}>{t.touches}</h2>
-              <ul className="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
+              <h2 className={`${heading} mt-12`}>{t.touches}</h2>
+              <ul className="mt-4 grid sm:grid-cols-2 sm:gap-x-10">
                 {service.highlights.map((h) => (
-                  <li key={h} className="flex items-start gap-4 border-b border-line py-5">
-                    <span className="mt-2 size-1.5 shrink-0 rotate-45 bg-gold" aria-hidden />
-                    <span className="text-ink/85">{h}</span>
+                  <li key={h} className="flex items-start gap-3 py-2">
+                    <Check className="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={2} aria-hidden />
+                    <span className="text-fg">{h}</span>
                   </li>
                 ))}
               </ul>
             </Reveal>
 
             <Reveal delay={0.15}>
-              <h2 className={`${heading} mt-14`}>{t.perfectFor}</h2>
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <h2 className={`${heading} mt-12`}>{t.perfectFor}</h2>
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {service.idealFor.map((x) => (
-                  <li key={x} className="rounded-full border border-line-strong/70 bg-paper px-4 py-2 text-sm text-ink/85">
+                  <li key={x} className="rounded-full bg-tint px-4 py-1.5 text-base text-fg">
                     {x}
                   </li>
                 ))}
@@ -132,20 +131,17 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
           </div>
 
           <Reveal delay={0.1} className="lg:sticky lg:top-28 lg:self-start">
-            <aside className="border border-line bg-paper p-7 sm:p-9">
-              <span className="flex size-12 items-center justify-center rounded-full border border-line text-gold-deep">
-                <Icon name={service.icon} className="size-5" strokeWidth={1.5} />
-              </span>
-              <p className="label mt-7 text-muted">{t.packagesFrom}</p>
-              <p className="mt-2 font-display text-5xl text-ink tabular-nums ml:text-4xl">
+            <aside className="rounded-3xl border border-hair bg-surface p-7 sm:p-9">
+              <p className="label text-fg-2">{t.packagesFrom}</p>
+              <p className="mt-1 text-4xl leading-tight font-medium text-fg tabular-nums ml:text-3xl ml:leading-normal">
                 {format(t.price, { price: formatINR(service.startingFrom) })}
               </p>
 
-              <h2 className="label mt-9 text-gold-deep">{t.included}</h2>
+              <h2 className="mt-7 font-medium text-fg">{t.included}</h2>
               <ul className="mt-4 space-y-3">
                 {service.includes.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm text-ink/85">
-                    <Check className="mt-0.5 size-4 shrink-0 text-gold" strokeWidth={2} aria-hidden />
+                  <li key={item} className="flex items-start gap-3 text-base text-fg">
+                    <Check className="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={2} aria-hidden />
                     {item}
                   </li>
                 ))}
@@ -156,14 +152,14 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
                   href={whatsappLink(format(dict.whatsapp.service, { service: service.title }))}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonClass({ variant: "whatsapp", size: "lg" })}
+                  className={buttonClass({ size: "lg" })}
                 >
                   <WhatsAppIcon className="size-4" /> {t.enquire}
                 </a>
                 <SmartLink href={`/contact?service=${service.slug}`} className={buttonClass({ variant: "outline", size: "lg" })}>
                   {dict.common.bookConsultation} <ArrowRight className="size-4" />
                 </SmartLink>
-                <a href={telLink()} className="mt-2 flex items-center justify-center gap-2 text-sm text-muted transition-colors hover:text-ink">
+                <a href={telLink()} className="mt-2 flex items-center justify-center gap-2 py-2 text-base text-fg-2 transition-colors hover:text-fg">
                   <Phone className="size-4" /> {siteConfig.phone}
                 </a>
               </div>
@@ -174,9 +170,9 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
       <Packages service={service} />
 
-      <section className="bg-cream py-20 sm:py-28">
+      <section className="py-20 sm:py-28">
         <div className="container-x">
-          <SectionHeading eyebrow={t.inspiration} title={service.title} highlight={t.galleryHighlight} />
+          <SectionHeading title={service.title} highlight={t.galleryHighlight} />
           <GalleryGrid items={photos} showFilters={false} className="mt-14" />
         </div>
       </section>
@@ -185,9 +181,9 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
       <section className="py-20 sm:py-28">
         <div className="container-x">
-          <SectionHeading eyebrow={t.moreEyebrow} title={t.moreTitle} highlight={t.moreHighlight} />
+          <SectionHeading title={t.moreTitle} highlight={t.moreHighlight} />
           <div className="mt-14">
-            <ServicesGrid exclude={service.slug} limit={4} swipeOnMobile />
+            <ServicesGrid exclude={service.slug} related swipeOnMobile />
           </div>
         </div>
       </section>

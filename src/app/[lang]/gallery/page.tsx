@@ -22,7 +22,7 @@ export default async function GalleryPage() {
   return (
     <>
       <PageHeader
-        eyebrow={t.eyebrow}
+       
         title={t.title}
         highlight={t.highlight}
         description={t.description}

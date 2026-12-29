@@ -49,7 +49,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
   return (
     <>
       <PageHeader
-        eyebrow={t.eyebrow}
+       
         title={t.title}
         highlight={t.highlight}
         description={t.description}

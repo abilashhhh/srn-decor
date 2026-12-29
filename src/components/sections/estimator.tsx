@@ -69,16 +69,14 @@ export function Estimator() {
     setAddons((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
   }
 
-  const legend = "flex items-baseline gap-3 font-display text-2xl text-ink ml:text-lg ml:font-medium";
-  const stepNo = "font-sans text-xs font-semibold tracking-[0.2em] text-gold-deep";
+  const legend = "t-h3 text-fg";
 
   return (
-    <div className="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_27rem]">
+    <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_27rem]">
       {/* Controls */}
-      <Reveal className="relative space-y-12 border border-line bg-paper p-6 sm:p-10">
+      <Reveal className="relative flex flex-col gap-10 rounded-3xl border border-hair bg-surface p-6 sm:p-10">
         <fieldset>
           <legend className={legend}>
-            <span className={stepNo}>01</span>
             {t.eventType}
           </legend>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -91,8 +89,8 @@ export function Estimator() {
                   onClick={() => setEventId(e.id)}
                   aria-pressed={active}
                   className={cn(
-                    "border px-4 py-2.5 text-sm transition-colors duration-300",
-                    active ? "border-ink bg-ink text-ivory" : "border-line text-ink/80 hover:border-ink/40 hover:text-ink",
+                    "min-h-11 rounded-full border px-4.5 py-2 text-base leading-snug transition-colors",
+                    active ? "border-brand bg-brand text-on-brand" : "border-hair text-fg hover:border-edge",
                   )}
                 >
                   {e.label[locale]}
@@ -105,10 +103,9 @@ export function Estimator() {
         <div>
           <div className="flex items-end justify-between gap-4">
             <label htmlFor="guests" className={legend}>
-              <span className={stepNo}>02</span>
               {t.guests}
             </label>
-            <span className="font-display text-4xl leading-none text-ink tabular-nums">
+            <span className="text-3xl leading-none font-medium text-fg tabular-nums">
               {guests}
               {guests >= guestRange.max ? "+" : ""}
             </span>
@@ -124,7 +121,7 @@ export function Estimator() {
             className="range-ink mt-4 w-full"
             style={{ "--fill": `${fill}%` } as CSSProperties}
           />
-          <div className="flex justify-between text-xs text-muted">
+          <div className="flex justify-between text-[0.9375rem] text-fg-2">
             <span>{guestRange.min}</span>
             <span>{guestRange.max}+</span>
           </div>
@@ -132,7 +129,6 @@ export function Estimator() {
 
         <fieldset>
           <legend className={legend}>
-            <span className={stepNo}>03</span>
             {t.style}
           </legend>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -145,22 +141,22 @@ export function Estimator() {
                   onClick={() => setTierId(tier.id)}
                   aria-pressed={active}
                   className={cn(
-                    "border p-5 text-left transition-colors duration-300",
-                    active ? "border-ink bg-ivory" : "border-line hover:border-ink/40",
+                    "rounded-2xl border p-5 text-left transition-colors",
+                    active ? "border-brand bg-brand-soft" : "border-hair hover:border-edge",
                   )}
                 >
                   <span className="flex items-center justify-between gap-3">
-                    <span className="font-display text-2xl text-ink ml:text-lg ml:font-medium">{tier.label[locale]}</span>
+                    <span className="t-h3 text-fg">{tier.label[locale]}</span>
                     <span
                       className={cn(
                         "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors",
-                        active ? "border-ink bg-ink text-ivory" : "border-line-strong",
+                        active ? "border-brand bg-brand text-on-brand" : "border-edge",
                       )}
                     >
                       {active && <Check className="size-3" strokeWidth={3} />}
                     </span>
                   </span>
-                  <span className="mt-2 block text-xs leading-relaxed text-muted">{tier.blurb[locale]}</span>
+                  <span className="mt-2 block text-[0.9375rem] leading-normal text-fg-2">{tier.blurb[locale]}</span>
                 </button>
               );
             })}
@@ -169,7 +165,6 @@ export function Estimator() {
 
         <fieldset>
           <legend className={legend}>
-            <span className={stepNo}>04</span>
             {t.addons}
           </legend>
           <div className="mt-5 grid gap-x-8 sm:grid-cols-2">
@@ -181,18 +176,18 @@ export function Estimator() {
                   type="button"
                   onClick={() => toggleAddon(a.id)}
                   aria-pressed={active}
-                  className="flex items-center gap-3 border-b border-line py-3.5 text-left text-sm transition-colors"
+                  className="flex items-center gap-3 border-b border-hair py-3.5 text-left text-base transition-colors hover:border-edge"
                 >
                   <span
                     className={cn(
-                      "flex size-5 shrink-0 items-center justify-center border transition-colors",
-                      active ? "border-ink bg-ink text-ivory" : "border-line-strong",
+                      "flex size-5 shrink-0 items-center justify-center rounded border transition-colors",
+                      active ? "border-brand bg-brand text-on-brand" : "border-edge",
                     )}
                   >
                     {active && <Check className="size-3" strokeWidth={3} />}
                   </span>
-                  <span className={cn("flex-1 leading-snug", active ? "text-ink" : "text-ink/75")}>{a.label[locale]}</span>
-                  <span className="text-xs text-muted tabular-nums">+{formatINR(a.price)}</span>
+                  <span className={cn("flex-1 leading-snug", active ? "text-fg" : "text-fg")}>{a.label[locale]}</span>
+                  <span className="text-[0.9375rem] text-fg-2 tabular-nums">+{formatINR(a.price)}</span>
                 </button>
               );
             })}
@@ -200,15 +195,15 @@ export function Estimator() {
         </fieldset>
 
         {/* Phones: keep the live estimate in view while choosing */}
-        <div className="sticky bottom-19 z-10 -mx-2 flex items-center justify-between gap-3 border border-ink bg-ink px-4 py-3 text-ivory md:bottom-6 md:mr-14 lg:hidden">
+        <div className="sticky bottom-19 z-10 -mx-2 flex items-center justify-between gap-3 rounded-2xl bg-band px-5 py-3 text-on-band md:bottom-6 md:mr-14 lg:hidden">
           <span className="min-w-0">
-            <span className="label block text-gold-soft">{t.estimateShort}</span>
-            <span className="block truncate font-display text-lg tabular-nums">{range}</span>
+            <span className="label block text-band-accent">{t.estimateShort}</span>
+            <span className="block text-base font-medium whitespace-nowrap tabular-nums">{range}</span>
           </span>
           <button
             type="button"
             onClick={() => scrollToHash("#estimate-result")}
-            className="label shrink-0 border-b border-ivory/40 pb-0.5 text-ivory"
+            className="label shrink-0 border-b border-on-band-2/60 pb-0.5 text-on-band"
           >
             {t.details}
           </button>
@@ -217,30 +212,30 @@ export function Estimator() {
 
       {/* Result */}
       <Reveal delay={0.1} className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
-        <div id="estimate-result" className="bg-ink p-7 text-ivory sm:p-9">
-          <p className="label text-gold-soft">{t.yourEstimate}</p>
-          <p className="mt-6 font-display text-[2.6rem] leading-[1.1] sm:text-5xl" aria-live="polite">
+        <div id="estimate-result" className="rounded-3xl bg-band p-7 text-on-band [--focus:var(--band-accent)] sm:p-9">
+          <p className="label text-band-accent">{t.yourEstimate}</p>
+          <p className="mt-6 text-4xl leading-tight font-medium sm:text-[2.6rem]" aria-live="polite">
             <span className="block">
               <AnimatedINR value={result.low} className="tabular-nums" />
-              {t.rangeLowSuffix && <span className="ml-3 font-sans text-base text-stone">{t.rangeLowSuffix}</span>}
+              {t.rangeLowSuffix && <span className="ml-3 text-base font-normal text-on-band-2">{t.rangeLowSuffix}</span>}
             </span>
             <span className="block">
-              {t.rangeHighPrefix && <span className="mr-3 font-sans text-base text-stone">{t.rangeHighPrefix}</span>}
-              <AnimatedINR value={result.high} className="text-gold-soft tabular-nums" />
-              {t.rangeHighSuffix && <span className="ml-3 font-sans text-base text-stone">{t.rangeHighSuffix}</span>}
+              {t.rangeHighPrefix && <span className="mr-3 text-base font-normal text-on-band-2">{t.rangeHighPrefix}</span>}
+              <AnimatedINR value={result.high} className="text-band-accent tabular-nums" />
+              {t.rangeHighSuffix && <span className="ml-3 text-base font-normal text-on-band-2">{t.rangeHighSuffix}</span>}
             </span>
           </p>
 
-          <dl className="mt-8 space-y-3 border-t border-ivory/15 pt-6 text-sm">
+          <dl className="mt-8 space-y-3 border-t border-on-band-2/25 pt-6 text-base">
             {[
               [t.summaryEvent, result.event.label[locale]],
               [t.summaryGuests, `~${guests}`],
-              [t.summaryStyle, `${result.tier.label[locale]} (×${result.tier.multiplier})`],
+              [t.summaryStyle, result.tier.label[locale]],
               [t.summaryAddons, selectedAddons.length ? format(t.selected, { n: selectedAddons.length }) : t.none],
             ].map(([k, v]) => (
               <div key={k} className="flex items-center justify-between gap-4">
-                <dt className="text-stone">{k}</dt>
-                <dd className="text-right font-medium text-ivory">{v}</dd>
+                <dt className="text-on-band-2">{k}</dt>
+                <dd className="text-right font-medium text-on-band">{v}</dd>
               </div>
             ))}
           </dl>
@@ -250,17 +245,17 @@ export function Estimator() {
               href={whatsappLink(summary)}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonClass({ variant: "whatsapp", size: "lg" })}
+              className={buttonClass({ variant: "band", size: "lg" })}
             >
               <WhatsAppIcon className="size-4" /> {t.getQuote}
             </a>
-            <SmartLink href={contactHref} className={buttonClass({ variant: "outline-light", size: "lg" })}>
+            <SmartLink href={contactHref} className={buttonClass({ variant: "outline-band", size: "lg" })}>
               {dict.common.bookConsultation} <ArrowRight className="size-4" />
             </SmartLink>
           </div>
 
-          <p className="mt-6 flex gap-2 text-xs leading-relaxed text-stone ml:leading-loose">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          <p className="mt-6 flex gap-2 text-[0.9375rem] leading-normal text-on-band-2">
+            <Info className="mt-1 size-4 shrink-0" aria-hidden />
             {t.disclaimer}
           </p>
         </div>

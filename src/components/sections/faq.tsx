@@ -12,10 +12,10 @@ export async function FAQ() {
   const t = dict.faq;
 
   return (
-    <section id="faq" className="scroll-mt-24 py-24 sm:py-32">
-      <div className="container-x grid grid-cols-1 gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+    <section id="faq" className="scroll-mt-24 py-20 sm:py-28">
+      <div className="container-x grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
+          <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
           <Reveal delay={0.2}>
             <a
               href={whatsappLink(dict.whatsapp.question)}
@@ -23,7 +23,7 @@ export async function FAQ() {
               rel="noopener noreferrer"
               className={buttonClass({ variant: "outline", className: "mt-10" })}
             >
-              <WhatsAppIcon className="size-4 text-whatsapp group-hover/btn:text-ivory" /> {t.ask}
+              <WhatsAppIcon className="size-4 text-whatsapp" /> {t.ask}
             </a>
           </Reveal>
         </div>

@@ -10,10 +10,9 @@ export default async function NotFound() {
   return (
     <section className="flex min-h-svh items-center justify-center px-5 pt-24 pb-16 text-center">
       <div>
-        <p className="font-display text-[clamp(7rem,24vw,15rem)] leading-none text-gold-deep italic">404</p>
-        <div className="kasavu mx-auto mt-2 w-24 text-gold" aria-hidden />
-        <h1 className="t-h2 mx-auto mt-8 max-w-2xl text-balance text-ink">{t.title}</h1>
-        <p className="mx-auto mt-5 max-w-md leading-relaxed text-muted">{t.body}</p>
+        <p className="font-display text-[clamp(6rem,18vw,11rem)] leading-none text-brand ">404</p>
+        <h1 className="t-h2 mx-auto mt-6 max-w-2xl text-balance text-fg">{t.title}</h1>
+        <p className="mx-auto mt-5 max-w-md text-fg-2">{t.body}</p>
         <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
           <SmartLink href="/" className={buttonClass({ size: "lg" })}>
             <ArrowLeft className="size-4" /> {t.back}

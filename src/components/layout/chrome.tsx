@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUp, Phone, Send } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { useI18n } from "@/i18n/client";
@@ -46,22 +46,13 @@ export function SmoothScroll() {
   return null;
 }
 
-/** Hairline gold reading-progress line at the very top of the page. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
-  return (
-    <motion.div aria-hidden style={{ scaleX }} className="fixed inset-x-0 top-0 z-70 h-0.5 origin-left bg-gold" />
-  );
-}
-
 /**
  * Quick contact: on phones, a slim bar with Call · WhatsApp · Enquire;
  * on larger screens, a WhatsApp button and back-to-top.
  */
 export function FloatingActions() {
   const { dict } = useI18n();
-  const { scrollY, scrollYProgress } = useScroll();
+  const { scrollY } = useScroll();
   const [showBar, setShowBar] = useState(false);
   const [showTop, setShowTop] = useState(false);
   useMotionValueEvent(scrollY, "change", (v) => {
@@ -80,24 +71,24 @@ export function FloatingActions() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-line bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+            className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-hair bg-page pb-[env(safe-area-inset-bottom)] md:hidden"
           >
-            <a href={telLink()} className="flex h-15 flex-col items-center justify-center gap-1 text-ink" aria-label={`${dict.common.call} ${siteConfig.phone}`}>
-              <Phone className="size-4.5" aria-hidden />
-              <span className="label ml:text-[0.72rem]">{dict.common.call}</span>
+            <a href={telLink()} className="flex h-16 flex-col items-center justify-center gap-1.5 text-fg" aria-label={`${dict.common.call} ${siteConfig.phone}`}>
+              <Phone className="size-5" aria-hidden />
+              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.call}</span>
             </a>
             <a
               href={whatsappLink(dict.whatsapp.general)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-15 flex-col items-center justify-center gap-1 border-x border-line text-whatsapp"
+              className="flex h-16 flex-col items-center justify-center gap-1.5 border-x border-hair text-whatsapp"
             >
-              <WhatsAppIcon className="size-4.5" />
-              <span className="label ml:text-[0.72rem]">{dict.common.whatsapp}</span>
+              <WhatsAppIcon className="size-5" />
+              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.whatsapp}</span>
             </a>
-            <SmartLink href="/contact" className="flex h-15 flex-col items-center justify-center gap-1 bg-ink text-ivory">
-              <Send className="size-4.5" aria-hidden />
-              <span className="label ml:text-[0.72rem]">{dict.common.enquire}</span>
+            <SmartLink href="/contact" className="flex h-16 flex-col items-center justify-center gap-1.5 bg-brand text-on-brand">
+              <Send className="size-5" aria-hidden />
+              <span className="text-sm leading-none ml:text-[0.8rem]">{dict.common.enquire}</span>
             </SmartLink>
           </motion.nav>
         )}
@@ -113,12 +104,9 @@ export function FloatingActions() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 10 }}
               onClick={() => scrollToHash("#top")}
-              className="relative flex size-11 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:border-ink"
+              className="relative flex size-12 items-center justify-center rounded-full border border-hair bg-surface text-fg transition-colors hover:border-edge"
               aria-label={dict.common.backToTop}
             >
-              <svg viewBox="0 0 44 44" className="absolute inset-0 -rotate-90 text-gold" aria-hidden>
-                <motion.circle cx="22" cy="22" r="21" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ pathLength: scrollYProgress }} />
-              </svg>
               <ArrowUp className="size-4" />
             </motion.button>
           )}
@@ -127,7 +115,7 @@ export function FloatingActions() {
           href={whatsappLink(dict.whatsapp.general)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_12px_30px_-12px_rgb(27_24_21/0.5)] transition-transform duration-300 hover:-translate-y-0.5"
+          className="flex size-14 items-center justify-center rounded-full bg-[#1a7044] text-white shadow-lg shadow-black/20 transition-colors hover:bg-[#145a36]"
           aria-label={dict.common.chatOnWhatsApp}
         >
           <WhatsAppIcon className="size-6" />

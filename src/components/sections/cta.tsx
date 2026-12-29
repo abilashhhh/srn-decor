@@ -3,63 +3,50 @@ import { ArrowRight, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { getI18n } from "@/i18n/server";
 import { telLink, unsplash, whatsappLink } from "@/lib/utils";
-import { Parallax, Reveal, WordReveal } from "@/components/ui/motion";
+import { Reveal } from "@/components/ui/motion";
 import { SmartLink } from "@/components/ui/smart-link";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 
+/** Closing invitation. It runs straight into the green footer below it. */
 export async function CTA() {
-  const { locale, dict } = await getI18n();
+  const { dict } = await getI18n();
   const t = dict.cta;
 
   return (
-    <section className="py-16 sm:py-24">
-      <div className="container-x">
-        <div className="relative isolate overflow-hidden px-6 py-24 text-center text-ivory sm:px-12 sm:py-32 [--accent:var(--color-gold-soft)]">
-          <Parallax offset={50} className="absolute -inset-y-16 inset-x-0 -z-20">
-            <Image
-              src={unsplash("1744804298431-57953e4eaba0", 2000)}
-              alt=""
-              fill
-              sizes="(min-width: 1344px) 78rem, 100vw"
-              className="object-cover"
-            />
-          </Parallax>
-          <div aria-hidden className="absolute inset-0 -z-10 bg-ink/72" />
-          <div aria-hidden className="absolute inset-4 -z-10 border border-ivory/20 sm:inset-6" />
-
-          {locale === "en" && (
-            <Reveal>
-              <p lang="ml" className="font-display text-lg text-gold-soft sm:text-xl">
-                {siteConfig.taglineMl}
-              </p>
-            </Reveal>
-          )}
-          <h2 className="t-h2 mx-auto mt-5 max-w-4xl text-balance">
-            <WordReveal text={t.title} />{" "}
-            <WordReveal text={t.highlight} delay={t.title.split(" ").length * 0.05} wordClassName="accent" />
+    <section className="-mb-px scallop-t bg-band pt-20 pb-16 text-on-band [--focus:var(--band-accent)] sm:pt-28 sm:pb-20">
+      <div className="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
+        <Reveal>
+          <h2 className="t-h1">
+            {t.title} {t.highlight}
           </h2>
-          <Reveal delay={0.15}>
-            <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-sand sm:text-lg ml:leading-loose">{t.description}</p>
-          </Reveal>
-
-          <Reveal delay={0.25} className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <SmartLink href="/contact" className={buttonClass({ variant: "light", size: "lg" })}>
-              {dict.common.bookFreeConsultation} <ArrowRight className="size-4" />
+          <p className="mt-5 max-w-xl text-lg text-on-band-2 ml:text-base">{t.description}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <SmartLink href="/contact" className={buttonClass({ variant: "band", size: "lg" })}>
+              {dict.common.bookFreeConsultation} <ArrowRight className="size-4.5" aria-hidden />
             </SmartLink>
             <a
               href={whatsappLink(dict.whatsapp.plan)}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonClass({ variant: "whatsapp", size: "lg" })}
+              className={buttonClass({ variant: "outline-band", size: "lg" })}
             >
-              <WhatsAppIcon className="size-4" /> {dict.common.whatsapp}
+              <WhatsAppIcon className="size-5" /> {dict.common.chatOnWhatsApp}
             </a>
-            <a href={telLink()} className={buttonClass({ variant: "outline-light", size: "lg" })}>
-              <Phone className="size-4" /> {dict.common.callNow}
-            </a>
-          </Reveal>
-        </div>
+          </div>
+          <a href={telLink()} className="link-underline mt-6 inline-flex items-center gap-2 py-1 text-on-band-2 hover:text-on-band">
+            <Phone className="size-4" aria-hidden /> {dict.common.call} {siteConfig.phone}
+          </a>
+        </Reveal>
+        <Reveal className="relative aspect-3/2 overflow-hidden rounded-3xl bg-band-2">
+          <Image
+            src={unsplash("1744804298431-57953e4eaba0", 1200)}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 42vw, 100vw"
+            className="object-cover"
+          />
+        </Reveal>
       </div>
     </section>
   );

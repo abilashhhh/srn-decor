@@ -15,7 +15,7 @@ type Errors = Partial<Record<EnquiryField, string>>;
 export type EnquiryDefaults = Partial<Pick<EnquiryInput, "eventType" | "guests" | "message">>;
 
 const inputClass =
-  "peer w-full rounded-none border-0 border-b border-line-strong bg-transparent px-0 py-3 text-[0.98rem] text-ink placeholder:text-muted/60 outline-none transition-colors duration-300 hover:border-ink/50 focus:border-ink aria-[invalid=true]:border-[#a3322f]";
+  "peer w-full mt-2 min-h-12 rounded-xl border border-edge bg-page px-4 py-2.5 text-[1.0625rem] text-fg outline-none transition-colors placeholder:text-fg-2 hover:border-fg focus:border-brand focus:ring-2 focus:ring-brand/30 aria-[invalid=true]:border-danger";
 
 /** Replaces `{key}` in a translated sentence with rich content. */
 function rich(template: string, parts: Record<string, ReactNode>) {
@@ -42,9 +42,9 @@ function Field({
 }) {
   return (
     <div className={cn("relative flex flex-col", className)}>
-      <label htmlFor={name} className="label text-muted">
+      <label htmlFor={name} className="label text-fg">
         {label}
-        {required && <span className="text-gold-deep"> *</span>}
+        {required && <span className="text-brand"> *</span>}
       </label>
       {children}
       <AnimatePresence>
@@ -54,7 +54,7 @@ function Field({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="mt-2 text-xs text-[#a3322f]"
+            className="mt-1.5 text-[0.9375rem] text-danger"
           >
             {error}
           </motion.p>
@@ -65,7 +65,7 @@ function Field({
 }
 
 function SelectChevron() {
-  return <ChevronDown className="pointer-events-none absolute right-0 bottom-3.5 size-4 text-muted" aria-hidden />;
+  return <ChevronDown className="pointer-events-none absolute top-[2.9rem] right-4 size-4 text-fg-2" aria-hidden />;
 }
 
 export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaults; eventTypes: string[] }) {
@@ -148,15 +148,15 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.1 }}
-              className="flex size-16 items-center justify-center rounded-full border border-gold text-gold-deep"
+              className="flex size-16 items-center justify-center rounded-full border border-brand text-brand"
             >
               <Check className="size-7" strokeWidth={1.5} />
             </motion.span>
-            <h3 className="t-h2 mt-8 text-ink">{rich(t.thanks, { name: submitted.name.split(" ")[0] })}</h3>
-            <p className="mt-4 max-w-md leading-relaxed text-muted">
+            <h3 className="t-h2 mt-8 text-fg">{rich(t.thanks, { name: submitted.name.split(" ")[0] })}</h3>
+            <p className="mt-4 max-w-md text-fg-2">
               {rich(t.received, {
-                event: <span className="text-gold-deep">{submitted.eventType}</span>,
-                phone: <span className="text-ink">{submitted.phone}</span>,
+                event: <span className="text-brand">{submitted.eventType}</span>,
+                phone: <span className="text-fg">{submitted.phone}</span>,
               })}
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
@@ -164,7 +164,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                 href={whatsappLink(toText(submitted))}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass({ variant: "whatsapp" })}
+                className={buttonClass({ variant: "primary" })}
               >
                 <WhatsAppIcon className="size-4" /> {t.fasterReply}
               </a>
@@ -182,7 +182,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid gap-x-8 gap-y-8 sm:grid-cols-2"
+            className="grid gap-x-5 gap-y-6 sm:grid-cols-2"
             aria-label={t.label}
           >
             <Field name="name" label={t.name} error={errors.name} required>
@@ -226,7 +226,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                 id="eventType"
                 name="eventType"
                 defaultValue={defaults?.eventType ?? ""}
-                className={cn(inputClass, "cursor-pointer appearance-none pr-6")}
+                className={cn(inputClass, "cursor-pointer appearance-none pr-10")}
                 aria-invalid={!!errors.eventType}
                 aria-describedby={errors.eventType ? "eventType-error" : undefined}
               >
@@ -247,7 +247,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                 id="guests"
                 name="guests"
                 defaultValue={defaults?.guests ?? ""}
-                className={cn(inputClass, "cursor-pointer appearance-none pr-6")}
+                className={cn(inputClass, "cursor-pointer appearance-none pr-10")}
               >
                 <option value="">{t.approxGuests}</option>
                 {t.guestOptions.map((o) => (
@@ -257,7 +257,7 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
               <SelectChevron />
             </Field>
             <Field name="budget" label={t.budget} error={errors.budget}>
-              <select id="budget" name="budget" defaultValue="" className={cn(inputClass, "cursor-pointer appearance-none pr-6")}>
+              <select id="budget" name="budget" defaultValue="" className={cn(inputClass, "cursor-pointer appearance-none pr-10")}>
                 <option value="">{t.selectRange}</option>
                 {t.budgetOptions.map((o) => (
                   <option key={o}>{o}</option>
@@ -313,10 +313,10 @@ export function EnquiryForm({ defaults, eventTypes }: { defaults?: EnquiryDefaul
                 onClick={sendViaWhatsApp}
                 className={buttonClass({ variant: "outline", size: "lg", className: "flex-1" })}
               >
-                <WhatsAppIcon className="size-4 text-whatsapp group-hover/btn:text-ivory" /> {t.sendWhatsApp}
+                <WhatsAppIcon className="size-4 text-whatsapp" /> {t.sendWhatsApp}
               </button>
             </div>
-            <p className="-mt-3 text-xs text-muted sm:col-span-2">{t.privacy}</p>
+            <p className="text-[0.9375rem] text-fg-2 sm:col-span-2">{t.privacy}</p>
           </motion.form>
         )}
       </AnimatePresence>

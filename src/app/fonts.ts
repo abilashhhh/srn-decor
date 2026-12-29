@@ -1,34 +1,40 @@
-import { Cormorant_Garamond, Manrope, Noto_Sans_Malayalam, Noto_Serif_Malayalam } from "next/font/google";
+import { Anek_Latin, Anek_Malayalam, Manjari, Rosarivo } from "next/font/google";
 
-/* Shared by the website, the admin portal and the 404 page. */
+/*
+ * Shared by the website, the admin portal and the 404 page.
+ *
+ * Text is set in Anek, one family drawn for both scripts, so English and
+ * Malayalam sit together naturally. Headings use Rosarivo for Latin and
+ * the soft, rounded Manjari for Malayalam.
+ */
 
-const display = Cormorant_Garamond({
+const display = Rosarivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
+  weight: "400",
+  variable: "--font-rosarivo",
   display: "swap",
 });
 
-const sans = Manrope({
+const sans = Anek_Latin({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-anek-latin",
   display: "swap",
 });
 
 // Malayalam glyphs fall back to these (see --font-sans / --font-display in globals.css).
-const serifMl = Noto_Serif_Malayalam({
+const displayMl = Manjari({
   subsets: ["malayalam"],
-  variable: "--font-noto-serif-ml",
+  weight: ["400", "700"],
+  variable: "--font-manjari",
   display: "swap",
   preload: false,
 });
 
-const sansMl = Noto_Sans_Malayalam({
+const sansMl = Anek_Malayalam({
   subsets: ["malayalam"],
-  variable: "--font-noto-sans-ml",
+  variable: "--font-anek-ml",
   display: "swap",
   preload: false,
 });
 
-export const fontVariables = `${display.variable} ${sans.variable} ${serifMl.variable} ${sansMl.variable}`;
+export const fontVariables = `${display.variable} ${sans.variable} ${displayMl.variable} ${sansMl.variable}`;

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 /** SRN emblem — a nilavilakku flame inside a kasavu-style double ring. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden className={cn("text-gold", className)}>
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden className={className}>
       <circle cx="24" cy="24" r="22.5" stroke="currentColor" strokeWidth="1.1" />
       <circle cx="24" cy="24" r="19" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1 2.4" opacity="0.7" />
       <path d="M24 7.5c2.6 3 3.1 5.6 1.5 7.6a2 2 0 0 1-3 0c-1.6-2-1.1-4.6 1.5-7.6Z" fill="currentColor" />
@@ -35,12 +35,12 @@ export function Logo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 sm:gap-3", className)}>
-      <LogoMark className={cn("size-10 shrink-0", tone === "light" && "text-gold-soft")} />
-      <span className="flex flex-col leading-none">
+      <LogoMark className={cn("size-10 shrink-0", tone === "light" ? "text-band-accent" : "text-brand")} />
+      <span className="mt-1 flex flex-col leading-none">
         <span
           className={cn(
-            "font-display text-[1.2rem] font-medium tracking-wide whitespace-nowrap sm:text-[1.4rem]",
-            tone === "light" ? "text-ivory" : "text-ink",
+            "font-display text-[1.05rem] whitespace-nowrap sm:text-[1.4rem]",
+            tone === "light" ? "text-on-band" : "text-fg",
           )}
         >
           SRN Decorations
@@ -48,8 +48,8 @@ export function Logo({
         {tagline && (
           <span
             className={cn(
-              "mt-1.5 hidden text-[0.58rem] font-semibold tracking-[0.28em] whitespace-nowrap uppercase sm:block ml:text-[0.7rem] ml:font-medium ml:tracking-normal ml:normal-case",
-              tone === "light" ? "text-ivory/65" : "text-muted",
+              "mt-1.5 hidden text-sm leading-none whitespace-nowrap sm:block ml:text-[0.8rem]",
+              tone === "light" ? "text-on-band-2" : "text-fg-2",
             )}
           >
             {tagline}

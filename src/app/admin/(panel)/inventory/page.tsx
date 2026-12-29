@@ -202,7 +202,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
-                      <span className={cn("block font-display text-2xl leading-none tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
+                      <span className={cn("block text-2xl leading-none font-medium tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
                         {Math.max(0, item.available)}
                       </span>
                       <span className="text-[0.7rem] text-muted">free of {item.total}</span>

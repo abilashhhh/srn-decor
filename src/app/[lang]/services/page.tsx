@@ -24,7 +24,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHeader
-        eyebrow={t.eyebrow}
+       
         title={t.title}
         highlight={t.highlight}
         description={t.description}

@@ -119,7 +119,7 @@ export default async function AvailabilityPage({ searchParams }: PageProps<"/adm
                     <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{usable}</td>
                     <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{item.booked || <span className="text-muted">—</span>}</td>
                     <td className="px-4 py-3 text-right">
-                      <span className={cn("font-display text-xl tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
+                      <span className={cn("text-xl font-medium tabular-nums", item.available <= 0 ? "text-[#a3322f]" : "text-ink")}>
                         {Math.max(0, item.available)}
                       </span>{" "}
                       <span className="text-xs text-muted">{item.unit}</span>

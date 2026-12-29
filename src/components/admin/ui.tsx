@@ -84,7 +84,7 @@ export function Stat({ label: text, value, hint, tone = "default" }: {
       <p className="text-xs font-medium tracking-wide text-muted uppercase">{text}</p>
       <p
         className={cn(
-          "mt-2 font-display text-[2.2rem] leading-none tabular-nums",
+          "mt-2 text-[2rem] font-medium leading-none tabular-nums",
           { default: "text-ink", good: "text-[#2f6b45]", warn: "text-gold-deep", bad: "text-[#a3322f]" }[tone],
         )}
       >

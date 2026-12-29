@@ -7,7 +7,6 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
 import { faqJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/sections/hero";
-import { Marquee } from "@/components/sections/marquee";
 import { About } from "@/components/sections/about";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { WhyUs } from "@/components/sections/why-us";
@@ -36,15 +35,12 @@ export default async function HomePage() {
   return (
     <>
       <Hero eventTypes={eventTypeOptions(locale, dict.form.otherEvent)} />
-      <Marquee />
-      <About />
-
-      <section id="services" className="scroll-mt-24 bg-cream py-24 sm:py-32">
+      <section id="services" className="scroll-mt-24 py-20 sm:py-28">
         <div className="container-x">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <SectionHeading
               align="left"
-              eyebrow={dict.services.eyebrow}
+             
               title={dict.services.title}
               highlight={dict.services.highlight}
               description={dict.services.description}
@@ -55,7 +51,7 @@ export default async function HomePage() {
               </SmartLink>
             </Reveal>
           </div>
-          <div className="mt-14 sm:mt-16">
+          <div className="mt-10 sm:mt-12">
             <ServicesGrid swipeOnMobile />
           </div>
           <Reveal className="mt-12 lg:hidden">
@@ -68,20 +64,18 @@ export default async function HomePage() {
 
       <SignatureStyles />
       <WhyUs />
-      <Process />
-      <EstimatorSection />
 
-      <section id="gallery" className="scroll-mt-24 bg-cream py-24 sm:py-32">
+      <section id="gallery" className="scroll-mt-24 py-20 sm:py-28">
         <div className="container-x">
           <SectionHeading
-            eyebrow={dict.gallery.eyebrow}
+           
             title={dict.gallery.title}
             highlight={dict.gallery.highlight}
             description={dict.gallery.description}
           />
-          <GalleryGrid items={galleryPhotos(locale, gallery.slice(0, 14))} showFilters={false} className="mt-16" />
+          <GalleryGrid items={galleryPhotos(locale, gallery.slice(0, 14))} showFilters={false} className="mt-12" />
           <Reveal className="mt-12 flex justify-center">
-            <SmartLink href="/gallery" className={buttonClass({ size: "lg", className: "w-full sm:w-auto" })}>
+            <SmartLink href="/gallery" className={buttonClass({ variant: "outline", size: "lg", className: "w-full sm:w-auto" })}>
               {dict.gallery.viewAll} <ArrowRight className="size-4" />
             </SmartLink>
           </Reveal>
@@ -89,6 +83,9 @@ export default async function HomePage() {
       </section>
 
       <Testimonials />
+      <Process />
+      <EstimatorSection />
+      <About />
       <ServiceAreas />
       <FAQ />
       <CTA />

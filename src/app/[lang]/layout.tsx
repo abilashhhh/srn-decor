@@ -11,7 +11,8 @@ import { I18nProvider } from "@/i18n/client";
 import { JsonLd, localBusinessJsonLd, shareImage } from "@/lib/seo";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { FloatingActions, ScrollProgress, SmoothScroll } from "@/components/layout/chrome";
+import { FloatingActions, SmoothScroll } from "@/components/layout/chrome";
+import { ThemeScript } from "@/components/ui/theme";
 import { MotionProvider } from "@/components/ui/motion";
 
 /** Only /en (served at plain URLs) and /ml exist; anything else is a 404. */
@@ -50,8 +51,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f7f2e9",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafbf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1916" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -63,18 +67,19 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={htmlLang[lang]}
       className={`${fontVariables} antialiased`}
+      suppressHydrationWarning
     >
       <body>
+        <ThemeScript />
         <I18nProvider locale={lang} dict={dict}>
           <MotionProvider>
             <a
               href="#main"
-              className="sr-only bg-ink px-5 py-3 font-semibold text-ivory focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-110"
+              className="sr-only bg-brand px-5 py-3 font-medium text-on-brand focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-110"
             >
               {dict.common.skipToContent}
             </a>
             <SmoothScroll />
-            <ScrollProgress />
             <Header />
             <main id="main">{children}</main>
             <Footer />
@@ -84,10 +89,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
               position="top-center"
               toastOptions={{
                 style: {
-                  background: "var(--color-paper)",
-                  border: "1px solid var(--color-line)",
-                  borderRadius: 0,
-                  color: "var(--color-ink)",
+                  background: "var(--surface)",
+                  border: "1px solid var(--hair)",
+                  borderRadius: 16,
+                  color: "var(--fg)",
                   fontFamily: "var(--font-sans)",
                 },
               }}

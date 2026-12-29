@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { en } from "@/i18n/dictionaries/en";
 import { ml } from "@/i18n/dictionaries/ml";
 import { Logo } from "@/components/ui/logo";
+import { ThemeScript } from "@/components/ui/theme";
 import { buttonClass } from "@/components/ui/button";
 
 /*
@@ -22,17 +23,17 @@ export const metadata: Metadata = {
 
 export default function GlobalNotFound() {
   return (
-    <html lang="en-IN" className={`${fontVariables} antialiased`}>
+    <html lang="en-IN" className={`${fontVariables} antialiased`} suppressHydrationWarning>
       <body>
+        <ThemeScript />
         <main className="flex min-h-svh flex-col items-center justify-center px-5 py-16 text-center">
           <Link href="/" aria-label={en.common.homeLabel}>
             <Logo tagline={en.common.logoTagline} />
           </Link>
-          <p className="mt-14 font-display text-[clamp(6rem,22vw,13rem)] leading-none text-gold-deep italic">404</p>
-          <div className="kasavu mx-auto mt-2 w-24 text-gold" aria-hidden />
-          <h1 className="t-h2 mx-auto mt-8 max-w-2xl text-balance text-ink">{en.notFound.title}</h1>
-          <p className="mx-auto mt-4 max-w-md leading-relaxed text-muted">{en.notFound.body}</p>
-          <p lang="ml" className="mx-auto mt-6 max-w-md font-display text-lg leading-relaxed text-gold-deep">
+          <p className="mt-14 font-display text-[clamp(6rem,18vw,11rem)] leading-none text-brand">404</p>
+          <h1 className="t-h2 mx-auto mt-8 max-w-2xl text-balance text-fg">{en.notFound.title}</h1>
+          <p className="mx-auto mt-4 max-w-md text-fg-2">{en.notFound.body}</p>
+          <p lang="ml" className="mx-auto mt-6 max-w-md font-display text-lg text-brand">
             {ml.notFound.title}
           </p>
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">

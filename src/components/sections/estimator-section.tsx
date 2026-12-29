@@ -7,9 +7,9 @@ export async function EstimatorSection() {
   const t = dict.estimator;
 
   return (
-    <section id="estimate" className="scroll-mt-24 py-24 sm:py-32">
+    <section id="estimate" className="scroll-mt-24 py-20 sm:py-28">
       <div className="container-x">
-        <SectionHeading eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
+        <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
         <Estimator />
       </div>
     </section>

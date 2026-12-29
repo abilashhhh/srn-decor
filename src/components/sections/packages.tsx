@@ -17,15 +17,15 @@ export async function Packages({ service }: { service: Service }) {
   const [before, after] = dict.services.from.split("{price}").map((s) => s.trim());
 
   return (
-    <section className="py-20 sm:py-28">
+    <section className="bg-tint py-20 sm:py-28">
       <div className="container-x">
         <SectionHeading
-          eyebrow={t.eyebrow}
+         
           title={t.title}
           highlight={t.highlight}
           description={format(t.description, { service: service.title })}
         />
-        <div className="mt-14 grid gap-4 lg:grid-cols-3 lg:gap-0">
+        <div className="mt-12 grid gap-5 lg:grid-cols-3">
           {estimatorTiers.map((tier, i) => {
             const featured = tier.id === "premium";
             const price = Math.round((service.startingFrom * tier.multiplier) / 1000) * 1000;
@@ -33,39 +33,35 @@ export async function Packages({ service }: { service: Service }) {
               <Reveal key={tier.id} delay={i * 0.08} className="h-full">
                 <article
                   className={cn(
-                    "relative flex h-full flex-col border p-8 sm:p-10",
-                    featured ? "z-10 border-ink bg-ink text-ivory lg:-my-4 lg:py-14" : "border-line bg-paper text-ink",
-                    i === 0 && "lg:border-r-0",
-                    i === 2 && "lg:border-l-0",
+                    "flex h-full flex-col rounded-3xl border p-7 sm:p-8",
+                    featured ? "border-band bg-band text-on-band [--focus:var(--band-accent)]" : "border-hair bg-surface text-fg",
                   )}
                 >
-                  {featured && (
-                    <span className="label absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gold px-3 py-1.5 text-ink">
-                      {t.popular}
-                    </span>
-                  )}
-                  <h3 className="font-display text-3xl ml:text-2xl">{tier.label[locale]}</h3>
-                  <p className={cn("mt-1 text-sm", featured ? "text-sand" : "text-muted")}>{tier.blurb[locale]}</p>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="t-h3">{tier.label[locale]}</h3>
+                    {featured && <span className="label rounded-full bg-band-2 px-3 py-1 text-on-band">{t.popular}</span>}
+                  </div>
+                  <p className={cn("mt-1 text-base", featured ? "text-on-band-2" : "text-fg-2")}>{tier.blurb[locale]}</p>
                   <p className="mt-8 flex flex-wrap items-baseline gap-x-2">
-                    {before && <span className={cn("text-sm", featured ? "text-stone" : "text-muted")}>{before}</span>}
-                    <span className={cn("font-display text-[2.6rem] leading-none tabular-nums", featured ? "text-gold-soft" : "text-ink")}>
+                    {before && <span className={cn("text-base", featured ? "text-on-band-2" : "text-fg-2")}>{before}</span>}
+                    <span className={cn("text-4xl leading-none font-medium tabular-nums", featured ? "text-band-accent" : "text-fg")}>
                       {formatINR(price)}
                     </span>
-                    {after && <span className={cn("text-sm", featured ? "text-stone" : "text-muted")}>{after}</span>}
+                    {after && <span className={cn("text-base", featured ? "text-on-band-2" : "text-fg-2")}>{after}</span>}
                   </p>
-                  <div className={cn("my-8 h-px", featured ? "bg-ivory/15" : "bg-line")} />
-                  {t.plus[i] && <p className={cn("mb-4 text-sm font-medium", featured ? "text-ivory" : "text-ink")}>{t.plus[i]}</p>}
+                  <div className={cn("my-8 h-px", featured ? "bg-on-band-2/25" : "bg-hair")} />
+                  {t.plus[i] && <p className={cn("mb-4 text-base font-medium", featured ? "text-on-band" : "text-fg")}>{t.plus[i]}</p>}
                   <ul className="flex-1 space-y-3">
                     {tier.includes[locale].map((line) => (
-                      <li key={line} className={cn("flex items-start gap-3 text-sm", featured ? "text-sand" : "text-ink/80")}>
-                        <Check className={cn("mt-0.5 size-4 shrink-0", featured ? "text-gold-soft" : "text-gold")} strokeWidth={1.75} />
+                      <li key={line} className={cn("flex items-start gap-3 text-base", featured ? "text-on-band-2" : "text-fg")}>
+                        <Check className={cn("mt-1 size-4.5 shrink-0", featured ? "text-band-accent" : "text-brand")} strokeWidth={1.75} />
                         {line}
                       </li>
                     ))}
                   </ul>
                   <SmartLink
                     href={`/contact?service=${service.slug}&package=${tier.id}`}
-                    className={buttonClass({ variant: featured ? "light" : "outline", className: "mt-10 w-full" })}
+                    className={buttonClass({ variant: featured ? "band" : "outline", className: "mt-10 w-full" })}
                   >
                     {format(t.choose, { tier: tier.label[locale] })}
                   </SmartLink>
@@ -74,7 +70,7 @@ export async function Packages({ service }: { service: Service }) {
             );
           })}
         </div>
-        <p className="mx-auto mt-10 max-w-xl text-center text-xs leading-relaxed text-muted">{t.note}</p>
+        <p className="mt-8 max-w-2xl text-[0.9375rem] text-fg-2">{t.note}</p>
       </div>
     </section>
   );

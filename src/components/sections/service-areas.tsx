@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { getServiceAreas, mapPoints } from "@/data/content";
 import { getI18n } from "@/i18n/server";
+import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -16,14 +17,14 @@ export async function ServiceAreas() {
   const t = dict.areas;
 
   return (
-    <section className="bg-cream py-24 sm:py-32">
-      <div className="container-x grid grid-cols-1 items-center gap-20 lg:grid-cols-2 lg:gap-24">
+    <section className="py-20 sm:py-28">
+      <div className="container-x grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <div>
-          <SectionHeading align="left" eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
+          <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
           <Reveal delay={0.15}>
             <ul className="mt-10 flex flex-wrap gap-2">
               {getServiceAreas(locale).map((area) => (
-                <li key={area} className="rounded-full border border-line-strong/70 bg-paper px-4 py-2 text-sm text-ink/80">
+                <li key={area} className="rounded-full bg-tint px-4 py-1.5 text-base text-fg">
                   {area}
                 </li>
               ))}
@@ -36,14 +37,14 @@ export async function ServiceAreas() {
           {[100, 70, 40].map((size) => (
             <div
               key={size}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/12"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hair"
               style={{ width: `${size}%`, height: `${size}%` }}
             />
           ))}
-          <div className="absolute top-1/2 left-0 h-px w-full bg-ink/8" />
-          <div className="absolute top-0 left-1/2 h-full w-px bg-ink/8" />
+          <div className="absolute top-1/2 left-0 h-px w-full bg-hair" />
+          <div className="absolute top-0 left-1/2 h-full w-px bg-hair" />
           {compass.map(([label, style]) => (
-            <span key={label} className="absolute font-display text-sm text-muted" style={style}>
+            <span key={label} className="absolute text-sm text-fg-2" style={style}>
               {label}
             </span>
           ))}
@@ -51,8 +52,8 @@ export async function ServiceAreas() {
           {mapPoints.map((p, i) => (
             <div key={p.name.en} className="absolute" style={{ left: `${p.left}%`, top: `${p.top}%` }}>
               <Reveal delay={0.2 + i * 0.07} y={6}>
-                <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rotate-45 bg-gold" />
-                <span className="absolute top-2 left-2.5 text-[0.7rem] whitespace-nowrap text-ink/75 sm:text-xs">
+                <span className="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand" />
+                <span className={cn("absolute -translate-x-1/2 text-sm leading-none whitespace-nowrap text-fg-2", p.top > 50 ? "top-2.5" : "bottom-2.5")}>
                   {p.name[locale]}
                 </span>
               </Reveal>
@@ -60,10 +61,10 @@ export async function ServiceAreas() {
           ))}
 
           <div className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-            <span className="flex size-4 items-center justify-center rounded-full border border-ink">
-              <span className="size-1.5 rounded-full bg-ink" />
+            <span className="flex size-4 items-center justify-center rounded-full border border-brand">
+              <span className="size-1.5 rounded-full bg-brand" />
             </span>
-            <span className="absolute bottom-6 font-display text-lg whitespace-nowrap text-ink ml:text-base">{t.center}</span>
+            <span className="absolute bottom-6 font-display text-lg whitespace-nowrap text-fg ml:text-base">{t.center}</span>
           </div>
         </div>
       </div>

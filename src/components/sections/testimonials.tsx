@@ -8,9 +8,9 @@ export async function Testimonials() {
   const t = dict.testimonials;
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="bg-tint py-20 sm:py-28">
       <div className="container-x">
-        <SectionHeading eyebrow={t.eyebrow} title={t.title} highlight={t.highlight} description={t.description} />
+        <SectionHeading align="center" title={t.title} highlight={t.highlight} description={t.description} />
         <TestimonialCarousel items={getTestimonials(locale)} />
       </div>
     </section>
