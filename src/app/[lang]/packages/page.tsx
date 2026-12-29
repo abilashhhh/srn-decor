@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { siteConfig } from "@/config/site";
 import { estimatorAddons, estimatorEvents, estimatorTiers, guestRange } from "@/data/estimator";
-import { isLocale } from "@/i18n/config";
+import { isLocale, localizePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
@@ -12,16 +14,17 @@ import { CTA } from "@/components/sections/cta";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/packages">): Promise<Metadata> {
   const { lang } = await params;
-  if (!isLocale(lang)) return {};
+  if (!isLocale(lang) || !siteConfig.show.packages) return {};
   return pageMetadata({ locale: lang, path: "/packages", ...getDictionary(lang).meta.packages });
 }
 
 export default async function PackagesPage({ searchParams }: PageProps<"/[lang]/packages">) {
   const { locale, dict } = await getI18n();
+  if (!siteConfig.show.packages) redirect(localizePath(locale, "/services"));
   const t = dict.pages.packages;
   const sp = await searchParams;
 
-  // Choices carried over from the stage designer.
+  // A link can open the estimator with choices already made.
   const guests = Number(sp.guests);
   const chosen = typeof sp.addons === "string" ? sp.addons.split(",") : undefined;
   const start = {

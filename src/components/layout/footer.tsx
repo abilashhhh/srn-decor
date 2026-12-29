@@ -21,7 +21,6 @@ const socialLinks = [
 export async function Footer() {
   const { locale, dict } = await getI18n();
   const year = new Date().getFullYear();
-  const { address } = siteConfig;
   const heading = "font-display text-xl font-semibold text-on-band ml:text-base";
   const link = "link-underline inline-block py-1 transition-colors hover:text-on-band";
   const icon = "mt-1 size-4.5 shrink-0 text-band-accent";
@@ -61,7 +60,7 @@ export async function Footer() {
             )}
           </div>
 
-          <div className="lg:col-span-3 xl:col-span-2">
+          <div className="lg:col-span-2">
             <h2 className={heading}>{dict.footer.explore}</h2>
             <ul className="mt-4 space-y-0.5">
               {[...navItems, ...extraItems].map((item) => (
@@ -87,7 +86,7 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-2 xl:col-span-3">
+          <div className="sm:col-span-2 lg:col-span-3">
             <h2 className={heading}>{dict.footer.contact}</h2>
             <ul className="mt-5 space-y-4">
               {has.phone && (
@@ -109,9 +108,9 @@ export async function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className={icon} aria-hidden />
                 <address className="not-italic">
-                  {[address.street, address.locality, `${address.region} ${address.postalCode}`]
-                    .filter(Boolean)
-                    .join(", ")}
+                  <a href={siteConfig.mapUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-on-band">
+                    {siteConfig.address.line[locale]}
+                  </a>
                 </address>
               </li>
               <li className="flex items-start gap-3">

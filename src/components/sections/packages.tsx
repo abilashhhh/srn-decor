@@ -36,6 +36,7 @@ const looks = {
 
 /** Classic / Premium / Royal. With a service, each links to an enquiry for it. */
 export async function Packages({ service, heading = true }: { service?: Service; heading?: boolean }) {
+  if (!siteConfig.show.packages) return null;
   const { locale, dict } = await getI18n();
   const t = dict.packages;
   const showPrice = siteConfig.confirmed.prices && service;

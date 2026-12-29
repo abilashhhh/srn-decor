@@ -1,8 +1,10 @@
+import { siteConfig } from "@/config/site";
 import { getI18n } from "@/i18n/server";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Estimator, type EstimatorStart } from "@/components/sections/estimator";
 
 export async function EstimatorSection({ start }: { start?: EstimatorStart }) {
+  if (!siteConfig.show.estimator) return null;
   const { dict } = await getI18n();
   const t = dict.estimator;
 

@@ -110,7 +110,7 @@ export function Estimator({ start }: { start?: EstimatorStart }) {
   const [tierId, setTierId] = useState<EstimatorTierId>(start?.tierId ?? "premium");
   const [guests, setGuests] = useState(start?.guests ?? guestRange.default);
   const [budget, setBudget] = useState(budgetRange.default);
-  const [place, setPlace] = useState("palakkad");
+  const [place, setPlace] = useState("home");
   const [addons, setAddons] = useState<EstimatorAddonId[]>(start?.addons ?? ["entrance", "lighting"]);
 
   const result = useMemo(() => estimate({ eventId, tierId, guests, addons }), [eventId, tierId, guests, addons]);

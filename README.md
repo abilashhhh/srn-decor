@@ -14,11 +14,11 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 | Route | What's there |
 | --- | --- |
-| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, budget estimator, packages, process, map, FAQ, call to action |
+| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, the kinds of work taken on, process, map, FAQ, call to action |
 | `/services` | All services |
 | `/services/[slug]` | One page per service (8 total): description, signature touches, packages, what's included and a photo gallery |
-| `/packages` | Classic, Premium and Royal, and the budget estimator |
-| `/design-your-stage` | Stage designer: style, colours, size, flowers and pieces drawn to scale, with an indicative price |
+| `/packages` | Classic, Premium and Royal, and the budget estimator. **Switched off** by `show` in `src/config/site.ts`; it sends visitors to `/services` |
+| `/design-your-stage` | Stage designer: style, colours, size, flowers and pieces drawn to scale. Labelled "just for fun", and it never shows a price |
 | `/events`, `/events/[slug]` | Real events. Hidden until there is one in `src/data/events.ts` |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
 | `/contact` | Enquiry form, contact details and the map of towns served |
@@ -28,7 +28,8 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 **Interactive features**
 
-- **Budget estimator.** Visitors choose the event type, number of guests, décor style and add-ons, and see a live price range. They can send it straight to WhatsApp or carry it into the contact form.
+- **No prices on the site.** Visitors can share a rough budget range instead, in the stage designer and the enquiry form.
+- **Budget estimator** (switched off by `show.estimator` in `src/config/site.ts`). Visitors choose the event type, number of guests, décor style and add-ons, and see a live price range. They can send it straight to WhatsApp or carry it into the contact form.
 - **Quick availability check** in the hero section. It carries the event, date and guest count to WhatsApp (or to the enquiry form while no WhatsApp number is set). It never says whether a date is free.
 - **Enquiry form.** It validates input in the browser and again on the server, blocks spam with a hidden honeypot field and per-device rate limiting, and delivers by email and/or webhook. A "Send via WhatsApp" fallback is always available.
 - **Gallery lightbox** with swipe, keyboard navigation (← → Esc) and category filters.
@@ -36,7 +37,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 - **Signature styles.** Four décor moods (Kerala Traditional, Royal Grandeur, Garden Romance, Modern Minimal), each opening in the stage designer.
 - **Design.** Forest green, champagne gold and warm ivory, in a light and a dark theme, on the website and in the admin portal. The site follows the visitor's device setting until they use the sun/moon button. Headings are Cormorant Garamond (Noto Serif Malayalam) and text is Manrope (Noto Sans Malayalam).
 - **Mobile first.** A slim Call · WhatsApp · Enquire bar on phones, swipeable service cards, a sticky live estimate in the budget estimator, and Malayalam type sizes tuned for small screens.
-- **Real map.** Palakkad district in 3D with the actual roads to each town served. It uses MapLibre with free OpenStreetMap data (OpenFreeMap tiles and AWS terrain tiles), so there is no API key. A drawing of the same map shows until it loads. Towns are in `src/data/content.ts`; roads and the district outline are in `src/data/map-geometry.json`.
+- **Real map.** Palakkad district in 3D with the actual roads from the shop in Chittilamchery to each town served. It uses MapLibre with free OpenStreetMap data (OpenFreeMap tiles and AWS terrain tiles), so there is no API key. A drawing of the same map shows until it loads. Towns are in `src/data/content.ts`; roads and the district outline are in `src/data/map-geometry.json`.
 - **Kasavu and pookalam details** in the background, drawn in CSS and SVG.
 
 **SEO and quality**

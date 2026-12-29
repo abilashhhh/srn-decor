@@ -50,15 +50,17 @@ export const siteConfig = {
   address: {
     // TODO: building name / street, if you want it shown publicly
     street: "",
-    locality: "Palakkad",
+    locality: "Chittilamchery",
     region: "Kerala",
-    postalCode: "678001",
+    postalCode: "678704",
     country: "IN",
+    /** As written on the site. */
+    line: { en: "Chittilamchery, Palakkad, Kerala 678704", ml: "ചിറ്റിലഞ്ചേരി, പാലക്കാട്, കേരളം 678704" },
   },
-  /** Used for the map pin and search-engine structured data. */
-  geo: { lat: 10.7867, lng: 76.6548 },
-  /** What Google Maps should search for in the embedded map. */
-  mapQuery: "Palakkad, Kerala",
+  /** Used for the map (roads are drawn from here) and search-engine structured data. */
+  geo: { lat: 10.5992953, lng: 76.5528903 },
+  /** The business on Google Maps: opened from the address and the map. */
+  mapUrl: "https://maps.app.goo.gl/4YUNJ7dkUV6kC1rq5",
 
   hours: {
     label: { en: "Monday – Sunday", ml: "തിങ്കൾ – ഞായർ" },
@@ -77,6 +79,17 @@ export const siteConfig = {
 
   /** TODO: Google Business Profile links. `reviewUrl` is the "write a review" link you can send to customers. */
   google: { profileUrl: "" as string, reviewUrl: "" as string },
+
+  /**
+   * Parts of the site that can be switched off without deleting them.
+   * Both are off: every job is quoted after talking to the customer.
+   */
+  show: {
+    /** Classic / Premium / Royal, and the /packages page. */
+    packages: false as boolean,
+    /** The budget estimator (on /packages and the home page). */
+    estimator: false as boolean,
+  },
 
   /** TODO: the year the business started. Hidden while it is null. */
   foundedYear: null as number | null,

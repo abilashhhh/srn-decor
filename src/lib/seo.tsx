@@ -68,7 +68,7 @@ export function localBusinessJsonLd(locale: Locale) {
     email: siteConfig.email || undefined,
     image: absoluteUrl("/opengraph-image"),
     logo: absoluteUrl("/icon.svg"),
-    priceRange: "₹₹",
+    hasMap: siteConfig.mapUrl,
     foundingDate: siteConfig.foundedYear ? String(siteConfig.foundedYear) : undefined,
     address: {
       "@type": "PostalAddress",

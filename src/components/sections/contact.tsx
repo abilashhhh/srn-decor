@@ -13,13 +13,11 @@ import { CallLink, WhatsAppLink } from "@/components/ui/contact-links";
 export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults }) {
   const { locale, dict } = await getI18n();
   const t = dict.contact;
-  const { address } = siteConfig;
-  const addressLine = [address.street, address.locality, `${address.region} ${address.postalCode}`].filter(Boolean).join(", ");
 
   const rows = [
     ...(has.phone ? [{ icon: Phone, label: t.callUs, value: siteConfig.phone, href: telLink() }] : []),
     ...(has.email ? [{ icon: Mail, label: t.email, value: siteConfig.email, href: mailLink() }] : []),
-    { icon: MapPin, label: t.visit, value: addressLine, href: undefined },
+    { icon: MapPin, label: t.visit, value: siteConfig.address.line[locale], href: siteConfig.mapUrl },
     { icon: Clock, label: t.hours, value: `${siteConfig.hours.label[locale]}, ${siteConfig.hours.time[locale]}`, href: undefined },
   ];
 
@@ -44,7 +42,7 @@ export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults 
                 <span className="min-w-0">
                   <span className="sr-only">{label}: </span>
                   {href ? (
-                    <a href={href} className="link-underline wrap-anywhere">
+                    <a href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className="link-underline wrap-anywhere">
                       {value}
                     </a>
                   ) : (

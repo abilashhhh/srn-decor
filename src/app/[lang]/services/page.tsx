@@ -5,6 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { ServicesGrid } from "@/components/sections/services-grid";
+import { AllWork } from "@/components/sections/all-work";
 import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
 import { Promises } from "@/components/sections/promises";
@@ -39,6 +40,7 @@ export default async function ServicesPage() {
       </section>
       <Promises />
       <SignatureStyles />
+      <AllWork />
       <Process />
       <CTA />
       <JsonLd

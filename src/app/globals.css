@@ -415,5 +415,5 @@
   .map-town { font-size: 0.72rem; }
   .map-town-home { font-size: 0.9rem; }
   /* Too close together to label at this size; choosing one still names it. */
-  .map-town:is([data-town="ottapalam"], [data-town="alathur"], [data-town="nemmara"], [data-town="chittur"]):not(.map-town-active) > span:last-child { opacity: 0; }
+  .map-town[data-town="chittur"]:not(.map-town-active) > span:last-child { opacity: 0; }
 }
