@@ -14,9 +14,9 @@ export async function About() {
   const about = getAbout(locale);
 
   return (
-    <section id="about" className="scroll-mt-20 overflow-hidden py-20 sm:py-28">
+    <section id="about" className="scroll-mt-20 overflow-hidden py-14 sm:py-28">
       <div className="container-x">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-20">
           <Reveal className="relative mx-auto w-full max-w-xl pr-[18%] pb-[16%] lg:mx-0">
             <div aria-hidden className="pookalam absolute -top-16 -left-24 -z-10 size-96 text-gold opacity-35" />
             <div className="arch relative aspect-3/4 overflow-hidden bg-hair">
@@ -29,7 +29,7 @@ export async function About() {
               />
             </div>
             <div className="absolute right-0 bottom-0 aspect-4/5 w-[42%] overflow-hidden rounded-2xl border-8 border-page bg-hair">
-              <Image src={photo("/gallery/rose-side.jpg", 700)} alt={dict.whyUs.imageAlt} fill sizes="(min-width: 1024px) 18vw, 40vw" className="object-cover object-[72%_50%]" />
+              <Image src={photo("/gallery/rose-side.jpg", 700)} alt={t.sideAlt} fill sizes="(min-width: 1024px) 18vw, 40vw" className="object-cover object-[72%_50%]" />
             </div>
             <div className="absolute top-[16%] right-0 aspect-square w-[27%] overflow-hidden rounded-full border-8 border-page bg-hair">
               <Image src={photo("/gallery/lantern-garden.jpg", 500)} alt="" fill sizes="(min-width: 1024px) 12vw, 26vw" className="object-cover object-[82%_60%]" />
@@ -39,13 +39,8 @@ export async function About() {
             <h2 className="t-h2 text-fg">
               {about.title} {about.highlight}
             </h2>
-            <p className="t-quote mt-6 text-gold-ink">{about.lead}</p>
-            {about.paragraphs.map((p) => (
-              <p key={p} className="mt-5 max-w-[60ch] text-pretty text-fg-2">
-                {p}
-              </p>
-            ))}
-            <SmartLink href="/about" className="group mt-8 inline-flex items-center gap-2 border-b border-gold pb-1 font-semibold text-fg">
+            <p className="mt-4 max-w-[46ch] text-pretty text-fg-2 sm:text-lg">{about.lead}</p>
+            <SmartLink href="/about" className="group mt-6 inline-flex items-center gap-2 border-b border-gold pb-1 font-semibold text-fg">
               {t.readStory}
               <ArrowRight className="size-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5" aria-hidden />
             </SmartLink>

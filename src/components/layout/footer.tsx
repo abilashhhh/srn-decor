@@ -21,21 +21,19 @@ const socialLinks = [
 export async function Footer() {
   const { locale, dict } = await getI18n();
   const year = new Date().getFullYear();
-  const { address } = siteConfig;
-  const heading = "font-display text-xl font-semibold text-on-band ml:text-base";
+  const heading = "font-display text-lg font-semibold text-on-band sm:text-xl ml:text-[0.9375rem] sm:ml:text-base";
   const link = "link-underline inline-block py-1 transition-colors hover:text-on-band";
   const icon = "mt-1 size-4.5 shrink-0 text-band-accent";
 
   return (
-    <footer className="relative overflow-hidden bg-band text-[0.9375rem] text-on-band-2 [--focus:var(--band-accent)]">
+    <footer className="relative overflow-hidden bg-band text-sm text-on-band-2 sm:text-[0.9375rem] [--focus:var(--band-accent)]">
       <div aria-hidden className="kasavu text-band-accent" />
       <div aria-hidden className="pookalam pointer-events-none absolute -bottom-72 -left-56 size-[42rem] text-band-accent opacity-[0.09]" />
       <div className="container-x relative">
-        <div className="grid gap-x-10 gap-y-12 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-12 lg:pt-20">
-          <div className="sm:col-span-2 lg:col-span-4">
+        <div className="grid gap-x-10 grid-cols-2 gap-y-9 pt-12 pb-10 sm:gap-y-12 sm:pt-16 sm:pb-14 lg:grid-cols-12 lg:pt-20">
+          <div className="col-span-2 lg:col-span-4">
             <Logo tone="light" tagline={dict.common.logoTagline} className="[&_img]:size-20 sm:[&_img]:size-24" />
-            <p className="mt-6 max-w-xs">{dict.footer.intro}</p>
-            <p className="mt-3 max-w-xs text-on-band">{siteConfig.work[locale].join(" · ")}</p>
+            <p className="mt-5 max-w-xs text-on-band">{siteConfig.work[locale].join(" · ")}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <SmartLink href="/contact" className={buttonClass({ variant: "band", size: "sm" })}>
                 {dict.common.enquireNow}
@@ -88,7 +86,7 @@ export async function Footer() {
             </ul>
           </div>
 
-          <div className="sm:col-span-2 lg:col-span-3">
+          <div className="col-span-2 lg:col-span-3">
             <h2 className={heading}>{dict.footer.contact}</h2>
             <ul className="mt-5 space-y-4">
               {has.phone && (
@@ -110,9 +108,7 @@ export async function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className={icon} aria-hidden />
                 <address className="not-italic">
-                  {[address.street, address.locality, address.district, `${address.region} ${address.postalCode}`]
-                    .filter(Boolean)
-                    .join(", ")}
+                  {siteConfig.addressLine[locale]}
                   <a href={siteConfig.mapsUrl} target="_blank" rel="noopener noreferrer" className="block py-1 text-band-accent underline underline-offset-4">
                     {dict.contact.directions}
                   </a>
@@ -133,9 +129,8 @@ export async function Footer() {
 
         <div className="flex flex-col gap-x-6 gap-y-1 border-t border-on-band-2/20 py-6 pb-24 text-sm sm:flex-row sm:justify-between md:pb-6">
           <p>
-            © {year} {siteConfig.legalName}. {dict.footer.rights}
+            © {year} {siteConfig.legalName}
           </p>
-          <p>{dict.footer.crafted}</p>
         </div>
       </div>
     </footer>

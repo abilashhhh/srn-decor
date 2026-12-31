@@ -26,12 +26,11 @@ export default async function ServicesPage() {
       <PageHeader
         title={t.title}
         highlight={t.highlight}
-        description={t.description}
         image="/gallery/gold-mandapam.jpg"
         position="50% 50%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.services }]}
       />
-      <section className="py-20 sm:py-28">
+      <section className="py-14 sm:py-28">
         <div className="container-x">
           <ServicesGrid />
           <SamplePhotoNote images={getServices(locale).map((s) => s.image)} className="mt-6" />

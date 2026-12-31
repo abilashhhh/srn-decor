@@ -17,8 +17,8 @@ const variants: Record<Variant, string> = {
 
 const sizes: Record<Size, string> = {
   sm: "min-h-11 px-5 py-2 text-[0.9375rem] ml:text-[0.875rem]",
-  md: "min-h-12 px-6 py-2.5 text-[0.9375rem]",
-  lg: "min-h-14 px-8 py-3 text-base ml:px-6 ml:text-[0.9375rem]",
+  md: "min-h-11 px-5 py-2 text-[0.9375rem] sm:min-h-12 sm:px-6 sm:py-2.5 ml:text-sm sm:ml:text-[0.9375rem]",
+  lg: "min-h-12 px-6 py-2.5 text-[0.9375rem] sm:min-h-14 sm:px-8 sm:py-3 sm:text-base ml:px-5 ml:text-sm sm:ml:px-6 sm:ml:text-[0.9375rem]",
 };
 
 /** Class names for button-styled links and buttons. */

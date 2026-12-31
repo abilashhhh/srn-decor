@@ -20,12 +20,10 @@ export const siteConfig = {
   shortName: "SRN",
   legalName: "SRN Decorations",
   tagline: "Event Management & Decorations",
-  /** "Let's make every celebration unforgettable" — shown as a Malayalam accent on English pages too. */
-  taglineMl: "ഓരോ ആഘോഷവും അവിസ്മരണീയമാക്കാം",
   /** The main lines of work, as printed on SRN's own posters. */
   work: {
     en: ["Event management", "Stage decoration", "Panthal work", "Generators"],
-    ml: ["ഇവന്റ് മാനേജ്മെന്റ്", "സ്റ്റേജ് അലങ്കാരം", "പന്തൽ വർക്ക്", "ജനറേറ്റർ"],
+    ml: ["ഇവന്റ് മാനേജ്മെന്റ്", "സ്റ്റേജ് അലങ്കാരം", "പന്തൽ പണി", "ജനറേറ്റർ"],
   },
   /** English description (web app manifest). Page descriptions live in the dictionaries. */
   description:
@@ -61,6 +59,8 @@ export const siteConfig = {
     postalCode: "678704",
     country: "IN",
   },
+  /** The address as visitors read it. */
+  addressLine: { en: "Chittilamchery, Palakkad, Kerala 678704", ml: "ചിറ്റിലഞ്ചേരി, പാലക്കാട് 678704" },
   /** The real spot, from the Google Maps listing. Used for the map and search-engine structured data. */
   geo: { lat: 10.5992953, lng: 76.5528903 },
   /** Opens the Google Maps listing: the "Get directions" links. */

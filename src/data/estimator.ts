@@ -20,12 +20,12 @@ export type EstimatorEvent = {
 };
 
 export const estimatorEvents: EstimatorEvent[] = [
-  { id: "wedding", label: { en: "Wedding", ml: "വിവാഹം" }, base: 75000, perGuest: 60, service: "wedding-decorations" },
-  { id: "reception", label: { en: "Engagement / Reception", ml: "വിവാഹനിശ്ചയം / റിസപ്ഷൻ" }, base: 45000, perGuest: 50, service: "engagement-reception" },
+  { id: "wedding", label: { en: "Wedding", ml: "കല്യാണം" }, base: 75000, perGuest: 60, service: "wedding-decorations" },
+  { id: "reception", label: { en: "Engagement / Reception", ml: "നിശ്ചയം / റിസപ്ഷൻ" }, base: 45000, perGuest: 50, service: "engagement-reception" },
   { id: "haldi", label: { en: "Haldi / Mehendi", ml: "ഹൽദി / മെഹന്ദി" }, base: 30000, perGuest: 35, service: "haldi-mehendi" },
-  { id: "birthday", label: { en: "Birthday Party", ml: "ജന്മദിന പാർട്ടി" }, base: 12000, perGuest: 25, service: "birthday-theme-parties" },
-  { id: "baby", label: { en: "Baby Shower / Noolukettu", ml: "ബേബി ഷവർ / നൂലുകെട്ട്" }, base: 15000, perGuest: 25, service: "baby-shower-naming" },
-  { id: "corporate", label: { en: "Meeting or Function", ml: "യോഗം / പൊതുപരിപാടി" }, base: 40000, perGuest: 45, service: "meetings-functions" },
+  { id: "birthday", label: { en: "Birthday Party", ml: "പിറന്നാൾ" }, base: 12000, perGuest: 25, service: "birthday-theme-parties" },
+  { id: "baby", label: { en: "Baby Shower / Noolukettu", ml: "വളകാപ്പ് / നൂലുകെട്ട്" }, base: 15000, perGuest: 25, service: "baby-shower-naming" },
+  { id: "corporate", label: { en: "Meeting or Function", ml: "മീറ്റിംഗ് / പൊതുപരിപാടി" }, base: 40000, perGuest: 45, service: "meetings-functions" },
   { id: "traditional", label: { en: "Housewarming / Festival", ml: "ഗൃഹപ്രവേശം / ഉത്സവം" }, base: 15000, perGuest: 20, service: "traditional-festival-decor" },
 ];
 

@@ -223,7 +223,7 @@ export function AreaMap() {
 
   return (
     <div className="grid lg:grid-cols-[1fr_25rem]">
-      <div className="relative isolate h-[27rem] overflow-hidden bg-[#16352c] sm:h-[34rem] lg:h-[44rem]">
+      <div className="relative isolate h-[22rem] overflow-hidden bg-[#16352c] sm:h-[34rem] lg:h-[44rem]">
         <DrawnMap className={cn("transition-opacity duration-1000", live && "opacity-0")} selected={selected} label={t.mapLabel} />
         <div className={cn("absolute inset-0 transition-opacity duration-1000", live ? "opacity-100" : "opacity-0")}>
           {/* MapLibre adds its own classes here, so React must never change this one's. */}
@@ -274,7 +274,7 @@ export function AreaMap() {
           </button>
         </div>
         <p className="text-sm text-on-band-2">{t.from}</p>
-        <ul data-lenis-prevent className="mt-3 max-h-80 overflow-y-auto border-t border-on-band-2/20 pr-1 lg:max-h-none lg:flex-1">
+        <ul data-lenis-prevent className="mt-3 max-h-64 overflow-y-auto border-t border-on-band-2/20 pr-1 lg:max-h-none lg:flex-1">
           {others.map((town) => {
             const active = town.id === selected;
             return (

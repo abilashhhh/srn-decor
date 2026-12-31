@@ -42,9 +42,9 @@ export default async function HomePage() {
       <Availability services={getServices(locale).map(({ slug, title }) => ({ slug, title }))} />
       <About />
 
-      <section id="services" className="scroll-mt-20 pb-20 sm:pb-28">
+      <section id="services" className="scroll-mt-20 pb-14 sm:pb-28">
         <div className="container-x">
-          <SectionHeading title={dict.services.title} highlight={dict.services.highlight} description={dict.services.description} />
+          <SectionHeading title={dict.services.title} highlight={dict.services.highlight} />
           <div className="mt-10 sm:mt-12">
             <ServicesGrid swipeOnMobile />
           </div>
@@ -62,9 +62,9 @@ export default async function HomePage() {
       <EventsSection />
       <Films />
 
-      <section id="gallery" className="scroll-mt-20 pb-20 sm:pb-28">
+      <section id="gallery" className="scroll-mt-20 pb-14 sm:pb-28">
         <div className="container-x">
-          <SectionHeading align="center" title={dict.gallery.title} highlight={dict.gallery.highlight} description={dict.gallery.description} />
+          <SectionHeading align="center" title={dict.gallery.title} highlight={dict.gallery.highlight} />
           <GalleryGrid items={homeGallery(locale)} showFilters={false} className="mt-12" />
           <div className="mt-10 flex flex-col items-center gap-5 text-center">
             <SmartLink href="/gallery" className={buttonClass({ variant: "outline", size: "lg" })}>

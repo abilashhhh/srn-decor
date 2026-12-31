@@ -30,7 +30,7 @@ export default async function EventsPage() {
         image={latest.cover}
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.events }]}
       />
-      <section className="py-20 sm:py-28">
+      <section className="py-14 sm:py-28">
         <div className="container-x">
           <EventCards />
         </div>

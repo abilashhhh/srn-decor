@@ -163,14 +163,14 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
                 href={item.href}
                 onClick={onClose}
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className="block py-2 font-display text-[2.35rem] leading-tight font-medium aria-[current=page]:text-band-accent ml:text-[1.5rem] ml:leading-relaxed"
+                className="block py-2 font-display text-[1.75rem] leading-tight sm:text-[2.35rem] font-medium aria-[current=page]:text-band-accent ml:text-[1.2rem] sm:ml:text-[1.5rem] ml:leading-relaxed"
               >
                 {dict.nav[item.key]}
               </SmartLink>
             </motion.li>
           ))}
         </ul>
-        <ul className="mt-6 space-y-1 border-t border-on-band/20 pt-5">
+        <ul className="mt-6 space-y-1 border-t border-on-band/20 pt-5 empty:hidden">
           {extraItems.map((item) => (
             <li key={item.href}>
               <SmartLink href={item.href} onClick={onClose} className="block py-2 text-on-band-2 hover:text-on-band">

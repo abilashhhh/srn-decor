@@ -10,8 +10,8 @@ export async function ServiceAreas() {
 
   return (
     <section id="areas" className="scroll-mt-16 bg-band text-on-band [--focus:var(--band-accent)]">
-      <div className="container-x flex flex-col gap-6 pt-20 pb-12 sm:pt-28 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeading tone="band" title={t.title} highlight={t.highlight} description={t.description} />
+      <div className="container-x flex flex-col gap-3 pt-14 pb-8 sm:pb-12 sm:pt-28 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHeading tone="band" title={t.title} highlight={t.highlight} />
         <SmartLink href="/contact" className="link-underline shrink-0 self-start pb-1 font-semibold text-band-accent lg:self-end">
           {t.further}
         </SmartLink>

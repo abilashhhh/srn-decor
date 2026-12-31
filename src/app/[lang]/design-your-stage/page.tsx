@@ -25,10 +25,9 @@ export default async function DesignPage({ searchParams }: PageProps<"/[lang]/de
       <PageHeader
         title={t.title}
         highlight={t.highlight}
-        description={t.description}
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.design }]}
       />
-      <section className="pt-0 pb-20 sm:pb-28 lg:pt-12">
+      <section className="pt-0 pb-14 sm:pb-28 lg:pt-12">
         <div className="container-x">
           <StageDesigner key={initial} styles={styles} initialStyle={initial} />
         </div>

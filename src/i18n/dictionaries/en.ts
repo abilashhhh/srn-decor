@@ -73,12 +73,10 @@ export const en = {
     mobileNav: "Mobile",
     breadcrumb: "Breadcrumb",
     home: "Home",
-    bookConsultation: "Book a consultation",
-    bookFreeConsultation: "Book a free consultation",
     call: "Call",
     callNow: "Call now",
     whatsapp: "WhatsApp",
-    chatOnWhatsApp: "Chat on WhatsApp",
+    chatOnWhatsApp: "WhatsApp us",
     enquire: "Enquire",
     backToTop: "Back to top",
     chatWithUs: "Chat with us",
@@ -87,9 +85,9 @@ export const en = {
     /** Label of the language switch, which leads to the *other* language. */
     switchLanguage: "Read this page in Malayalam",
     enquireNow: "Enquire now",
-    someSampleNote: "Some of these are sample photographs, shown for inspiration. The rest are our own work.",
-    samplePhoto: "Sample photograph, shown for inspiration.",
-    sampleNote: "Sample photographs, shown for inspiration. Photographs of our own events will replace them.",
+    someSampleNote: "Some photos are samples.",
+    samplePhoto: "Sample photo",
+    sampleNote: "Sample photos.",
   },
 
   nav: {
@@ -114,17 +112,15 @@ export const en = {
 
   hero: {
     title: "Creating Beautiful Moments, One Celebration at a Time.",
-    description:
-      "Transforming weddings, celebrations and special occasions into unforgettable experiences with thoughtfully designed decorations.",
     ctaPrimary: "Plan Your Event",
-    ctaSecondary: "Explore Our Creations",
+    ctaSecondary: "See our work",
     scroll: "Scroll",
     quick: {
       label: "Ask if your date is free",
       event: "Event",
       date: "Date",
       guests: "Guests",
-      submit: "Check availability",
+      submit: "Ask if we're free",
       message: "Hello SRN Decorations! Is this date available?",
       eventLine: "Event: {value}",
       dateLine: "Date: {value}",
@@ -134,24 +130,19 @@ export const en = {
 
   about: {
     imageAlt: "Couple walking the red carpet at a garden wedding reception",
-    readStory: "Read our story",
+    sideAlt: "Red rose canopy, gold sofa and tall candles beneath yellow drapes",
+    readStory: "More about us",
   },
 
   styles: {
-    title: "Four signature styles,",
-    highlight: "one that feels like yours.",
-    description: "Most celebrations begin with one of these. We then shape the colours and flowers around your family and venue.",
-    palette: "Palette",
-    cta: "Explore this style",
+    title: "Find",
+    highlight: "your style.",
   },
 
   allWork: {
     title: "Big or small,",
     highlight: "we do it all.",
-    description: "Weddings, house functions, birthdays, festivals, office events and anything else that needs decorating. Tell us what you have in mind, and we'll work out how to do it.",
-    more: ["Something else? Just ask"],
-    range: "Sample range: ₹10k – ₹50k, and more for bigger work.",
-    rangeNote: "Only to give you an idea. It is not a quote.",
+    range: "Sample range: ₹10k – ₹50k. Not a quote.",
     cta: "Tell us what you need",
   },
 
@@ -163,13 +154,13 @@ export const en = {
     plus: ["", "Everything in Classic, plus", "Everything in Premium, plus"],
     choose: "Enquire about {tier}",
     note: "Final prices depend on guest count, venue and flowers in season. You'll get a written, itemised quote.",
-    contactPricing: "Contact for Pricing",
+    contactPricing: "Contact for pricing",
     priceHint: "Quoted for your event",
   },
 
   promises: {
-    title: "With every booking,",
-    highlight: "without exception.",
+    title: "With",
+    highlight: "every booking.",
   },
 
   facts: {
@@ -185,32 +176,20 @@ export const en = {
   },
 
   aboutPage: {
-    description: "A Palakkad team decorating weddings, homes and festivals across Kerala.",
-    signature: "— The SRN Decorations team",
-    valuesTitle: "Four things we",
-    valuesHighlight: "never compromise on.",
-    studioTitle: "The details",
-    studioHighlight: "you never see.",
-    studio: ["Flowers chosen fresh, the morning of", "Brass lamps, polished by hand", "Every stage checked before the event"],
+    valuesTitle: "What matters",
+    valuesHighlight: "to us.",
+    studioTitle: "The small",
+    studioHighlight: "details.",
+    studio: ["Fresh flowers", "Polished lamps", "Every stage checked"],
   },
 
   services: {
-    title: "Décor for every",
-    highlight: "chapter of life.",
-    description:
-      "From the first Noolukettu to golden anniversaries — one trusted team for every occasion your family celebrates.",
-    explore: "Explore all services",
+    title: "Décor for",
+    highlight: "every occasion.",
     from: "From {price}",
-    exploreOne: "Explore service",
+    explore: "All services",
   },
 
-  whyUs: {
-    title: "Tradition and technique,",
-    highlight: "in perfect harmony.",
-    description:
-      "We bring together Kerala's heritage, modern design and a crew that sweats the details — so you can enjoy your day.",
-    imageAlt: "Red rose canopy, gold sofa and tall candles beneath yellow drapes",
-  },
 
   estimator: {
     title: "Plan your budget in",
@@ -262,10 +241,9 @@ export const en = {
   },
 
   gallery: {
-    title: "Ideas for",
-    highlight: "your celebration.",
-    description: "Stages, mandapams, flowers and light. Save the ones you love and tell us about them.",
-    viewAll: "View full gallery",
+    title: "Some of",
+    highlight: "our work.",
+    viewAll: "All photos",
     all: "All",
     filterLabel: "Filter gallery",
     openPhoto: "Open photo: {alt}",
@@ -273,7 +251,6 @@ export const en = {
     close: "Close",
     previous: "Previous photo",
     next: "Next photo",
-    swipe: "Swipe to browse",
     photoAlt: "{title} décor",
     categories: {
       weddings: "Weddings",
@@ -281,7 +258,7 @@ export const en = {
       engagements: "Engagements",
       birthdays: "Birthdays",
       corporate: "Meetings & Functions",
-      other: "Other Celebrations",
+      other: "Other",
     },
   },
 
@@ -299,32 +276,29 @@ export const en = {
   areas: {
     title: "Where",
     highlight: "we work.",
-    description: "Our place is in Chittilamchery, Palakkad. We work across the district and in Thrissur, Malappuram and Coimbatore. Choose a town to follow the road from us to you.",
     center: "Palakkad",
     mapLabel: "Map of Palakkad and the towns we serve",
-    distance: "{km} km by road",
-    whole: "Whole region",
-    from: "From our place in Chittilamchery",
+    distance: "{km} km",
+    whole: "Show all",
+    from: "Distance from Chittilamchery",
     gesture: "Use two fingers to move the map",
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
-    towns: "Towns we serve",
-    further: "Somewhere further? Ask us.",
+    towns: "Towns",
+    further: "Further away? Ask us.",
     flat: "Flat view",
     tilted: "3D view",
-    directions: "Open in Google Maps",
+    directions: "Google Maps",
   },
 
   cta: {
-    title: "Let's make your celebration",
-    highlight: "unforgettable.",
-    description: "Tell us your date and what you have in mind. We'll come back with ideas and availability.",
+    title: "Let's plan",
+    highlight: "your day.",
   },
 
   contact: {
     title: "Tell us about your",
-    highlight: "celebration.",
-    intro: "Fill in what you know. A rough idea is enough to start, and we'll reply with ideas, availability and a quote.",
+    highlight: "event.",
     callUs: "Call us",
     whatsappValue: "Chat instantly",
     email: "Email",
@@ -333,8 +307,6 @@ export const en = {
     visit: "Where we are",
     hours: "Hours",
     work: "What we do",
-    introTitle: "Decorators from Palakkad, for the days that matter most.",
-    introText: "We design, build and take down the whole setup, so your family can enjoy the day.",
   },
 
   form: {
@@ -342,27 +314,27 @@ export const en = {
     name: "Your name",
     phone: "Phone number",
     email: "Email",
-    eventType: "Type of event",
-    eventDate: "Event date",
+    eventType: "Event",
+    eventDate: "Date",
     guests: "Guests",
-    budget: "Expected budget",
-    location: "Event location",
-    message: "Additional requirements",
+    budget: "Budget",
+    location: "Place",
+    message: "Anything else",
     namePlaceholder: "e.g. Anjali Menon",
     phonePlaceholder: "98XXX XXXXX",
     emailPlaceholder: "you@example.com",
     locationPlaceholder: "e.g. Auditorium in Ottapalam",
-    messagePlaceholder: "Theme ideas, colours, traditions, anything you have in mind…",
-    selectEvent: "Select an event",
-    approxGuests: "Approximate guests",
-    selectRange: "Select a range",
+    messagePlaceholder: "Theme, colours, ideas…",
+    selectEvent: "Choose",
+    approxGuests: "Choose",
+    selectRange: "Choose",
     otherEvent: "Other",
     send: "Send enquiry",
     sending: "Sending…",
-    sendWhatsApp: "Send via WhatsApp",
-    privacy: "We only use your details to respond to this enquiry. No spam, ever.",
+    sendWhatsApp: "Send on WhatsApp",
+    privacy: "We use your details only to reply.",
     thanks: "Thank you, {name}!",
-    received: "Your enquiry for {event} has reached us. We'll get back to you shortly on {phone}.",
+    received: "We've got your enquiry for {event}. We'll reply on {phone}.",
     fasterReply: "Faster reply on WhatsApp",
     another: "Send another enquiry",
     errorTitle: "We couldn't send your enquiry",
@@ -409,7 +381,7 @@ export const en = {
       "Not sure yet",
     ],
     whatsapp: "WhatsApp number",
-    whatsappHint: "If it is different from your phone number",
+    whatsappHint: "If different",
   },
 
   pages: {
@@ -421,7 +393,6 @@ export const en = {
     design: {
       title: "Design",
       highlight: "your stage.",
-      description: "Pick a style, colours and pieces, and see them come together. Send us the drawing when it feels right.",
     },
     packages: {
       title: "Classic, Premium",
@@ -429,30 +400,20 @@ export const en = {
       description: "Compare what each package includes, then work out an indicative budget below.",
     },
     services: {
-      title: "Every occasion,",
-      highlight: "beautifully handled.",
-      description: "Explore what we create — each service can be tailored to your traditions, venue and budget.",
+      title: "What",
+      highlight: "we do.",
     },
     gallery: {
-      title: "A gallery",
-      highlight: "of ideas.",
-      description: "Choose an occasion, then open any photograph to see it full screen.",
+      title: "Photos.",
     },
     contact: {
-      title: "Let's plan something",
-      highlight: "beautiful.",
-      description: "Tell us the date, the place and the feeling you want. We take it from there.",
+      title: "Let's talk.",
     },
     service: {
-      touches: "Signature touches",
-      perfectFor: "Perfect for",
-      packagesFrom: "Packages from",
-      price: "{price}",
       included: "What's included",
-      enquire: "Enquire on WhatsApp",
-      galleryHighlight: "gallery.",
-      moreTitle: "Other ways we",
-      moreHighlight: "celebrate with you.",
+      enquire: "Ask on WhatsApp",
+      moreTitle: "More",
+      moreHighlight: "we do.",
     },
   },
 
@@ -482,8 +443,7 @@ export const en = {
   designer: {
     teaserTitle: "Draw your stage",
     teaserHighlight: "before we build it.",
-    teaserText: "Pick a style, colours and flowers, then add lamps, a swing, balloons and more. The drawing changes as you go.",
-    open: "Design your stage",
+    open: "Start drawing",
     event: "Event",
     style: "Style",
     drape: "Backdrop colour",
@@ -524,11 +484,9 @@ export const en = {
       fog: "Dry ice fog",
     },
     drawing: "Drawing of a {width} foot wide stage: {style} style, {backdrop}, flowers: {flowers}",
-    scale: "The figure is about 5½ feet tall, for scale.",
-    send: "Send this design",
+    send: "Send this",
     sendWhatsApp: "Send on WhatsApp",
     reset: "Start again",
-    note: "We plan the real design with you before anything is built.",
     message: "I made this stage on your website, just as an idea: {style} style, {width} × {height} ft, {backdrop} in {drape}, {flowerColour} flowers ({flowers}). Pieces: {items}.",
     colours: {
       ivory: "Ivory", gold: "Gold", green: "Green", white: "White", maroon: "Maroon", brown: "Brown",
@@ -537,20 +495,19 @@ export const en = {
     },
     groups: {
       seating: "Seating",
-      traditional: "Traditional touches",
+      traditional: "Traditional",
       flowers: "Flowers and plants",
       lighting: "Lighting and screens",
-      extras: "Fun extras",
+      extras: "Extras",
     },
     none: "None",
     surprise: "Surprise me",
-    funTitle: "Just for fun",
-    fun: "This is a playful sketch, not a real design or a promise of how your stage will look. Some colours and items may not be available.",
+    fun: "Just for fun, not a real design. Some colours and items may not be available.",
   },
 
   notFound: {
     title: "This page floated away like a balloon.",
-    body: "The page you're looking for doesn't exist or has moved. Let's get you back to the celebration.",
+    body: "This page isn't here any more.",
     back: "Back to home",
     contact: "Contact us",
   },
@@ -558,11 +515,7 @@ export const en = {
   footer: {
     explore: "Explore",
     services: "Services",
-    contact: "Get in touch",
-    rights: "All rights reserved.",
-    crafted: "Crafted with care in Palakkad, Kerala.",
-    invite: "Planning a celebration?",
-    intro: "Event design and decoration from Palakkad, for weddings, homes and festivals.",
+    contact: "Contact",
   },
 };
 

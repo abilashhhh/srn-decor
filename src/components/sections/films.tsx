@@ -11,7 +11,7 @@ export async function Films({ service }: { service?: string }) {
   const t = dict.films;
 
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-14 sm:py-28">
       <div className="container-x">
         <SectionHeading title={t.title} highlight={t.highlight} description={t.description} />
         <ul className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">

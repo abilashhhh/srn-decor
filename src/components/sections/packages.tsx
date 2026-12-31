@@ -41,7 +41,7 @@ export async function Packages({ service, heading = true }: { service?: Service;
   const showPrice = siteConfig.confirmed.prices && service;
 
   return (
-    <section id="packages" className="scroll-mt-20 py-20 sm:py-28">
+    <section id="packages" className="scroll-mt-20 py-14 sm:py-28">
       <div className="container-x">
         {heading && <SectionHeading align="center" title={t.title} highlight={t.highlight} description={t.description} />}
         <div className={cn("grid gap-5 lg:grid-cols-3 lg:gap-0", heading && "mt-12")}>

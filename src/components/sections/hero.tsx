@@ -31,7 +31,7 @@ export function Hero() {
     <section
       id="top"
       ref={ref}
-      className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-[#0b1410] text-on-band [--focus:var(--band-accent)]"
+      className="relative isolate flex min-h-[88svh] sm:min-h-[100svh] items-end overflow-hidden bg-[#0b1410] text-on-band [--focus:var(--band-accent)]"
     >
       <motion.div className="absolute inset-0 -z-20" style={reduced ? undefined : { y }}>
         <Image
@@ -48,14 +48,11 @@ export function Hero() {
         className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(11_20_16/0.94),rgb(11_20_16/0.66)_50%,rgb(11_20_16/0.38)_80%,rgb(11_20_16/0.6))] lg:bg-[linear-gradient(to_right,rgb(11_20_16/0.9),rgb(11_20_16/0.62)_38%,rgb(11_20_16/0)_72%),linear-gradient(to_top,rgb(11_20_16/0.7),transparent_45%,transparent_78%,rgb(11_20_16/0.55))]"
       />
 
-      <div className="container-x pt-32 pb-28 sm:pb-32 lg:pb-36">
+      <div className="container-x pt-32 pb-24 sm:pb-32 lg:pb-36">
         <motion.h1 {...rise(0.1)} className="t-hero max-w-[17ch] ml:max-w-[17ch]">
           {t.title}
         </motion.h1>
-        <motion.p {...rise(0.25)} className="mt-6 max-w-xl text-[1.0625rem] text-pretty text-on-band/90 sm:text-lg ml:text-base">
-          {t.description}
-        </motion.p>
-        <motion.div {...rise(0.4)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <motion.div {...rise(0.25)} className="mt-7 flex sm:mt-9 flex-col gap-3 sm:flex-row sm:flex-wrap">
           <SmartLink href="/gallery" className={buttonClass({ variant: "band", size: "lg" })}>
             {t.ctaSecondary}
             <ArrowRight className="size-4.5 transition-transform duration-300 group-hover/btn:translate-x-1" aria-hidden />

@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
-import { otherLocale } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { cn, isSample, photo } from "@/lib/utils";
 import { SmartLink } from "@/components/ui/smart-link";
@@ -12,7 +11,6 @@ import { SmartLink } from "@/components/ui/smart-link";
  */
 export async function PageHeader({
   title,
-  titleAlt,
   highlight,
   description,
   image,
@@ -20,8 +18,6 @@ export async function PageHeader({
   crumbs,
 }: {
   title: string;
-  /** Optional title in the other language, shown small above the heading. */
-  titleAlt?: string;
   highlight?: string;
   description?: string;
   image?: string;
@@ -29,13 +25,13 @@ export async function PageHeader({
   position?: string;
   crumbs: { label: string; href?: string }[];
 }) {
-  const { locale, dict } = await getI18n();
+  const { dict } = await getI18n();
 
   return (
     <section
       className={cn(
         "relative isolate flex items-end overflow-hidden bg-band text-on-band [--focus:var(--band-accent)]",
-        image ? "min-h-[72svh] lg:min-h-[min(44rem,78svh)]" : "",
+        image ? "min-h-[52svh] lg:min-h-[min(44rem,78svh)]" : "",
       )}
     >
       {image ? (
@@ -55,7 +51,7 @@ export async function PageHeader({
         <div aria-hidden className="pookalam absolute -top-40 -right-40 -z-10 size-[38rem] text-band-accent opacity-15" />
       )}
 
-      <div className="container-x pt-36 pb-12 lg:pt-44 lg:pb-16">
+      <div className="container-x pt-28 pb-8 sm:pt-36 sm:pb-12 lg:pt-44 lg:pb-16">
         <nav aria-label={dict.common.breadcrumb}>
           <ol className="flex flex-wrap items-center gap-1.5 text-sm text-on-band/85">
             {crumbs.map((c, i) => (
@@ -73,13 +69,8 @@ export async function PageHeader({
           </ol>
         </nav>
 
-        <div className="mt-6 grid grid-cols-1 gap-x-16 gap-y-5 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div className="mt-4 grid sm:mt-6 grid-cols-1 gap-x-16 gap-y-5 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <div>
-            {titleAlt && (
-              <p lang={otherLocale(locale)} className="mb-2 text-band-accent">
-                {titleAlt}
-              </p>
-            )}
             <h1 className="t-h1">
               {title}
               {highlight && ` ${highlight}`}

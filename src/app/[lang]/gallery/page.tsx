@@ -24,13 +24,11 @@ export default async function GalleryPage() {
     <>
       <PageHeader
         title={t.title}
-        highlight={t.highlight}
-        description={t.description}
         image="/gallery/lantern-garden.jpg"
         position="50% 75%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.gallery }]}
       />
-      <section className="py-16 sm:py-24">
+      <section className="py-10 sm:py-24">
         <div className="container-x">
           <SamplePhotoNote images={gallery.map((g) => g.id)} className="mb-6" />
           <GalleryGrid items={galleryPhotos(locale)} />
