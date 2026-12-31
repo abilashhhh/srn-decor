@@ -513,6 +513,7 @@ export const en = {
   },
 
   footer: {
+    developedBy: "Developed by",
     explore: "Explore",
     services: "Services",
     contact: "Contact",

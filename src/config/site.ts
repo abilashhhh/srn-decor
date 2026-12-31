@@ -81,6 +81,9 @@ export const siteConfig = {
     youtube: "" as string,
   },
 
+  /** Who made this website: the credit at the foot of every page. */
+  developer: { name: "Risingbough", url: "https://www.instagram.com/risingbough/" },
+
   /** TODO: Google Business Profile links. `reviewUrl` is the "write a review" link you can send to customers. */
   google: { profileUrl: "" as string, reviewUrl: "" as string },
 
