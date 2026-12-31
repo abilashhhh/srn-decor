@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
 import { getServices } from "@/data/services";
 import { getI18n } from "@/i18n/server";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -27,7 +28,7 @@ export async function AllWork() {
                 </SmartLink>
               </li>
             ))}
-            {t.more.map((label) => (
+            {[...siteConfig.work[locale], ...t.more].map((label) => (
               <li key={label}>
                 <SmartLink href="/contact" className={chip}>
                   {label}

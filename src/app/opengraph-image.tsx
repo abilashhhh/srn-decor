@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/config/site";
 
@@ -9,7 +11,10 @@ const page = "#173c32";
 const text = "#f5f1e8";
 const accent = "#d4b77e";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const file = await readFile(join(process.cwd(), "public/brand/srn-logo.png"), "base64");
+  const logo = `data:image/png;base64,${file}`;
+
   return new ImageResponse(
     (
       <div
@@ -25,24 +30,9 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <div
-            style={{
-              width: 88,
-              height: 88,
-              borderRadius: 999,
-              border: `2px solid ${accent}`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: accent,
-              fontSize: 26,
-              letterSpacing: 2,
-            }}
-          >
-            SRN
-          </div>
+          <img src={logo} alt="" width={150} height={150} />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 20, letterSpacing: 8, color: accent, textTransform: "uppercase" }}>Palakkad · Kerala</div>
+            <div style={{ fontSize: 20, letterSpacing: 8, color: accent, textTransform: "uppercase" }}>Chittilamchery · Palakkad</div>
             <div style={{ fontSize: 20, color: "#c3ccc0", marginTop: 6 }}>{siteConfig.tagline}</div>
           </div>
         </div>
@@ -59,7 +49,7 @@ export default function OpenGraphImage() {
             <div style={{ display: "flex", height: 1, background: accent, marginTop: 2 }} />
           </div>
           <div style={{ fontSize: 24, color: "#c3ccc0" }}>
-            Weddings · Receptions · Birthdays · Corporate Events · Traditional Kerala Décor
+            {`${siteConfig.work.en.join(" · ")} · ${siteConfig.phone}`}
           </div>
         </div>
       </div>

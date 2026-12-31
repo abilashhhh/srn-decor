@@ -29,7 +29,7 @@ export function AdminShell({ newEnquiries, children }: { newEnquiries: number; c
     <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="sticky top-0 hidden h-svh flex-col bg-band px-4 py-6 text-on-band [--focus:var(--band-accent)] lg:flex">
         <Link href="/admin" className="flex items-center gap-3 px-2">
-          <LogoMark className="size-9 text-band-accent" />
+          <LogoMark className="size-11" />
           <span className="leading-none">
             <span className="block font-display text-lg whitespace-nowrap text-on-band">SRN Decorations</span>
             <span className="mt-1 block text-[0.75rem] font-medium tracking-[0.12em] text-on-band-2 uppercase">Admin</span>
@@ -87,7 +87,7 @@ export function AdminShell({ newEnquiries, children }: { newEnquiries: number; c
         {/* Phones and tablets */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hair bg-page px-4 lg:hidden">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark className="size-8 text-gold" />
+            <LogoMark className="size-10" />
             <span className="font-display text-lg text-fg">SRN Admin</span>
           </Link>
           <div className="flex items-center">

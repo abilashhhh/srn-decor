@@ -7,6 +7,7 @@ import { getI18n } from "@/i18n/server";
 import { photo } from "@/lib/utils";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
+import { LogoMark } from "@/components/ui/logo";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stats } from "@/components/sections/stats";
@@ -51,7 +52,10 @@ export default async function AboutPage() {
                   {p}
                 </p>
               ))}
-              <p className="mt-8 font-display text-xl text-fg">{t.signature}</p>
+              <div className="mt-9 flex items-center gap-5">
+                <LogoMark className="size-24" />
+                <p className="font-display text-xl text-fg">{t.signature}</p>
+              </div>
             </div>
             <Reveal className="arch relative aspect-3/4 overflow-hidden bg-hair">
               <Image

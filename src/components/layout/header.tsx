@@ -71,7 +71,7 @@ export function Header() {
       >
         <div
           className={cn(
-            "container-x flex items-center justify-between gap-4 transition-[height] duration-500 xl:grid xl:grid-cols-[1fr_auto_1fr]",
+            "container-x flex items-center justify-between gap-4 transition-[height] duration-500 xl:grid xl:grid-cols-[1fr_auto_1fr] ml:max-[1399px]:flex",
             solid ? "h-16 lg:h-18" : "h-18 lg:h-24",
           )}
         >
@@ -79,11 +79,11 @@ export function Header() {
             <Logo
               tone={solid ? "dark" : "light"}
               tagline={dict.common.logoTagline}
-              className="min-w-0 [&_svg]:size-9 lg:[&_svg]:size-11"
+              className={cn("min-w-0 gap-2 sm:gap-3 [&_img]:size-10 sm:[&_img]:size-12 [&_img]:transition-[width,height] [&_img]:duration-500", solid ? "lg:[&_img]:size-14" : "lg:[&_img]:size-16")}
             />
           </SmartLink>
 
-          <nav aria-label={dict.common.mainNav} className="hidden xl:block">
+          <nav aria-label={dict.common.mainNav} className="hidden xl:block ml:max-[1399px]:hidden">
             <ul className="flex items-center gap-8 ml:gap-6">
               {navItems.map((item) => (
                 <li key={item.href}>
@@ -111,7 +111,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => toggleMenu(!open)}
-              className="-mr-2 flex size-11 items-center justify-center rounded-full xl:hidden"
+              className="-mr-2 flex size-11 items-center justify-center rounded-full xl:hidden ml:max-[1399px]:flex"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? dict.common.closeMenu : dict.common.openMenu}
@@ -143,7 +143,7 @@ function MobileMenu({ pathname, onClose }: { pathname: string; onClose: () => vo
     <motion.div
       id="mobile-menu"
       data-lenis-prevent
-      className="fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto bg-band pt-24 pb-8 text-on-band [--focus:var(--band-accent)] xl:hidden"
+      className="fixed inset-0 z-40 flex flex-col overflow-x-hidden overflow-y-auto bg-band pt-24 pb-8 text-on-band [--focus:var(--band-accent)] xl:hidden ml:max-[1399px]:flex"
       initial={{ opacity: 0, x: "12%" }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: "12%" }}

@@ -1,24 +1,21 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** SRN emblem: a nilavilakku flame inside a kasavu-style double ring. */
+/**
+ * The SRN Decorations badge, redrawn from the original. The thin light edge keeps its dark ring
+ * visible on the dark theme and on photographs.
+ */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden className={className}>
-      <circle cx="24" cy="24" r="22.5" stroke="currentColor" strokeWidth="1.1" />
-      <circle cx="24" cy="24" r="19.5" stroke="currentColor" strokeWidth="0.6" />
-      <path d="M24 7.5c2.6 3 3.1 5.6 1.5 7.6a2 2 0 0 1-3 0c-1.6-2-1.1-4.6 1.5-7.6Z" fill="currentColor" />
-      <path d="M18.5 17.5h11" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" />
-      <text
-        x="24"
-        y="32.5"
-        textAnchor="middle"
-        fill="currentColor"
-        style={{ fontFamily: "var(--font-display)", fontSize: 13, fontWeight: 600, letterSpacing: 0.6 }}
-      >
-        SRN
-      </text>
-      <path d="M17 36.5h14" stroke="currentColor" strokeWidth="0.6" strokeLinecap="round" />
-    </svg>
+    <Image
+      src="/brand/srn-logo.svg"
+      alt=""
+      width={96}
+      height={96}
+      unoptimized
+      loading="eager"
+      className={cn("shrink-0 rounded-full ring-1 ring-white/45", className)}
+    />
   );
 }
 
@@ -35,13 +32,11 @@ export function Logo({
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 sm:gap-3", className)}>
-      <LogoMark
-        className={cn("size-10 shrink-0 transition-colors duration-300", tone === "light" ? "text-band-accent" : "text-gold-ink")}
-      />
+      <LogoMark className="size-11" />
       <span className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-display text-[1.25rem] leading-none font-semibold whitespace-nowrap transition-colors duration-300 sm:text-[1.55rem]",
+            "font-display text-[1.125rem] min-[430px]:text-[1.25rem] leading-none font-semibold whitespace-nowrap transition-colors duration-300 sm:text-[1.55rem]",
             tone === "light" ? "text-on-band" : "text-fg",
           )}
         >

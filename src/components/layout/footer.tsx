@@ -33,8 +33,9 @@ export async function Footer() {
       <div className="container-x relative">
         <div className="grid gap-x-10 gap-y-12 pt-16 pb-14 sm:grid-cols-2 lg:grid-cols-12 lg:pt-20">
           <div className="sm:col-span-2 lg:col-span-4">
-            <Logo tone="light" tagline={dict.common.logoTagline} />
+            <Logo tone="light" tagline={dict.common.logoTagline} className="[&_img]:size-20 sm:[&_img]:size-24" />
             <p className="mt-6 max-w-xs">{dict.footer.intro}</p>
+            <p className="mt-3 max-w-xs text-on-band">{siteConfig.work[locale].join(" · ")}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <SmartLink href="/contact" className={buttonClass({ variant: "band", size: "sm" })}>
                 {dict.common.enquireNow}
