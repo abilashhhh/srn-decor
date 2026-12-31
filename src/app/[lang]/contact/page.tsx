@@ -10,7 +10,6 @@ import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/ui/page-header";
 import { ContactSection } from "@/components/sections/contact";
 import { ServiceAreas } from "@/components/sections/service-areas";
-import { FAQ } from "@/components/sections/faq";
 import type { EnquiryDefaults } from "@/components/forms/enquiry-form";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
@@ -64,7 +63,6 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
       />
       <ContactSection defaults={defaults} />
       <ServiceAreas />
-      <FAQ />
       <JsonLd
         data={breadcrumbJsonLd(locale, [
           { name: dict.common.home, path: "/" },

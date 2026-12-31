@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
     // photos in /public, this can be removed.
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" }],
   },
+  async redirects() {
+    // This service was replaced; old links go to the one that took its place.
+    return [
+      { source: "/services/stage-lighting-sound", destination: "/services/panthal-work", permanent: true },
+      { source: "/ml/services/stage-lighting-sound", destination: "/ml/services/panthal-work", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

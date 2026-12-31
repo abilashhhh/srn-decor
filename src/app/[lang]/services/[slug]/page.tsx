@@ -20,7 +20,6 @@ import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { ServicesGrid } from "@/components/sections/services-grid";
 import { EventsSection } from "@/components/sections/events-list";
 import { Films } from "@/components/sections/films";
-import { Process } from "@/components/sections/process";
 import { CTA } from "@/components/sections/cta";
 import { Packages } from "@/components/sections/packages";
 
@@ -178,7 +177,6 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
 
       <EventsSection service={service.slug} />
       <Films service={service.slug} />
-      <Process />
 
       <section className="py-20 sm:py-28">
         <div className="container-x">
