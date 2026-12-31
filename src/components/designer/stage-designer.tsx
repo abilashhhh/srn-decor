@@ -46,7 +46,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "min-h-11 rounded-full border px-4 py-1.5 text-[0.9375rem] leading-snug font-medium transition-colors",
+        "min-h-11 rounded-full border px-4 py-1.5 text-sm leading-snug font-medium sm:text-[0.9375rem] transition-colors",
         on ? "border-brand bg-brand text-on-brand" : "border-hair text-fg hover:border-edge",
       )}
     >
@@ -126,18 +126,12 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
         <figure className="overflow-hidden bg-[#10231b] shadow-lift lg:rounded-3xl">
           <StageDrawing design={design} label={format(t.drawing, names)} />
         </figure>
-        <p className="mt-3 hidden text-sm text-fg-2 lg:block">
-          {t.scale} {t.note}
-        </p>
       </div>
 
       <div className="space-y-8 rounded-3xl bg-surface p-6 sm:p-8">
         <div className="flex gap-3.5 rounded-2xl border border-gold/60 bg-page p-4">
           <PartyPopper className="mt-0.5 size-5 shrink-0 text-gold-ink" strokeWidth={1.6} aria-hidden />
-          <p className="text-[0.9375rem] leading-normal text-fg-2">
-            <strong className="block font-semibold text-fg">{t.funTitle}</strong>
-            {t.fun}
-          </p>
+          <p className="text-sm leading-normal text-fg-2">{t.fun}</p>
         </div>
         <button type="button" onClick={() => setDesign(surprise(design.style))} className={buttonClass({ variant: "outline", className: "w-full" })}>
           <Shuffle className="size-4" aria-hidden /> {t.surprise}
@@ -187,8 +181,7 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
         </Group>
 
         <div className="-mx-6 -mb-6 rounded-3xl bg-band p-6 text-on-band [--focus:var(--band-accent)] sm:-mx-8 sm:-mb-8 sm:p-8">
-          <p className="text-sm text-on-band-2">{t.fun}</p>
-          <div className="mt-6 grid gap-3">
+          <div className="grid gap-3">
             <SmartLink href={contactHref} prefetch={false} className={buttonClass({ variant: "band", size: "lg" })}>
               {t.send} <ArrowRight className="size-4" aria-hidden />
             </SmartLink>
@@ -201,9 +194,6 @@ export function StageDesigner({ styles, initialStyle }: { styles: DecorStyle[]; 
           </button>
         </div>
       </div>
-      <p className="text-sm text-fg-2 lg:hidden">
-        {t.scale} {t.note}
-      </p>
     </div>
   );
 }

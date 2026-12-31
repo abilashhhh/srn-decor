@@ -15,7 +15,7 @@ export async function Testimonials() {
   const { profileUrl, reviewUrl } = siteConfig.google;
 
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-14 sm:py-28">
       <div className="container-x">
         <SectionHeading align="center" title={t.title} highlight={t.highlight} description={t.description} />
         <TestimonialCarousel items={items} />

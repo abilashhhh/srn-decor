@@ -109,7 +109,7 @@ export function serviceJsonLd(service: Service, locale: Locale) {
     "@type": "Service",
     name: service.title,
     serviceType: service.title,
-    description: service.description,
+    description: service.short,
     inLanguage: htmlLang[locale],
     image: photoUrl(service.image),
     url: absoluteUrl(path),

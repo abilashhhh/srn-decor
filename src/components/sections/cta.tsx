@@ -15,7 +15,7 @@ export async function CTA() {
   const t = dict.cta;
 
   return (
-    <section className="relative isolate flex min-h-[34rem] items-center overflow-hidden bg-band text-on-band [--focus:var(--band-accent)] lg:min-h-[40rem]">
+    <section className="relative isolate flex min-h-[24rem] sm:min-h-[34rem] items-center overflow-hidden bg-band text-on-band [--focus:var(--band-accent)] lg:min-h-[40rem]">
       <Image
         src={photo("/gallery/light-tunnel.jpg", 2200)}
         alt=""
@@ -24,15 +24,14 @@ export async function CTA() {
         className="-z-20 object-cover object-[50%_58%] lg:object-[50%_50%]"
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-[#0b1410]/72 lg:bg-transparent lg:bg-linear-to-r lg:from-[#0b1410]/95 lg:via-[#0b1410]/70 lg:to-[#0b1410]/5" />
-      <div className="container-x py-20">
+      <div className="container-x py-14 sm:py-20">
         <Reveal className="max-w-xl">
           <h2 className="t-h1">
             {t.title} {t.highlight}
           </h2>
-          <p className="mt-5 text-lg text-on-band/90 ml:text-base">{t.description}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-6 flex sm:mt-8 flex-col gap-3 sm:flex-row sm:flex-wrap">
             <SmartLink href="/contact" className={buttonClass({ variant: "band", size: "lg" })}>
-              {dict.common.bookFreeConsultation} <ArrowRight className="size-4.5" aria-hidden />
+              {dict.common.enquireNow} <ArrowRight className="size-4.5" aria-hidden />
             </SmartLink>
             <WhatsAppLink message={dict.whatsapp.plan} className={buttonClass({ variant: "outline-band", size: "lg" })}>
               <WhatsAppIcon className="size-5" /> {dict.common.chatOnWhatsApp}

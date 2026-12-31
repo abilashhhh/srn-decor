@@ -46,7 +46,7 @@ export async function EventsSection({ service }: { service?: string }) {
   if (getEvents(locale, service).length === 0) return null;
   const t = dict.events;
   return (
-    <section className="py-20 sm:py-28">
+    <section className="py-14 sm:py-28">
       <div className="container-x">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading title={t.title} highlight={t.highlight} />

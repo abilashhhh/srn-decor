@@ -12,7 +12,6 @@ import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stats } from "@/components/sections/stats";
 import { Testimonials } from "@/components/sections/testimonials";
-import { Highlights } from "@/components/sections/highlights";
 import { CTA } from "@/components/sections/cta";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
@@ -34,27 +33,17 @@ export default async function AboutPage() {
       <PageHeader
         title={about.title}
         highlight={about.highlight}
-        description={t.description}
         image="/gallery/bronze-pillars.jpg"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.about }]}
       />
 
       {/* Story */}
-      <section className="py-20 sm:py-28">
+      <section className="py-14 sm:py-28">
         <div className="container-x">
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
             <div>
               <p className="t-h2 text-fg">{about.lead}</p>
-              <div aria-hidden className="mt-8 h-px w-24 bg-gold" />
-              {[...about.paragraphs, about.crew].map((p) => (
-                <p key={p} className="mt-6 max-w-[65ch] text-pretty text-fg-2">
-                  {p}
-                </p>
-              ))}
-              <div className="mt-9 flex items-center gap-5">
-                <LogoMark className="size-24" />
-                <p className="font-display text-xl text-fg">{t.signature}</p>
-              </div>
+              <LogoMark className="mt-7 size-20 sm:mt-10 sm:size-28" />
             </div>
             <Reveal className="arch relative aspect-3/4 overflow-hidden bg-hair">
               <Image
@@ -71,14 +60,13 @@ export default async function AboutPage() {
       </section>
 
       {/* Values */}
-      <section className="bg-tint py-20 sm:py-28">
+      <section className="bg-tint py-14 sm:py-28">
         <div className="container-x">
           <SectionHeading title={t.valuesTitle} highlight={t.valuesHighlight} />
-          <ul className="mt-12 grid gap-x-16 gap-y-10 md:grid-cols-2">
+          <ul className="mt-7 grid gap-x-16 gap-y-5 sm:mt-12 sm:gap-y-8 md:grid-cols-2">
             {getValues(locale).map((v) => (
-              <li key={v.title}>
-                <h3 className="t-h3 text-fg">{v.title}</h3>
-                <p className="mt-2 max-w-prose text-fg-2">{v.text}</p>
+              <li key={v} className="t-h3 border-t border-gold/60 pt-4 text-fg">
+                {v}
               </li>
             ))}
           </ul>
@@ -86,17 +74,17 @@ export default async function AboutPage() {
       </section>
 
       {/* Behind the scenes */}
-      <section className="pt-20 sm:pt-28">
+      <section className="py-14 sm:py-28">
         <div className="container-x">
           <SectionHeading title={t.studioTitle} highlight={t.studioHighlight} />
-          <ul className="mt-12 grid gap-x-6 gap-y-8 sm:grid-cols-3">
+          <ul className="mt-7 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-12 sm:grid-cols-3 sm:gap-x-6">
             {studio.map((id, i) => (
-              <li key={id}>
+              <li key={id} className="max-sm:first:col-span-2">
                 <Reveal delay={i * 0.08}>
                   <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-hair sm:aspect-4/5">
                     <Image src={photo(id, 800)} alt="" fill sizes="(min-width: 640px) 30vw, 100vw" className="object-cover" />
                   </div>
-                  <p className="mt-4 text-fg">{t.studio[i]}</p>
+                  <p className="mt-2 text-sm text-fg sm:mt-4 sm:text-base">{t.studio[i]}</p>
                 </Reveal>
               </li>
             ))}
@@ -105,7 +93,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <Highlights />
       <Testimonials />
       <CTA />
       <JsonLd

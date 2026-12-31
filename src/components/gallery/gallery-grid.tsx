@@ -167,12 +167,6 @@ function Tile({ item, featured = false, grow, onOpen }: { item: GalleryPhoto; fe
         sizes={featured ? "100vw" : "(min-width: 1024px) 32vw, 50vw"}
         className={cn("object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-[1.04]", featured && "object-[50%_62%]")}
       />
-      <span
-        aria-hidden
-        className="shade-b absolute inset-0 flex items-end p-5 text-left text-[0.9375rem] leading-snug text-on-band opacity-0 transition-opacity duration-500 group-hover:opacity-100 max-sm:hidden"
-      >
-        {item.alt}
-      </span>
     </button>
   );
 }
@@ -330,8 +324,6 @@ function Lightbox({
 
           <div className="px-5 py-6 text-center" onClick={(e) => e.stopPropagation()}>
             <p className="label text-band-accent">{t.categories[item.category]}</p>
-            <p className="mt-2 text-base text-on-band-2">{item.alt}</p>
-            <p className="mt-2 text-[0.9375rem] text-on-band-2 sm:hidden">{t.swipe}</p>
             {isSample(item.id) && <p className="mt-2 text-sm text-on-band-2">{dict.common.samplePhoto}</p>}
           </div>
         </motion.div>

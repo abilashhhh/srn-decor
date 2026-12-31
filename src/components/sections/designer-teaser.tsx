@@ -21,8 +21,8 @@ export async function DesignerTeaser() {
   });
 
   return (
-    <section className="py-20 sm:py-28">
-      <div className="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+    <section className="py-14 sm:py-28">
+      <div className="container-x grid grid-cols-1 items-center gap-7 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
         <Reveal className="overflow-hidden rounded-3xl bg-[#10231b] shadow-lift">
           <StageDrawing design={design} label={label} />
         </Reveal>
@@ -30,11 +30,8 @@ export async function DesignerTeaser() {
           <h2 className="t-h2 text-fg">
             {t.teaserTitle} {t.teaserHighlight}
           </h2>
-          <p className="mt-5 text-[1.0625rem] text-fg-2 ml:text-base">{t.teaserText}</p>
-          <p className="mt-4 border-l-2 border-gold pl-4 text-[0.9375rem] text-fg-2">
-            <strong className="font-semibold text-fg">{t.funTitle}.</strong> {t.fun}
-          </p>
-          <SmartLink href="/design-your-stage" className={buttonClass({ size: "lg", className: "mt-8" })}>
+          <p className="mt-3 text-sm text-fg-2">{t.fun}</p>
+          <SmartLink href="/design-your-stage" className={buttonClass({ size: "lg", className: "mt-6" })}>
             {t.open} <ArrowRight className="size-4.5" aria-hidden />
           </SmartLink>
         </Reveal>

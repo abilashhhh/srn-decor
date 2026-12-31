@@ -57,7 +57,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
           { label: event.name },
         ]}
       />
-      <section className="py-16 sm:py-24">
+      <section className="py-10 sm:py-24">
         <div className="container-x">
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-b border-hair pb-10 lg:grid-cols-4">
             {facts.map(([k, v]) => (
