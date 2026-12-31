@@ -202,7 +202,8 @@ After launch:
 
 Details that aren't confirmed are hidden from visitors, not filled with samples. Add each one (marked `TODO` in the code) and it appears:
 
-- [ ] Real **phone**, **WhatsApp number**, **email** and **address** in `src/config/site.ts`
+- [x] Real **phone**, **WhatsApp number**, **address** and **logo** (`public/brand/`)
+- [ ] Real **email** in `src/config/site.ts`
 - [ ] Real **year founded** and **stats** (years, events, families)
 - [ ] **Instagram / Facebook / YouTube** links (links left empty are hidden)
 - [ ] **Your own photos** instead of the Unsplash placeholders. Showing stock photos as your own work would mislead customers.
@@ -233,7 +234,7 @@ src/
 │  ├─ global-not-found.tsx   # Bilingual 404 page
 │  ├─ api/enquiry/route.ts   # Enquiry form backend
 │  ├─ opengraph-image.tsx    # Auto-generated social share image
-│  ├─ sitemap.ts robots.ts manifest.ts icon.svg apple-icon.tsx
+│  ├─ sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png
 │  └─ globals.css            # Design tokens, type scale & utilities
 ├─ i18n/                     # Languages, dictionaries (en.ts, ml.ts) and helpers
 ├─ components/

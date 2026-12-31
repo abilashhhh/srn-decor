@@ -22,6 +22,11 @@ export const siteConfig = {
   tagline: "Event Management & Decorations",
   /** "Let's make every celebration unforgettable" — shown as a Malayalam accent on English pages too. */
   taglineMl: "ഓരോ ആഘോഷവും അവിസ്മരണീയമാക്കാം",
+  /** The main lines of work, as printed on SRN's own posters. */
+  work: {
+    en: ["Event management", "Stage decoration", "Panthal work", "Generators"],
+    ml: ["ഇവന്റ് മാനേജ്മെന്റ്", "സ്റ്റേജ് അലങ്കാരം", "പന്തൽ വർക്ക്", "ജനറേറ്റർ"],
+  },
   /** English description (web app manifest). Page descriptions live in the dictionaries. */
   description:
     "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, corporate events and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
