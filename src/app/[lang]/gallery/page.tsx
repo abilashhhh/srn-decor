@@ -26,8 +26,8 @@ export default async function GalleryPage() {
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="/gallery/marble-gold.jpg"
-        position="50% 60%"
+        image="/gallery/lantern-garden.jpg"
+        position="50% 75%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.gallery }]}
       />
       <section className="py-16 sm:py-24">

@@ -6,12 +6,12 @@ export type DecorStyleId = "kerala" | "royal" | "garden" | "minimal";
 const styleData: { id: DecorStyleId; image: string; position?: string; palette: string[]; name: Localized; text: Localized }[] = [
   {
     id: "kerala",
-    image: "/gallery/valakappu.jpg",
+    image: "/gallery/temple-entrance.jpg",
     palette: ["#f4eedf", "#b8913f", "#fbfaf4", "#3e6b45"],
     name: { en: "Kerala Traditional", ml: "കേരളീയ പാരമ്പര്യം" },
     text: {
-      en: "Banana leaf, jasmine strings and marigold.",
-      ml: "വാഴയിലയും മുല്ലമാലകളും ജമന്തിയും.",
+      en: "Carved doorways, fresh roses and a Ganesha to welcome guests.",
+      ml: "കൊത്തുപണിയുള്ള കവാടവും റോസാപ്പൂക്കളും അതിഥികളെ വരവേൽക്കുന്ന ഗണപതിയും.",
     },
   },
   {

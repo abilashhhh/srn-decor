@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   return pageMetadata({ locale: lang, path: "/about", ...getDictionary(lang).meta.about });
 }
 
-// TODO: the first two are samples; replace with photos of your own team and store.
-const studio = ["1789971649652-ae5dfeeaa7b4", "1577083753695-e010191bacb5", "/gallery/marble-gold.jpg"];
+// TODO: the lamps are a sample; replace with photos of your own team and store.
+const studio = ["/gallery/rose-stage.jpg", "1577083753695-e010191bacb5", "/gallery/radha-krishna.jpg"];
 
 export default async function AboutPage() {
   const { locale, dict } = await getI18n();

@@ -40,7 +40,7 @@ export default async function PackagesPage({ searchParams }: PageProps<"/[lang]/
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="/gallery/peacock.jpg"
+        image="/gallery/kasavu-fan.jpg"
         position="50% 35%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.packages }]}
       />

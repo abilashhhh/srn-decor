@@ -9,7 +9,7 @@ export const en = {
   meta: {
     siteTitle: "SRN Decorations — Event Management & Decorations in Palakkad, Kerala",
     description:
-      "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, corporate events and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
+      "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, meetings, functions and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
     keywords: [
       "event management Palakkad",
       "wedding decoration Palakkad",
@@ -20,25 +20,25 @@ export const en = {
       "reception decoration",
       "haldi decoration",
       "baby shower decoration",
-      "corporate event management Palakkad",
+      "meeting and function arrangements Palakkad",
       "Onam pookalam",
       "Gruhapravesham decoration",
       "SRN Decorations",
     ],
     services: {
-      title: "Services — Weddings, Receptions, Birthdays & Corporate Events",
+      title: "Services — Weddings, Receptions, Birthdays & Functions",
       description:
-        "Wedding mandapams, reception stages, Haldi & Mehendi, birthday and baby shower décor, corporate events, panthal work, and traditional Kerala decorations in Palakkad.",
+        "Wedding mandapams, reception stages, Haldi & Mehendi, birthday and baby shower décor, meetings, functions, panthal work, and traditional Kerala decorations in Palakkad.",
     },
     gallery: {
       title: "Gallery — Wedding, Reception & Event Décor",
       description:
-        "Ideas for wedding mandapams, reception stages, Haldi setups, birthday balloon décor, corporate stages and traditional Kerala decorations in Palakkad.",
+        "Ideas for wedding mandapams, reception stages, Haldi setups, birthday balloon décor, function stages and traditional Kerala decorations in Palakkad.",
     },
     contact: {
       title: "Contact & Book a Consultation",
       description:
-        "Plan your wedding, reception, birthday or corporate event with SRN Decorations, Palakkad. Call, WhatsApp or send an enquiry for ideas, availability and a quote.",
+        "Plan your wedding, reception, birthday, meeting or function with SRN Decorations, Palakkad. Call, WhatsApp or send an enquiry for ideas, availability and a quote.",
     },
     about: {
       title: "About us — Our story",
@@ -280,7 +280,7 @@ export const en = {
       receptions: "Receptions",
       engagements: "Engagements",
       birthdays: "Birthdays",
-      corporate: "Corporate Events",
+      corporate: "Meetings & Functions",
       other: "Other Celebrations",
     },
   },
