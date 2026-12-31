@@ -28,7 +28,8 @@ export async function AllWork() {
                 </SmartLink>
               </li>
             ))}
-            {[...siteConfig.work[locale], ...t.more].map((label) => (
+            {/* Panthal work has its own page above; generators are only listed with the contact details. */}
+            {[...siteConfig.work[locale].slice(0, 2), ...t.more].map((label) => (
               <li key={label}>
                 <SmartLink href="/contact" className={chip}>
                   {label}

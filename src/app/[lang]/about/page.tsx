@@ -11,7 +11,6 @@ import { LogoMark } from "@/components/ui/logo";
 import { Reveal } from "@/components/ui/motion";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stats } from "@/components/sections/stats";
-import { Process } from "@/components/sections/process";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Highlights } from "@/components/sections/highlights";
 import { CTA } from "@/components/sections/cta";
@@ -107,7 +106,6 @@ export default async function AboutPage() {
       </section>
 
       <Highlights />
-      <Process />
       <Testimonials />
       <CTA />
       <JsonLd

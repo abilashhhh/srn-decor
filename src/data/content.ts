@@ -21,65 +21,6 @@ import type { Locale, Localized } from "@/i18n/config";
  */
 const testimonialData: { quote: Localized; name: Localized; event: Localized; place: Localized; photo?: string }[] = [];
 
-const faqData: { q: Localized; a: Localized }[] = [
-  {
-    q: { en: "How early should we book SRN Decorations?", ml: "SRN Decorations എത്ര നേരത്തെ ബുക്ക് ചെയ്യണം?" },
-    a: {
-      en: "For weddings and large events, we recommend booking 1–3 months in advance, especially during the wedding season (Chingam, Medam and December–January). Smaller events like birthdays can often be arranged within a week — just message us to check availability.",
-      ml: "വിവാഹങ്ങൾക്കും വലിയ ഇവന്റുകൾക്കും 1–3 മാസം മുമ്പേ ബുക്ക് ചെയ്യുന്നതാണ് നല്ലത്, പ്രത്യേകിച്ച് കല്യാണ സീസണിൽ (ചിങ്ങം, മേടം, ഡിസംബർ–ജനുവരി). ജന്മദിനം പോലുള്ള ചെറിയ പരിപാടികൾ പലപ്പോഴും ഒരാഴ്ചയ്ക്കുള്ളിൽ ഒരുക്കാം — ലഭ്യത അറിയാൻ ഒരു മെസേജ് അയച്ചാൽ മതി.",
-    },
-  },
-  {
-    q: { en: "Which areas do you serve?", ml: "ഏതൊക്കെ സ്ഥലങ്ങളിൽ നിങ്ങൾ സേവനം നൽകുന്നു?" },
-    a: {
-      en: "We're based in Chittilamchery, Palakkad district, and regularly work across Palakkad district — Ottapalam, Shoranur, Chittur, Alathur, Mannarkkad, Pattambi, Nemmara and more — as well as Thrissur, Malappuram and Coimbatore. Destination events elsewhere in Kerala are welcome too.",
-      ml: "പാലക്കാട് ജില്ലയിലെ ചിറ്റിലഞ്ചേരി ആസ്ഥാനമായി, ഒറ്റപ്പാലം, ഷൊർണൂർ, ചിറ്റൂർ, ആലത്തൂർ, മണ്ണാർക്കാട്, പട്ടാമ്പി, നെന്മാറ തുടങ്ങി പാലക്കാട് ജില്ലയിലുടനീളവും തൃശ്ശൂർ, മലപ്പുറം, കോയമ്പത്തൂർ എന്നിവിടങ്ങളിലും ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കുന്നു. കേരളത്തിലെ മറ്റിടങ്ങളിലെ ഡെസ്റ്റിനേഷൻ ഇവന്റുകളും സ്വാഗതം.",
-    },
-  },
-  {
-    q: { en: "Can you create a custom theme for our event?", ml: "ഞങ്ങളുടെ ഇവന്റിനായി ഒരു കസ്റ്റം തീം ഒരുക്കാമോ?" },
-    a: {
-      en: "Absolutely. Share your ideas, colours, or even a few Instagram references and we'll design a custom concept with a mood board before anything is built.",
-      ml: "തീർച്ചയായും. നിങ്ങളുടെ ആശയങ്ങളോ ഇഷ്ട നിറങ്ങളോ ഏതാനും ഇൻസ്റ്റാഗ്രാം റഫറൻസുകളോ പങ്കുവെക്കൂ — ഒന്നും നിർമ്മിക്കുന്നതിന് മുമ്പ് മൂഡ് ബോർഡോടു കൂടിയ ഒരു കസ്റ്റം ആശയം ഞങ്ങൾ തയ്യാറാക്കും.",
-    },
-  },
-  {
-    q: { en: "Do you use fresh flowers?", ml: "നിങ്ങൾ പുതുപ്പൂക്കൾ ഉപയോഗിക്കാറുണ്ടോ?" },
-    a: {
-      en: "Yes — jasmine, roses, marigold, orchids and seasonal flowers are sourced fresh for every event. We also offer premium artificial florals for longer-lasting or budget-friendly setups.",
-      ml: "ഉണ്ട് — മുല്ല, റോസ്, ജമന്തി, ഓർക്കിഡ്, സീസണിലെ പൂക്കൾ എന്നിവ ഓരോ ഇവന്റിനും പുതുമയോടെ ശേഖരിക്കുന്നു. കൂടുതൽ നാൾ നിലനിൽക്കുന്നതോ ബജറ്റിന് ഇണങ്ങുന്നതോ ആയ പ്രീമിയം ആർട്ടിഫിഷ്യൽ പൂക്കളും ലഭ്യമാണ്.",
-    },
-  },
-  {
-    q: { en: "Do you provide a site visit before the event?", ml: "ഇവന്റിന് മുമ്പ് വേദി സന്ദർശിക്കാറുണ്ടോ?" },
-    a: {
-      en: "For weddings, receptions and corporate events we visit the venue to plan layout, power and lighting. For home functions, photos and measurements of the space usually work perfectly.",
-      ml: "വിവാഹം, റിസപ്ഷൻ, കോർപ്പറേറ്റ് ഇവന്റുകൾ എന്നിവയ്ക്ക് ലേഔട്ട്, വൈദ്യുതി, ലൈറ്റിംഗ് എന്നിവ പ്ലാൻ ചെയ്യാൻ ഞങ്ങൾ വേദി സന്ദർശിക്കും. വീട്ടിലെ ചടങ്ങുകൾക്ക് സ്ഥലത്തിന്റെ ഫോട്ടോകളും അളവുകളും സാധാരണയായി മതിയാകും.",
-    },
-  },
-  {
-    q: { en: "What about catering, photography and makeup?", ml: "കാറ്ററിംഗ്, ഫോട്ടോഗ്രാഫി, മേക്കപ്പ് എന്നിവയോ?" },
-    a: {
-      en: "Decoration, lighting, sound and event coordination are our core. We regularly work alongside trusted caterers, photographers and makeup artists in Palakkad and can recommend or coordinate with them for you.",
-      ml: "ഡെക്കറേഷൻ, ലൈറ്റിംഗ്, സൗണ്ട്, ഇവന്റ് ഏകോപനം എന്നിവയാണ് ഞങ്ങളുടെ പ്രധാന മേഖല. പാലക്കാട്ടെ വിശ്വസ്തരായ കാറ്ററർമാർ, ഫോട്ടോഗ്രാഫർമാർ, മേക്കപ്പ് ആർട്ടിസ്റ്റുകൾ എന്നിവരോടൊപ്പം ഞങ്ങൾ പതിവായി പ്രവർത്തിക്കാറുണ്ട് — അവരെ നിർദ്ദേശിക്കാനോ നിങ്ങൾക്കായി ഏകോപിപ്പിക്കാനോ ഞങ്ങൾക്ക് കഴിയും.",
-    },
-  },
-  {
-    q: { en: "How does payment work?", ml: "പണമടയ്ക്കൽ എങ്ങനെയാണ്?" },
-    a: {
-      en: "Your date is confirmed with an advance payment and the balance is settled before the event. Exact terms are listed clearly in your written quotation — no hidden charges.",
-      ml: "ഒരു അഡ്വാൻസ് തുക നൽകുന്നതോടെ നിങ്ങളുടെ തീയതി ഉറപ്പാകും; ബാക്കി തുക ഇവന്റിന് മുമ്പ് നൽകിയാൽ മതി. കൃത്യമായ വ്യവസ്ഥകൾ രേഖാമൂലമുള്ള ക്വട്ടേഷനിൽ വ്യക്തമായി നൽകിയിരിക്കും — മറഞ്ഞിരിക്കുന്ന ചാർജുകളില്ല.",
-    },
-  },
-  {
-    q: { en: "Is setup and dismantling included?", ml: "സെറ്റപ്പും അഴിച്ചുമാറ്റലും ഉൾപ്പെടുമോ?" },
-    a: {
-      en: "Yes. Our crew handles transport, full setup well before the event starts, and complete dismantling and clean-up afterwards.",
-      ml: "ഉവ്വ്. ഗതാഗതം, ഇവന്റ് തുടങ്ങുന്നതിന് ഏറെ മുമ്പേയുള്ള പൂർണ്ണ സെറ്റപ്പ്, ശേഷമുള്ള അഴിച്ചുമാറ്റലും വൃത്തിയാക്കലും — എല്ലാം ഞങ്ങളുടെ ടീം നോക്കും.",
-    },
-  },
-];
-
 /**
  * Towns we serve. The first one is our own place;
  * `km` is the distance by road from there, and the
@@ -110,55 +51,12 @@ export const towns: Town[] = [
   { id: "malappuram", name: { en: "Malappuram", ml: "മലപ്പുറം" }, at: [76.074, 11.051], km: 96, major: true },
 ];
 
-const processStepData: { title: Localized; text: Localized; icon: IconName }[] = [
-  {
-    title: { en: "Consultation", ml: "കൂടിയാലോചന" },
-    text: {
-      en: "Tell us about your event over a call, WhatsApp or a visit. We listen to your ideas, traditions, guest count and budget.",
-      ml: "ഫോൺ, വാട്ട്സ്ആപ്പ് അല്ലെങ്കിൽ നേരിട്ടുള്ള സന്ദർശനം വഴി നിങ്ങളുടെ ഇവന്റിനെക്കുറിച്ച് പറയൂ. നിങ്ങളുടെ ആശയങ്ങളും ആചാരങ്ങളും അതിഥികളുടെ എണ്ണവും ബജറ്റും ഞങ്ങൾ ശ്രദ്ധയോടെ കേൾക്കുന്നു.",
-    },
-    icon: "message",
-  },
-  {
-    title: { en: "Concept & Quote", ml: "ആശയവും ക്വട്ടേഷനും" },
-    text: {
-      en: "We share a theme concept, mood board and a transparent, itemised quotation — revised until it feels just right.",
-      ml: "തീം ആശയവും മൂഡ് ബോർഡും സുതാര്യവും വിശദവുമായ ക്വട്ടേഷനും ഞങ്ങൾ പങ്കുവെക്കുന്നു — നിങ്ങൾക്ക് പൂർണ്ണ തൃപ്തി വരുന്നത് വരെ മാറ്റങ്ങൾ വരുത്താം.",
-    },
-    icon: "palette",
-  },
-  {
-    title: { en: "Venue Planning", ml: "വേദി ആസൂത്രണം" },
-    text: {
-      en: "Our team checks the venue for layout, power and lighting, and locks in flowers, materials and crew.",
-      ml: "ലേഔട്ട്, വൈദ്യുതി, ലൈറ്റിംഗ് എന്നിവയ്ക്കായി ഞങ്ങളുടെ ടീം വേദി പരിശോധിക്കുന്നു; പൂക്കളും സാമഗ്രികളും ജോലിക്കാരെയും ഉറപ്പാക്കുന്നു.",
-    },
-    icon: "map",
-  },
-  {
-    title: { en: "Setup Day", ml: "ഒരുക്കത്തിന്റെ ദിനം" },
-    text: {
-      en: "Our crew builds and styles everything well before guests arrive, with a coordinator on site throughout.",
-      ml: "അതിഥികൾ എത്തുന്നതിന് ഏറെ മുമ്പേ ഞങ്ങളുടെ ടീം എല്ലാം ഒരുക്കുന്നു; മുഴുവൻ സമയവും ഒരു കോർഡിനേറ്റർ സ്ഥലത്തുണ്ടാകും.",
-    },
-    icon: "hammer",
-  },
-  {
-    title: { en: "Celebrate", ml: "ആഘോഷിക്കൂ" },
-    text: {
-      en: "You enjoy every moment. After the event, we dismantle and clean up — you won't have to lift a finger.",
-      ml: "ഓരോ നിമിഷവും നിങ്ങൾ ആസ്വദിക്കൂ. ഇവന്റിന് ശേഷം അഴിച്ചുമാറ്റലും വൃത്തിയാക്കലും ഞങ്ങൾ ചെയ്യും — നിങ്ങൾ ഒന്നും ചെയ്യേണ്ടതില്ല.",
-    },
-    icon: "sparkles",
-  },
-];
-
 const highlightData: { title: Localized; text: Localized; icon: IconName }[] = [
   {
     title: { en: "End-to-end management", ml: "തുടക്കം മുതൽ ഒടുക്കം വരെ" },
     text: {
-      en: "Décor, lighting, sound and coordination under one roof — one call handles everything.",
-      ml: "ഡെക്കറേഷൻ, ലൈറ്റിംഗ്, സൗണ്ട്, ഏകോപനം — എല്ലാം ഒരു കുടക്കീഴിൽ. ഒരൊറ്റ കോളിൽ എല്ലാം ശരിയാകും.",
+      en: "Décor, stage, panthal and coordination under one roof — one call handles everything.",
+      ml: "അലങ്കാരം, സ്റ്റേജ്, പന്തൽ, ഏകോപനം — എല്ലാം ഒരു കുടക്കീഴിൽ. ഒരൊറ്റ കോളിൽ എല്ലാം ശരിയാകും.",
     },
     icon: "layers",
   },
@@ -274,19 +172,19 @@ const aboutData: {
     ml: "ഏറ്റവും മനോഹരമായ ആഘോഷങ്ങൾ അനായാസമായി തോന്നണം — കുടുംബത്തിനും, കടന്നുവരുന്ന ഓരോ അതിഥിക്കും. അതാണ് ഞങ്ങളുടെ വിശ്വാസം.",
   },
   crew: {
-    en: "Behind every event is a small, dedicated crew — designers, florists, electricians and set builders — who plan carefully, arrive early and stay until the last lamp is packed away.",
-    ml: "ഓരോ ഇവന്റിനും പിന്നിൽ ഡിസൈനർമാർ, ഫ്ലോറിസ്റ്റുകൾ, ഇലക്ട്രീഷ്യന്മാർ, സെറ്റ് നിർമ്മാതാക്കൾ എന്നിവരടങ്ങുന്ന ചെറുതെങ്കിലും അർപ്പണബോധമുള്ള ഒരു ടീമുണ്ട് — ശ്രദ്ധയോടെ പ്ലാൻ ചെയ്ത്, നേരത്തെയെത്തി, അവസാന വിളക്കും പാക്ക് ചെയ്യുന്നത് വരെ അവർ കൂടെയുണ്ടാകും.",
+    en: "Behind every event is a small, dedicated crew — designers, florists and set builders — who plan carefully, arrive early and stay until the last lamp is packed away.",
+    ml: "ഓരോ ഇവന്റിനും പിന്നിൽ ഡിസൈനർമാർ, ഫ്ലോറിസ്റ്റുകൾ, സെറ്റ് നിർമ്മാതാക്കൾ എന്നിവരടങ്ങുന്ന ചെറുതെങ്കിലും അർപ്പണബോധമുള്ള ഒരു ടീമുണ്ട് — ശ്രദ്ധയോടെ പ്ലാൻ ചെയ്ത്, നേരത്തെയെത്തി, അവസാന വിളക്കും പാക്ക് ചെയ്യുന്നത് വരെ അവർ കൂടെയുണ്ടാകും.",
   },
   title: { en: "Rooted in Palakkad.", ml: "പാലക്കാടിന്റെ മണ്ണിൽ വേരൂന്നി," },
   highlight: { en: "Crafted with heart.", ml: "ഹൃദയപൂർവം ഒരുക്കുന്നു." },
   paragraphs: {
     en: [
       "SRN Decorations works from a simple belief: every celebration, big or small, deserves to look and feel extraordinary. We plan, build and decorate the whole setting, from the first sketch to the last lamp.",
-      "Our team brings Kerala traditions like nilavilakku, kasavu, jasmine and pookalam together with modern design, lighting and staging. A Noolukettu at home and a full wedding hall get the same care.",
+      "Our team brings Kerala traditions like nilavilakku, kasavu, jasmine and pookalam together with modern design and staging. A Noolukettu at home and a full wedding hall get the same care.",
     ],
     ml: [
       "ചെറുതായാലും വലുതായാലും, ഓരോ ആഘോഷവും മനോഹരമായിരിക്കണം എന്ന ലളിതമായ വിശ്വാസമാണ് SRN Decorations-ന്റെ അടിത്തറ. ആദ്യത്തെ രേഖാചിത്രം മുതൽ അവസാനത്തെ വിളക്ക് വരെ, മുഴുവൻ ഒരുക്കവും ഞങ്ങൾ പ്ലാൻ ചെയ്ത് നിർമ്മിച്ച് അലങ്കരിക്കുന്നു.",
-      "നിലവിളക്ക്, കസവ്, മുല്ലപ്പൂ, പൂക്കളം തുടങ്ങിയ കേരളീയ പാരമ്പര്യങ്ങളെ ആധുനിക ഡിസൈനും ലൈറ്റിംഗുമായി ഞങ്ങൾ ഇണക്കിച്ചേർക്കുന്നു. വീട്ടിലെ ഒരു നൂലുകെട്ടിനും വലിയൊരു വിവാഹ ഹാളിനും ഒരേ ശ്രദ്ധ.",
+      "നിലവിളക്ക്, കസവ്, മുല്ലപ്പൂ, പൂക്കളം തുടങ്ങിയ കേരളീയ പാരമ്പര്യങ്ങളെ ആധുനിക ഡിസൈനുമായി ഞങ്ങൾ ഇണക്കിച്ചേർക്കുന്നു. വീട്ടിലെ ഒരു നൂലുകെട്ടിനും വലിയൊരു വിവാഹ ഹാളിനും ഒരേ ശ്രദ്ധ.",
     ],
   },
 };
@@ -303,18 +201,8 @@ export function getTestimonials(locale: Locale) {
 
 export type Testimonial = ReturnType<typeof getTestimonials>[number];
 
-export function getFaqs(locale: Locale) {
-  return faqData.map((f) => ({ q: f.q[locale], a: f.a[locale] }));
-}
-
-export type Faq = ReturnType<typeof getFaqs>[number];
-
 export function getServiceAreas(locale: Locale) {
   return towns.map((town) => town.name[locale]);
-}
-
-export function getProcessSteps(locale: Locale) {
-  return processStepData.map((s) => ({ title: s.title[locale], text: s.text[locale], icon: s.icon }));
 }
 
 export function getHighlights(locale: Locale) {

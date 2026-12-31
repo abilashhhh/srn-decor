@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { getFaqs, getServiceAreas } from "@/data/content";
+import { getServiceAreas } from "@/data/content";
 import { getServices, type Service } from "@/data/services";
 import { defaultLocale, htmlLang, localizePath, locales, ogLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -96,19 +96,6 @@ export function localBusinessJsonLd(locale: Locale) {
         itemOffered: { "@type": "Service", name: s.title, url: absoluteUrl(localizePath(locale, `/services/${s.slug}`)) },
       })),
     },
-  };
-}
-
-export function faqJsonLd(locale: Locale) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    inLanguage: htmlLang[locale],
-    mainEntity: getFaqs(locale).map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
   };
 }
 

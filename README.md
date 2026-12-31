@@ -14,7 +14,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 
 | Route | What's there |
 | --- | --- |
-| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, all kinds of work, process, map, FAQ, call to action |
+| `/` | Home: hero with a quick availability form, about, services, styles, stage designer, gallery, all kinds of work, map, call to action |
 | `/services` | All services |
 | `/services/[slug]` | One page per service (8 total): description, signature touches, what's included and a photo gallery |
 | `/packages` | Switched off: leads to `/services`. Classic, Premium, Royal and the budget estimator come back with `show` in `src/config/site.ts` |
@@ -22,7 +22,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 | `/events`, `/events/[slug]` | Real events. Hidden until there is one in `src/data/events.ts` |
 | `/gallery` | Filterable photo gallery with a full-screen lightbox |
 | `/contact` | Enquiry form, contact details and the map of towns served |
-| `/about` | Our story, values, the team behind the scenes, process and reviews |
+| `/about` | Our story, values, the team behind the scenes and reviews |
 | 404 | A bilingual "page not found" page |
 | `/admin` | **Admin portal** (password-protected): inventory, availability, bookings and website enquiries — see below |
 
@@ -42,7 +42,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 **SEO and quality**
 
 - Metadata and Open Graph tags on every page, plus an auto-generated social-share image.
-- Structured data for Google: `LocalBusiness`, `FAQPage`, `Service` and `BreadcrumbList`, in the page's language.
+- Structured data for Google: `LocalBusiness`, `Service` and `BreadcrumbList`, in the page's language.
 - `hreflang` links between the English and Malayalam version of every page, in both the page head and the sitemap.
 - `sitemap.xml`, `robots.txt`, a web app manifest and app icons.
 - Honours the "reduced motion" accessibility setting, keeps visible keyboard focus, and includes a skip-to-content link.
@@ -80,7 +80,7 @@ Nearly everything can be changed without touching the components.
 | Phone, WhatsApp, email, address, hours, social links, Google profile, stats, year founded, `show` (sections switched on or off) and `confirmed` (what may be shown) | `src/config/site.ts` |
 | Services: text, prices, photos, what's included | `src/data/services.ts` |
 | Gallery photos and descriptions | `src/data/gallery.ts` |
-| Reviews, FAQs, towns served, process steps, highlights, about text | `src/data/content.ts` |
+| Reviews, towns served, highlights, about text | `src/data/content.ts` |
 | Budget-estimator prices | `src/data/estimator.ts` |
 | Real events (with the family's permission) | `src/data/events.ts` |
 | Films: YouTube links or files | `src/data/films.ts` |
@@ -92,7 +92,7 @@ Nearly everything can be changed without touching the components.
 
 Text visitors read is written twice, side by side, as `{ en: "…", ml: "…" }` in the data files. The rest of the interface text lives in `src/i18n/dictionaries/en.ts`, mirrored key for key in `ml.ts`; TypeScript reports any key missing from the Malayalam file. Words in `{braces}` (such as `{price}` or `{name}`) are filled in by the code, so keep them as they are.
 
-> The Malayalam text was written for this site and reads naturally, but have a native speaker proofread it (especially service names and FAQ answers) before launch.
+> The Malayalam text was written for this site and reads naturally, but have a native speaker proofread it (especially service names) before launch.
 
 ### Using your own photos
 
@@ -208,7 +208,7 @@ Details that aren't confirmed are hidden from visitors, not filled with samples.
 - [ ] **Instagram / Facebook / YouTube** links (links left empty are hidden)
 - [ ] **Your own photos** instead of the Unsplash placeholders. Showing stock photos as your own work would mislead customers.
 - [ ] **Genuine client reviews** (with permission) in `src/data/content.ts`
-- [ ] Check the **About** story and **FAQ** answers (especially payment terms)
+- [ ] Check the **About** story
 - [ ] Have a native speaker **proofread the Malayalam** (`src/i18n/dictionaries/ml.ts` and the `ml:` text in `src/data/`)
 - [ ] Set up **enquiry delivery** (Resend and/or Google Sheets)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the live domain
@@ -239,7 +239,7 @@ src/
 ├─ i18n/                     # Languages, dictionaries (en.ts, ml.ts) and helpers
 ├─ components/
 │  ├─ layout/                # Header, footer, mobile action bar, floating buttons
-│  ├─ sections/              # Page sections (hero, estimator, FAQ…)
+│  ├─ sections/              # Page sections (hero, estimator, map…)
 │  ├─ gallery/               # Gallery grid + lightbox
 │  ├─ forms/                 # Enquiry form
 │  ├─ admin/                 # Admin shell, forms and building blocks

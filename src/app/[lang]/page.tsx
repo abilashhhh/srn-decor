@@ -6,7 +6,7 @@ import { getServices } from "@/data/services";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
-import { faqJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/sections/hero";
 import { Availability } from "@/components/sections/availability";
 import { About } from "@/components/sections/about";
@@ -18,10 +18,8 @@ import { Packages } from "@/components/sections/packages";
 import { EstimatorSection } from "@/components/sections/estimator-section";
 import { EventsSection } from "@/components/sections/events-list";
 import { Films } from "@/components/sections/films";
-import { Process } from "@/components/sections/process";
 import { Testimonials } from "@/components/sections/testimonials";
 import { ServiceAreas } from "@/components/sections/service-areas";
-import { FAQ } from "@/components/sections/faq";
 import { CTA } from "@/components/sections/cta";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { SamplePhotoNote } from "@/components/ui/page-header";
@@ -80,12 +78,9 @@ export default async function HomePage() {
       <AllWork />
       {siteConfig.show.estimator && <EstimatorSection />}
       {siteConfig.show.packages && <Packages />}
-      <Process />
       <Testimonials />
       <ServiceAreas />
-      <FAQ />
       <CTA />
-      <JsonLd data={faqJsonLd(locale)} />
     </>
   );
 }

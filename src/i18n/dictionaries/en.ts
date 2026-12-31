@@ -28,7 +28,7 @@ export const en = {
     services: {
       title: "Services — Weddings, Receptions, Birthdays & Corporate Events",
       description:
-        "Wedding mandapams, reception stages, Haldi & Mehendi, birthday and baby shower décor, corporate events, stage lighting & sound, and traditional Kerala decorations in Palakkad.",
+        "Wedding mandapams, reception stages, Haldi & Mehendi, birthday and baby shower décor, corporate events, panthal work, and traditional Kerala decorations in Palakkad.",
     },
     gallery: {
       title: "Gallery — Wedding, Reception & Event Décor",
@@ -189,7 +189,7 @@ export const en = {
     valuesHighlight: "never compromise on.",
     studioTitle: "The details",
     studioHighlight: "you never see.",
-    studio: ["Flowers chosen fresh, the morning of", "Brass lamps, polished by hand", "Lighting tested before every event"],
+    studio: ["Flowers chosen fresh, the morning of", "Brass lamps, polished by hand", "Every stage checked before the event"],
   },
 
   services: {
@@ -208,12 +208,6 @@ export const en = {
     description:
       "We bring together Kerala's heritage, modern design and a crew that sweats the details — so you can enjoy your day.",
     imageAlt: "Women in Kerala kasavu sarees arranging flowers",
-  },
-
-  process: {
-    title: "From first call to",
-    highlight: "final applause.",
-    description: "A calm, transparent process — you always know what's happening and what comes next.",
   },
 
   estimator: {
@@ -301,8 +295,8 @@ export const en = {
   },
 
   areas: {
-    title: "From Chittilamchery",
-    highlight: "to your venue.",
+    title: "Where",
+    highlight: "we work.",
     description: "Our place is in Chittilamchery, Palakkad. We work across the district and in Thrissur, Malappuram and Coimbatore. Choose a town to follow the road from us to you.",
     center: "Palakkad",
     mapLabel: "Map of Palakkad and the towns we serve",
@@ -317,13 +311,6 @@ export const en = {
     flat: "Flat view",
     tilted: "3D view",
     directions: "Open in Google Maps",
-  },
-
-  faq: {
-    title: "Questions,",
-    highlight: "answered.",
-    description: "Everything families usually ask before booking. Can't find yours? We're a message away.",
-    ask: "Ask us on WhatsApp",
   },
 
   cta: {
