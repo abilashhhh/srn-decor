@@ -17,7 +17,7 @@ import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: `404 — ${en.meta.notFound} | SRN Decorations`,
+  title: "SRN Decorations",
   robots: { index: false },
 };
 
