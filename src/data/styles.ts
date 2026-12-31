@@ -26,12 +26,12 @@ const styleData: { id: DecorStyleId; image: string; position?: string; palette: 
   },
   {
     id: "garden",
-    image: "/gallery/floral-arch.jpg",
+    image: "/gallery/garden-stage.jpg",
     palette: ["#f2d7d5", "#e9e2cf", "#9bb08f", "#ffffff"],
     name: { en: "Garden Romance", ml: "ഉദ്യാന ചാരുത" },
     text: {
-      en: "Flower arches, fresh greenery and soft light.",
-      ml: "പൂക്കമാനങ്ങളും പച്ചിലകളും ഇളം വെളിച്ചവും.",
+      en: "Open skies, palm trees and fresh flowers.",
+      ml: "തുറന്ന ആകാശവും പനകളും പുതുപ്പൂക്കളും.",
     },
   },
   {

@@ -133,7 +133,7 @@ export const en = {
   },
 
   about: {
-    imageAlt: "Gold arches, chandeliers and fresh greenery behind a cream sofa",
+    imageAlt: "Couple walking the red carpet at a garden wedding reception",
     readStory: "Read our story",
   },
 
@@ -209,7 +209,7 @@ export const en = {
     highlight: "in perfect harmony.",
     description:
       "We bring together Kerala's heritage, modern design and a crew that sweats the details — so you can enjoy your day.",
-    imageAlt: "Red and white flower ring above a gold sofa",
+    imageAlt: "Red rose canopy, gold sofa and tall candles beneath yellow drapes",
   },
 
   estimator: {
