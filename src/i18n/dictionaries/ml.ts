@@ -501,6 +501,7 @@ export const ml: Dictionary = {
   },
 
   footer: {
+    developedBy: "വെബ്സൈറ്റ് ഒരുക്കിയത്",
     explore: "പേജുകൾ",
     services: "സേവനങ്ങൾ",
     contact: "ബന്ധപ്പെടാം",

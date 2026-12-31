@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { getServices } from "@/data/services";
@@ -127,10 +128,19 @@ export async function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-x-6 gap-y-1 border-t border-on-band-2/20 py-6 pb-24 text-sm sm:flex-row sm:justify-between md:pb-6">
+        <div className="flex flex-col gap-x-6 gap-y-1 border-t border-on-band-2/20 py-6 pb-24 text-sm sm:flex-row sm:items-center sm:justify-between md:pr-16 md:pb-6">
           <p>
             © {year} {siteConfig.legalName}
           </p>
+          <a
+            href={siteConfig.developer.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2.5 self-start transition-colors hover:text-on-band sm:self-auto"
+          >
+            {dict.footer.developedBy}
+            <Image src="/brand/risingbough.svg" alt={siteConfig.developer.name} width={108} height={24} unoptimized className="h-6 w-auto" />
+          </a>
         </div>
       </div>
     </footer>
