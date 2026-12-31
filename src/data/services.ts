@@ -45,13 +45,14 @@ const serviceData: ServiceData[] = [
     facts: { guests: [200, 2000], setupHours: [6, 10], lead: [1, 3, "months"], crew: [10, 25] },
     icon: "gem",
     category: "weddings",
-    image: "1587271636175-90d58cdad458",
+    image: "/gallery/bronze-pillars.jpg",
     gallery: [
-      "1587271407850-8d438ca9fdf2",
-      "1756190564669-215843660e93",
-      "1761472606347-bfebc5a3e546",
-      "1744805624954-a6686543c3ff",
-      "1772127822562-a898d9f5733c",
+      "/gallery/gold-mandapam.jpg",
+      "/gallery/peacock.jpg",
+      "/gallery/ganesha-roses.jpg",
+      "/gallery/gold-entrance.jpg",
+      "/gallery/kasavu-fan.jpg",
+      "/gallery/gold-krishna.jpg",
     ],
     startingFrom: 75000,
     copy: {
@@ -102,13 +103,15 @@ const serviceData: ServiceData[] = [
     facts: { guests: [100, 1500], setupHours: [4, 8], lead: [3, 8, "weeks"], crew: [8, 18] },
     icon: "heart",
     category: "receptions",
-    image: "1760080839536-1936f4ec2c23",
+    image: "/gallery/marble-gold.jpg",
     gallery: [
-      "1744804298431-57953e4eaba0",
-      "1727430256509-0f897d6f4765",
-      "1744804298565-a25360f791ec",
-      "1772127822525-7eda37383b9f",
-      "1772127822514-682aeffcc0d3",
+      "/gallery/white-ring.jpg",
+      "/gallery/floral-arch.jpg",
+      "/gallery/green-arches.jpg",
+      "/gallery/red-roses.jpg",
+      "/gallery/monogram.jpg",
+      "/gallery/fairy-ring.jpg",
+      "/gallery/panthal-stage.jpg",
     ],
     startingFrom: 45000,
     copy: {
@@ -215,12 +218,11 @@ const serviceData: ServiceData[] = [
     facts: { guests: [20, 300], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 8] },
     icon: "cake",
     category: "birthdays",
-    image: "1741969494307-55394e3e4071",
+    image: "/gallery/pink-frame.jpg",
     gallery: [
+      "1741969494307-55394e3e4071",
       "1758870041148-31d28fdf34d9",
-      "1643175816971-a463dee6ae61",
       "1530103862676-de8c9debad1d",
-      "1602631985686-1bb0e6a8696e",
     ],
     startingFrom: 12000,
     copy: {
@@ -273,8 +275,12 @@ const serviceData: ServiceData[] = [
     facts: { guests: [20, 200], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 6] },
     icon: "baby",
     category: "other",
-    image: "1768776183122-95c7d3adbf3e",
-    gallery: ["1644785421448-e1b038f2381e", "1780586382191-bef9c740798e", "1768776183829-45e5f7553629"],
+    image: "/gallery/angel-wings.jpg",
+    gallery: [
+      "/gallery/valakappu.jpg",
+      "1768776183122-95c7d3adbf3e",
+      "1768776183829-45e5f7553629",
+    ],
     startingFrom: 15000,
     copy: {
       en: {
@@ -326,11 +332,11 @@ const serviceData: ServiceData[] = [
     facts: { guests: [50, 2000], setupHours: [6, 12], lead: [2, 6, "weeks"], crew: [8, 30] },
     icon: "briefcase",
     category: "corporate",
-    image: "1519167758481-83f550bb49b3",
+    image: "/gallery/inauguration.jpg",
     gallery: [
+      "/gallery/red-aisle.jpg",
+      "1519167758481-83f550bb49b3",
       "1511578314322-379afb476865",
-      "1540575467063-178a50c2df87",
-      "1531058020387-3be344556be6",
     ],
     startingFrom: 40000,
     copy: {
@@ -381,8 +387,12 @@ const serviceData: ServiceData[] = [
     facts: { guests: [50, 1500], setupHours: [4, 10], lead: [1, 4, "weeks"], crew: [4, 15] },
     icon: "layers",
     category: "receptions",
-    image: "1772127822514-682aeffcc0d3",
-    gallery: ["1744891470493-44321ef136a2", "1772127822525-7eda37383b9f", "1744891471118-f74c0453cd21"],
+    image: "/gallery/panthal-aisle.jpg",
+    gallery: [
+      "/gallery/panthal-stage.jpg",
+      "/gallery/red-aisle.jpg",
+      "/gallery/valakappu.jpg",
+    ],
     startingFrom: 20000,
     copy: {
       en: {

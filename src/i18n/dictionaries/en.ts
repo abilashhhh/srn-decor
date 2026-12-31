@@ -87,6 +87,8 @@ export const en = {
     /** Label of the language switch, which leads to the *other* language. */
     switchLanguage: "Read this page in Malayalam",
     enquireNow: "Enquire now",
+    someSampleNote: "Some of these are sample photographs, shown for inspiration. The rest are our own work.",
+    samplePhoto: "Sample photograph, shown for inspiration.",
     sampleNote: "Sample photographs, shown for inspiration. Photographs of our own events will replace them.",
   },
 
@@ -131,7 +133,7 @@ export const en = {
   },
 
   about: {
-    imageAlt: "Ornate stage with chandeliers decorated for a wedding",
+    imageAlt: "Outdoor stage with a white flower arch under a maroon and white panthal",
     readStory: "Read our story",
   },
 
@@ -207,7 +209,7 @@ export const en = {
     highlight: "in perfect harmony.",
     description:
       "We bring together Kerala's heritage, modern design and a crew that sweats the details — so you can enjoy your day.",
-    imageAlt: "Women in Kerala kasavu sarees arranging flowers",
+    imageAlt: "Kasavu fan backdrop edged with flowers",
   },
 
   estimator: {

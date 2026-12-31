@@ -17,7 +17,7 @@ export async function CTA() {
   return (
     <section className="relative isolate flex min-h-[34rem] items-center overflow-hidden bg-band text-on-band [--focus:var(--band-accent)] lg:min-h-[40rem]">
       <Image
-        src={photo("1756190564669-215843660e93", 2200)}
+        src={photo("/gallery/floral-arch.jpg", 2200)}
         alt=""
         fill
         sizes="100vw"

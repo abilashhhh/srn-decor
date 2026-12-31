@@ -171,7 +171,7 @@ export default async function ServicePage({ params }: PageProps<"/[lang]/service
         <div className="container-x">
           <SectionHeading title={service.title} highlight={t.galleryHighlight} />
           <GalleryGrid items={photos} showFilters={false} className="mt-12" />
-          <SamplePhotoNote className="mt-6" />
+          <SamplePhotoNote images={service.gallery} className="mt-6" />
         </div>
       </section>
 

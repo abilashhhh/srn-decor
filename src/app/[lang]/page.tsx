@@ -49,7 +49,7 @@ export default async function HomePage() {
             <ServicesGrid swipeOnMobile />
           </div>
           <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <SamplePhotoNote className="max-w-md" />
+            <SamplePhotoNote images={getServices(locale).map((s) => s.image)} className="max-w-md" />
             <SmartLink href="/services" className={buttonClass({ variant: "outline" })}>
               {dict.services.explore} <ArrowRight className="size-4" aria-hidden />
             </SmartLink>
@@ -67,7 +67,6 @@ export default async function HomePage() {
           <SectionHeading align="center" title={dict.gallery.title} highlight={dict.gallery.highlight} description={dict.gallery.description} />
           <GalleryGrid items={homeGallery(locale)} showFilters={false} className="mt-12" />
           <div className="mt-10 flex flex-col items-center gap-5 text-center">
-            <SamplePhotoNote />
             <SmartLink href="/gallery" className={buttonClass({ variant: "outline", size: "lg" })}>
               {dict.gallery.viewAll} <ArrowRight className="size-4" aria-hidden />
             </SmartLink>

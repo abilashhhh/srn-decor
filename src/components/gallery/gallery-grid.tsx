@@ -6,10 +6,9 @@ import Image from "next/image";
 import { AnimatePresence, LayoutGroup, motion, type PanInfo } from "motion/react";
 import { ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
 import { galleryCategories, type GalleryCategory, type GalleryPhoto } from "@/data/gallery";
-import { siteConfig } from "@/config/site";
 import { format } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
-import { cn, photo } from "@/lib/utils";
+import { cn, isSample, photo } from "@/lib/utils";
 import { getLenis } from "@/lib/lenis";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -333,7 +332,7 @@ function Lightbox({
             <p className="label text-band-accent">{t.categories[item.category]}</p>
             <p className="mt-2 text-base text-on-band-2">{item.alt}</p>
             <p className="mt-2 text-[0.9375rem] text-on-band-2 sm:hidden">{t.swipe}</p>
-            {!siteConfig.confirmed.photos && <p className="mt-2 text-sm text-on-band-2">{dict.common.sampleNote}</p>}
+            {isSample(item.id) && <p className="mt-2 text-sm text-on-band-2">{dict.common.samplePhoto}</p>}
           </div>
         </motion.div>
       )}

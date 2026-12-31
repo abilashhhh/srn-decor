@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
+import { getServices } from "@/data/services";
 import { breadcrumbJsonLd, JsonLd, pageMetadata } from "@/lib/seo";
 import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { ServicesGrid } from "@/components/sections/services-grid";
@@ -26,14 +27,14 @@ export default async function ServicesPage() {
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1744891470493-44321ef136a2"
-        position="50% 40%"
+        image="/gallery/white-ring.jpg"
+        position="50% 50%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.services }]}
       />
       <section className="py-20 sm:py-28">
         <div className="container-x">
           <ServicesGrid />
-          <SamplePhotoNote className="mt-6" />
+          <SamplePhotoNote images={getServices(locale).map((s) => s.image)} className="mt-6" />
         </div>
       </section>
       <Promises />

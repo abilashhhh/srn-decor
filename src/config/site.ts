@@ -110,8 +110,6 @@ export const siteConfig = {
     prices: false as boolean,
     /** Guest, crew and set-up figures in data/services.ts. */
     facts: false as boolean,
-    /** Every photo is of your own work. Until then a "sample photographs" note is shown with them. */
-    photos: false as boolean,
   },
 } as const;
 

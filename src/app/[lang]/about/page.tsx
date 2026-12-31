@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
   return pageMetadata({ locale: lang, path: "/about", ...getDictionary(lang).meta.about });
 }
 
-// TODO: replace with photos of your own team and store.
-const studio = ["1789971649652-ae5dfeeaa7b4", "1577083753695-e010191bacb5", "1744804298431-57953e4eaba0"];
+// TODO: the first two are samples; replace with photos of your own team and store.
+const studio = ["1789971649652-ae5dfeeaa7b4", "1577083753695-e010191bacb5", "/gallery/marble-gold.jpg"];
 
 export default async function AboutPage() {
   const { locale, dict } = await getI18n();
@@ -35,7 +35,7 @@ export default async function AboutPage() {
         title={about.title}
         highlight={about.highlight}
         description={t.description}
-        image="1680491026542-a99730a0e235"
+        image="/gallery/bronze-pillars.jpg"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.about }]}
       />
 
@@ -58,7 +58,7 @@ export default async function AboutPage() {
             </div>
             <Reveal className="arch relative aspect-3/4 overflow-hidden bg-hair">
               <Image
-                src={photo("1787295779612-b3182bea0a81", 1100)}
+                src={photo("/gallery/panthal-aisle.jpg", 1100)}
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 40vw, 100vw"
@@ -101,7 +101,7 @@ export default async function AboutPage() {
               </li>
             ))}
           </ul>
-          <SamplePhotoNote className="mt-8" />
+          <SamplePhotoNote images={studio} className="mt-8" />
         </div>
       </section>
 

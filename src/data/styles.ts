@@ -6,37 +6,37 @@ export type DecorStyleId = "kerala" | "royal" | "garden" | "minimal";
 const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Localized; text: Localized }[] = [
   {
     id: "kerala",
-    image: "1577083753695-e010191bacb5",
+    image: "/gallery/valakappu.jpg",
     palette: ["#f4eedf", "#b8913f", "#fbfaf4", "#3e6b45"],
     name: { en: "Kerala Traditional", ml: "കേരളീയ പാരമ്പര്യം" },
     text: {
-      en: "Kasavu, brass lamps, jasmine and banana leaf.",
-      ml: "കസവും ഓട്ടുവിളക്കും മുല്ലപ്പൂവും വാഴയിലയും.",
+      en: "Banana leaf, jasmine strings and marigold.",
+      ml: "വാഴയിലയും മുല്ലമാലകളും ജമന്തിയും.",
     },
   },
   {
     id: "royal",
-    image: "1761472606347-bfebc5a3e546",
+    image: "/gallery/ganesha-roses.jpg",
     palette: ["#6b1e2a", "#c9a14a", "#f3e6cf", "#2b2320"],
     name: { en: "Royal Grandeur", ml: "രാജകീയ പ്രൗഢി" },
     text: {
-      en: "Chandeliers, deep drapes and gilded arches.",
-      ml: "ഷാൻഡലിയറുകളും കടുംനിറ തുണികളും സ്വർണ്ണ കമാനങ്ങളും.",
+      en: "Carved gold panels, tall pillars and red roses.",
+      ml: "സ്വർണ്ണ കൊത്തുപണികളും ഉയർന്ന തൂണുകളും ചുവന്ന റോസാപ്പൂക്കളും.",
     },
   },
   {
     id: "garden",
-    image: "1772127822525-7eda37383b9f",
+    image: "/gallery/green-arches.jpg",
     palette: ["#f2d7d5", "#e9e2cf", "#9bb08f", "#ffffff"],
     name: { en: "Garden Romance", ml: "ഉദ്യാന ചാരുത" },
     text: {
-      en: "Open skies, soft pastels and fairy lights.",
-      ml: "തുറന്ന ആകാശവും ഇളം നിറങ്ങളും ഫെയറി ലൈറ്റുകളും.",
+      en: "Fresh greenery, soft light and golden arches.",
+      ml: "പച്ചിലകളും ഇളം വെളിച്ചവും സ്വർണ്ണ കമാനങ്ങളും.",
     },
   },
   {
     id: "minimal",
-    image: "1772127822562-a898d9f5733c",
+    image: "/gallery/white-ring.jpg",
     palette: ["#ffffff", "#e8e6e1", "#8a9a80", "#c8b79a"],
     name: { en: "Modern Minimal", ml: "ആധുനിക ലാളിത്യം" },
     text: {

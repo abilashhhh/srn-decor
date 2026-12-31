@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { galleryPhotos } from "@/data/gallery";
+import { gallery, galleryPhotos } from "@/data/gallery";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
@@ -26,13 +26,13 @@ export default async function GalleryPage() {
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1744805624954-a6686543c3ff"
-        position="50% 78%"
+        image="/gallery/marble-gold.jpg"
+        position="50% 60%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.gallery }]}
       />
       <section className="py-16 sm:py-24">
         <div className="container-x">
-          <SamplePhotoNote className="mb-6" />
+          <SamplePhotoNote images={gallery.map((g) => g.id)} className="mb-6" />
           <GalleryGrid items={galleryPhotos(locale)} />
         </div>
       </section>
