@@ -21,18 +21,18 @@ export async function About() {
             <div aria-hidden className="pookalam absolute -top-16 -left-24 -z-10 size-96 text-gold opacity-35" />
             <div className="arch relative aspect-3/4 overflow-hidden bg-hair">
               <Image
-                src={photo("/gallery/panthal-stage.jpg", 1200)}
+                src={photo("/gallery/green-arches.jpg", 1200)}
                 alt={t.imageAlt}
                 fill
                 sizes="(min-width: 1024px) 38vw, 82vw"
-                className="object-cover object-[50%_100%]"
+                className="object-cover object-[50%_60%]"
               />
             </div>
             <div className="absolute right-0 bottom-0 aspect-4/5 w-[42%] overflow-hidden rounded-2xl border-8 border-page bg-hair">
-              <Image src={photo("/gallery/kasavu-fan.jpg", 700)} alt={dict.whyUs.imageAlt} fill sizes="(min-width: 1024px) 18vw, 40vw" className="object-cover object-center" />
+              <Image src={photo("/gallery/fairy-ring.jpg", 700)} alt={dict.whyUs.imageAlt} fill sizes="(min-width: 1024px) 18vw, 40vw" className="object-cover object-[38%_50%]" />
             </div>
             <div className="absolute top-[16%] right-0 aspect-square w-[27%] overflow-hidden rounded-full border-8 border-page bg-hair">
-              <Image src={photo("/gallery/red-roses.jpg", 500)} alt="" fill sizes="(min-width: 1024px) 12vw, 26vw" className="object-cover" />
+              <Image src={photo("/gallery/peacock.jpg", 500)} alt="" fill sizes="(min-width: 1024px) 12vw, 26vw" className="object-cover object-[42%_50%]" />
             </div>
           </Reveal>
           <Reveal>

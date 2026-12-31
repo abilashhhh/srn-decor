@@ -26,17 +26,17 @@ const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Loc
   },
   {
     id: "garden",
-    image: "/gallery/green-arches.jpg",
+    image: "/gallery/floral-arch.jpg",
     palette: ["#f2d7d5", "#e9e2cf", "#9bb08f", "#ffffff"],
     name: { en: "Garden Romance", ml: "ഉദ്യാന ചാരുത" },
     text: {
-      en: "Fresh greenery, soft light and golden arches.",
-      ml: "പച്ചിലകളും ഇളം വെളിച്ചവും സ്വർണ്ണ കമാനങ്ങളും.",
+      en: "Flower arches, fresh greenery and soft light.",
+      ml: "പൂക്കമാനങ്ങളും പച്ചിലകളും ഇളം വെളിച്ചവും.",
     },
   },
   {
     id: "minimal",
-    image: "/gallery/white-ring.jpg",
+    image: "/gallery/monogram.jpg",
     palette: ["#ffffff", "#e8e6e1", "#8a9a80", "#c8b79a"],
     name: { en: "Modern Minimal", ml: "ആധുനിക ലാളിത്യം" },
     text: {

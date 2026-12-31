@@ -133,7 +133,7 @@ export const en = {
   },
 
   about: {
-    imageAlt: "Outdoor stage with a white flower arch under a maroon and white panthal",
+    imageAlt: "Gold arches, chandeliers and fresh greenery behind a cream sofa",
     readStory: "Read our story",
   },
 
@@ -209,7 +209,7 @@ export const en = {
     highlight: "in perfect harmony.",
     description:
       "We bring together Kerala's heritage, modern design and a crew that sweats the details — so you can enjoy your day.",
-    imageAlt: "Kasavu fan backdrop edged with flowers",
+    imageAlt: "Red and white flower ring above a gold sofa",
   },
 
   estimator: {

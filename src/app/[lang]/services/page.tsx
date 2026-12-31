@@ -27,7 +27,7 @@ export default async function ServicesPage() {
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="/gallery/white-ring.jpg"
+        image="/gallery/gold-mandapam.jpg"
         position="50% 50%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.services }]}
       />

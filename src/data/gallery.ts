@@ -51,7 +51,6 @@ export const gallery: GalleryItem[] = [
   { id: "/gallery/monogram.jpg", category: "engagements", ratio: 1.32, alt: { en: "White flower crescents around the couple's initials", ml: "ദമ്പതികളുടെ പേരിന്റെ ആദ്യാക്ഷരങ്ങൾക്ക് ചുറ്റും വെള്ളപ്പൂക്കൾ" } },
   { id: "/gallery/inauguration.jpg", category: "corporate", ratio: 2.24, alt: { en: "Inauguration stage with a tall brass lamp and podium", ml: "നിലവിളക്കും പ്രസംഗപീഠവും ഒരുക്കിയ ഉദ്ഘാടന വേദി" } },
   { id: "/gallery/gold-krishna.jpg", category: "weddings", ratio: 2.03, alt: { en: "Gold carved panels and red roses around Radha Krishna", ml: "രാധാകൃഷ്ണ ശിൽപത്തിന് ചുറ്റും സ്വർണ്ണ പാനലുകളും ചുവന്ന റോസാപ്പൂക്കളും" } },
-  { id: "/gallery/red-aisle.jpg", category: "corporate", ratio: 2.25, alt: { en: "Red carpet aisle between rows of chairs", ml: "നിരത്തിയ കസേരകൾക്കിടയിൽ ചുവന്ന പരവതാനി" } },
 
   // Samples, for the kinds of work we have no photographs of yet
   { id: "1744891470493-44321ef136a2", category: "other", ratio: 1.5, alt: { en: "Outdoor Mehendi lounge with colourful canopies", ml: "വർണ്ണത്തുണികളാൽ ഒരുക്കിയ തുറന്ന മെഹന്ദി വേദി" } },
@@ -72,12 +71,9 @@ export function galleryPhotos(locale: Locale, items: GalleryItem[] = gallery): G
 
 /** Photos on the home page: none of them appears elsewhere on it. */
 const homeIds = [
-  "/gallery/peacock.jpg",
-  "/gallery/fairy-ring.jpg",
-  "/gallery/gold-entrance.jpg",
-  "/gallery/monogram.jpg",
   "/gallery/gold-krishna.jpg",
-  "/gallery/red-aisle.jpg",
+  "/gallery/gold-entrance.jpg",
+  "/gallery/red-roses.jpg",
 ];
 
 export function homeGallery(locale: Locale) {

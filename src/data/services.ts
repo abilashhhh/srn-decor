@@ -334,7 +334,6 @@ const serviceData: ServiceData[] = [
     category: "corporate",
     image: "/gallery/inauguration.jpg",
     gallery: [
-      "/gallery/red-aisle.jpg",
       "1519167758481-83f550bb49b3",
       "1511578314322-379afb476865",
     ],
@@ -390,7 +389,6 @@ const serviceData: ServiceData[] = [
     image: "/gallery/panthal-aisle.jpg",
     gallery: [
       "/gallery/panthal-stage.jpg",
-      "/gallery/red-aisle.jpg",
       "/gallery/valakappu.jpg",
     ],
     startingFrom: 20000,
