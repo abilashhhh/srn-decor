@@ -157,7 +157,7 @@ function Tile({ item, featured = false, grow, onOpen }: { item: GalleryPhoto; fe
         "group relative block min-h-0 w-full overflow-hidden rounded-xl bg-hair sm:rounded-2xl",
         featured && "aspect-3/2 sm:aspect-21/9",
       )}
-      style={grow ? { flex: `${grow} 1 0` } : undefined}
+      style={grow ? { flex: `${grow * 100} 1 0` } : undefined}
       aria-label={format(t.openPhoto, { alt: item.alt })}
     >
       <Image

@@ -3,7 +3,7 @@ import type { Locale, Localized } from "@/i18n/config";
 export type DecorStyleId = "kerala" | "royal" | "garden" | "minimal";
 
 /** Signature décor styles shown on the home page. Image: Unsplash id or "/path". */
-const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Localized; text: Localized }[] = [
+const styleData: { id: DecorStyleId; image: string; position?: string; palette: string[]; name: Localized; text: Localized }[] = [
   {
     id: "kerala",
     image: "/gallery/valakappu.jpg",
@@ -37,6 +37,7 @@ const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Loc
   {
     id: "minimal",
     image: "/gallery/monogram.jpg",
+    position: "68% 50%",
     palette: ["#ffffff", "#e8e6e1", "#8a9a80", "#c8b79a"],
     name: { en: "Modern Minimal", ml: "ആധുനിക ലാളിത്യം" },
     text: {
@@ -47,7 +48,7 @@ const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Loc
 ];
 
 export function getStyles(locale: Locale) {
-  return styleData.map((s) => ({ id: s.id, image: s.image, palette: s.palette, name: s.name[locale], text: s.text[locale] }));
+  return styleData.map((s) => ({ id: s.id, image: s.image, position: s.position, palette: s.palette, name: s.name[locale], text: s.text[locale] }));
 }
 
 export type DecorStyle = ReturnType<typeof getStyles>[number];

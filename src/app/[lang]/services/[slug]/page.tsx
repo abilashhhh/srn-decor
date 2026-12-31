@@ -7,7 +7,7 @@ import { gallery, type GalleryPhoto } from "@/data/gallery";
 import { format, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getI18n } from "@/i18n/server";
-import { unsplash } from "@/lib/utils";
+import { photoUrl } from "@/lib/utils";
 import { breadcrumbJsonLd, JsonLd, pageMetadata, serviceJsonLd } from "@/lib/seo";
 import { PageHeader, SamplePhotoNote } from "@/components/ui/page-header";
 import { Reveal } from "@/components/ui/motion";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/services/[
     ...metadata,
     openGraph: {
       ...metadata.openGraph,
-      images: [{ url: unsplash(service.image, 1200, 630), width: 1200, height: 630, alt: service.title }],
+      images: [{ url: photoUrl(service.image), alt: service.title }],
     },
   };
 }

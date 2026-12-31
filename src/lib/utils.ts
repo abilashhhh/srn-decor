@@ -69,3 +69,8 @@ export function isSample(id: string) {
 export function absoluteUrl(path = "/") {
   return new URL(path, siteConfig.url).toString();
 }
+
+/** A photograph's full address, for share cards and search engines. */
+export function photoUrl(id: string) {
+  return isSample(id) ? unsplash(id, 1200, 630) : absoluteUrl(id);
+}

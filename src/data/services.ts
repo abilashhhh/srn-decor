@@ -16,7 +16,7 @@ type ServiceData = {
   icon: IconName;
   /** Gallery category this service's photos belong to. */
   category: GalleryCategory;
-  /** Unsplash photo id (see `unsplash()` in lib/utils). Swap for your own photos in /public. */
+  /** A path in /public/gallery (our own work), or an Unsplash id (a sample). */
   image: string;
   gallery: string[];
   /** Indicative starting price in ₹ — TODO: confirm with real pricing. */
