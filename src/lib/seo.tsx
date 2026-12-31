@@ -20,7 +20,11 @@ export function languageAlternates(locale: Locale, path: string): NonNullable<Me
   return { canonical: localizePath(locale, path), languages };
 }
 
-/** Title, description, canonical/hreflang and Open Graph for one page. */
+/**
+ * Description, canonical/hreflang and Open Graph for one page. The browser tab
+ * always says just the business name (set in the layout); `title` is used when
+ * the page is shared.
+ */
 export function pageMetadata({
   locale,
   path,
@@ -32,9 +36,8 @@ export function pageMetadata({
   title?: string;
   description: string;
 }): Metadata {
+  const shareTitle = title ? `${title} | ${siteConfig.name}` : getDictionary(locale).meta.siteTitle;
   return {
-    // Omitted (not `undefined`) on the home page, so the layout's default title applies.
-    ...(title && { title }),
     description,
     alternates: languageAlternates(locale, path),
     openGraph: {
@@ -42,11 +45,11 @@ export function pageMetadata({
       locale: ogLocale[locale],
       url: localizePath(locale, path),
       siteName: siteConfig.name,
-      title: title ? `${title} | ${siteConfig.name}` : getDictionary(locale).meta.siteTitle,
+      title: shareTitle,
       description,
       images: [shareImage],
     },
-    twitter: { card: "summary_large_image", images: [shareImage.url] },
+    twitter: { card: "summary_large_image", title: shareTitle, images: [shareImage.url] },
   };
 }
 
