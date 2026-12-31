@@ -57,7 +57,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[lang]/c
         title={t.title}
         highlight={t.highlight}
         description={t.description}
-        image="1772127822525-7eda37383b9f"
+        image="/gallery/garden-stage.jpg"
         position="50% 45%"
         crumbs={[{ label: dict.common.home, href: "/" }, { label: dict.nav.contact }]}
       />

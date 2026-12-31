@@ -29,7 +29,7 @@ export const siteConfig = {
   },
   /** English description (web app manifest). Page descriptions live in the dictionaries. */
   description:
-    "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, corporate events and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
+    "SRN Decorations is a Palakkad-based event management and decoration company crafting weddings, receptions, birthdays, meetings, functions and traditional Kerala celebrations across Palakkad, Thrissur, Malappuram and Coimbatore.",
 
   /**
    * Public URL of the site. Set NEXT_PUBLIC_SITE_URL once you have your own
@@ -110,8 +110,6 @@ export const siteConfig = {
     prices: false as boolean,
     /** Guest, crew and set-up figures in data/services.ts. */
     facts: false as boolean,
-    /** Every photo is of your own work. Until then a "sample photographs" note is shown with them. */
-    photos: false as boolean,
   },
 } as const;
 

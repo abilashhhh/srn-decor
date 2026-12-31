@@ -16,7 +16,7 @@ type ServiceData = {
   icon: IconName;
   /** Gallery category this service's photos belong to. */
   category: GalleryCategory;
-  /** Unsplash photo id (see `unsplash()` in lib/utils). Swap for your own photos in /public. */
+  /** A path in /public/gallery (our own work), or an Unsplash id (a sample). */
   image: string;
   gallery: string[];
   /** Indicative starting price in ₹ — TODO: confirm with real pricing. */
@@ -45,13 +45,15 @@ const serviceData: ServiceData[] = [
     facts: { guests: [200, 2000], setupHours: [6, 10], lead: [1, 3, "months"], crew: [10, 25] },
     icon: "gem",
     category: "weddings",
-    image: "1587271636175-90d58cdad458",
+    image: "/gallery/bronze-pillars.jpg",
     gallery: [
-      "1587271407850-8d438ca9fdf2",
-      "1756190564669-215843660e93",
-      "1761472606347-bfebc5a3e546",
-      "1744805624954-a6686543c3ff",
-      "1772127822562-a898d9f5733c",
+      "/gallery/gold-mandapam.jpg",
+      "/gallery/temple-entrance.jpg",
+      "/gallery/radha-krishna.jpg",
+      "/gallery/ganesha-roses.jpg",
+      "/gallery/gold-entrance.jpg",
+      "/gallery/kasavu-fan.jpg",
+      "/gallery/gold-krishna.jpg",
     ],
     startingFrom: 75000,
     copy: {
@@ -102,13 +104,16 @@ const serviceData: ServiceData[] = [
     facts: { guests: [100, 1500], setupHours: [4, 8], lead: [3, 8, "weeks"], crew: [8, 18] },
     icon: "heart",
     category: "receptions",
-    image: "1760080839536-1936f4ec2c23",
+    image: "/gallery/rose-stage.jpg",
     gallery: [
-      "1744804298431-57953e4eaba0",
-      "1727430256509-0f897d6f4765",
-      "1744804298565-a25360f791ec",
-      "1772127822525-7eda37383b9f",
-      "1772127822514-682aeffcc0d3",
+      "/gallery/couple-walk.jpg",
+      "/gallery/light-tunnel.jpg",
+      "/gallery/garden-stage.jpg",
+      "/gallery/rose-side.jpg",
+      "/gallery/lantern-garden.jpg",
+      "/gallery/monogram.jpg",
+      "/gallery/fairy-ring.jpg",
+      "/gallery/panthal-stage.jpg",
     ],
     startingFrom: 45000,
     copy: {
@@ -161,10 +166,8 @@ const serviceData: ServiceData[] = [
     category: "other",
     image: "1744891471118-f74c0453cd21",
     gallery: [
-      "1744891470493-44321ef136a2",
       "1771992228898-79342c9c1c39",
       "1744891470538-a80b97c8e116",
-      "1789971649652-ae5dfeeaa7b4",
     ],
     startingFrom: 30000,
     copy: {
@@ -215,12 +218,11 @@ const serviceData: ServiceData[] = [
     facts: { guests: [20, 300], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 8] },
     icon: "cake",
     category: "birthdays",
-    image: "1741969494307-55394e3e4071",
+    image: "/gallery/pink-frame.jpg",
     gallery: [
+      "1741969494307-55394e3e4071",
       "1758870041148-31d28fdf34d9",
-      "1643175816971-a463dee6ae61",
       "1530103862676-de8c9debad1d",
-      "1602631985686-1bb0e6a8696e",
     ],
     startingFrom: 12000,
     copy: {
@@ -273,8 +275,11 @@ const serviceData: ServiceData[] = [
     facts: { guests: [20, 200], setupHours: [2, 4], lead: [1, 2, "weeks"], crew: [3, 6] },
     icon: "baby",
     category: "other",
-    image: "1768776183122-95c7d3adbf3e",
-    gallery: ["1644785421448-e1b038f2381e", "1780586382191-bef9c740798e", "1768776183829-45e5f7553629"],
+    image: "/gallery/valakappu.jpg",
+    gallery: [
+      "/gallery/valakappu.jpg",
+      "1768776183122-95c7d3adbf3e",
+    ],
     startingFrom: 15000,
     copy: {
       en: {
@@ -322,57 +327,56 @@ const serviceData: ServiceData[] = [
     },
   },
   {
-    slug: "corporate-events",
+    slug: "meetings-functions",
     facts: { guests: [50, 2000], setupHours: [6, 12], lead: [2, 6, "weeks"], crew: [8, 30] },
     icon: "briefcase",
     category: "corporate",
-    image: "1519167758481-83f550bb49b3",
+    image: "/gallery/inauguration.jpg",
     gallery: [
-      "1511578314322-379afb476865",
-      "1540575467063-178a50c2df87",
-      "1531058020387-3be344556be6",
+      "/gallery/panthal-aisle.jpg",
+      "/gallery/lantern-garden.jpg",
     ],
     startingFrom: 40000,
     copy: {
       en: {
-        title: "Corporate Events",
-        short: "Conferences, product launches, annual days and dealer meets — professionally staged and on schedule.",
+        title: "Meetings & Functions",
+        short: "Meetings, inaugurations, annual days and public functions, set up neatly and on time.",
         description:
-          "We partner with businesses, schools and institutions across Palakkad to deliver polished, on-brand events. Stages, branded backdrops, seating layouts and welcome areas — coordinated by a team that respects your timeline.",
+          "We set up meetings and functions for schools, clubs, associations, offices and public programmes across Palakkad. The stage, backdrop, seating and welcome area are ready before your guests arrive.",
         highlights: [
-          "Branded stages & backdrops",
+          "Stages & simple backdrops",
           "Seating and guest areas",
           "Registration & welcome desks",
           "School and college annual days",
         ],
         includes: [
           "Event layout planning",
-          "Stage & branding",
+          "Stage & backdrop",
           "Seating & registration area",
           "Floral welcome décor",
           "On-site event crew",
         ],
-        idealFor: ["Conferences", "Product launches", "Annual days", "Inaugurations"],
+        idealFor: ["Meetings", "Inaugurations", "Annual days", "Public functions"],
       },
       ml: {
-        title: "കോർപ്പറേറ്റ് ഇവന്റുകൾ",
-        short: "കോൺഫറൻസുകൾ, പ്രൊഡക്റ്റ് ലോഞ്ചുകൾ, വാർഷികാഘോഷങ്ങൾ, ഡീലർ മീറ്റുകൾ — പ്രൊഫഷണലായി, കൃത്യസമയത്ത്.",
+        title: "യോഗങ്ങളും പൊതുപരിപാടികളും",
+        short: "യോഗങ്ങൾ, ഉദ്ഘാടനങ്ങൾ, വാർഷികാഘോഷങ്ങൾ, പൊതുപരിപാടികൾ — ഭംഗിയായി, കൃത്യസമയത്ത്.",
         description:
-          "പാലക്കാട്ടെ സ്ഥാപനങ്ങൾ, സ്കൂളുകൾ, സംഘടനകൾ എന്നിവയ്ക്കൊപ്പം ചേർന്ന് അവരുടെ ബ്രാൻഡിന് ഇണങ്ങുന്ന മികച്ച ഇവന്റുകൾ ഞങ്ങൾ ഒരുക്കുന്നു. സ്റ്റേജ്, ബ്രാൻഡഡ് ബാക്ക്ഡ്രോപ്പുകൾ, ഇരിപ്പിട ക്രമീകരണം, സ്വാഗത ഇടം — എല്ലാം നിങ്ങളുടെ സമയക്രമം മാനിക്കുന്ന ഒരു ടീമിന്റെ ഏകോപനത്തിൽ.",
+          "പാലക്കാട്ടെ സ്കൂളുകൾ, ക്ലബ്ബുകൾ, സംഘടനകൾ, ഓഫീസുകൾ എന്നിവയുടെ യോഗങ്ങളും പരിപാടികളും ഞങ്ങൾ ഒരുക്കുന്നു. സ്റ്റേജും ബാക്ക്ഡ്രോപ്പും ഇരിപ്പിടങ്ങളും സ്വാഗത ഇടവും അതിഥികൾ എത്തുന്നതിന് മുമ്പേ തയ്യാറായിരിക്കും.",
         highlights: [
-          "ബ്രാൻഡഡ് സ്റ്റേജുകളും ബാക്ക്ഡ്രോപ്പുകളും",
+          "സ്റ്റേജും ലളിതമായ ബാക്ക്ഡ്രോപ്പും",
           "ഇരിപ്പിടവും അതിഥികൾക്കുള്ള ഇടവും",
           "രജിസ്ട്രേഷൻ & സ്വാഗത ഡെസ്കുകൾ",
           "സ്കൂൾ, കോളേജ് വാർഷികാഘോഷങ്ങൾ",
         ],
         includes: [
           "ഇവന്റ് ലേഔട്ട് ആസൂത്രണം",
-          "സ്റ്റേജ് & ബ്രാൻഡിംഗ്",
+          "സ്റ്റേജ് & ബാക്ക്ഡ്രോപ്പ്",
           "ഇരിപ്പിടവും രജിസ്ട്രേഷൻ ഏരിയയും",
           "പുഷ്പ സ്വാഗത അലങ്കാരം",
           "സ്ഥലത്ത് ഇവന്റ് ടീം",
         ],
-        idealFor: ["കോൺഫറൻസുകൾ", "പ്രൊഡക്റ്റ് ലോഞ്ചുകൾ", "വാർഷികാഘോഷങ്ങൾ", "ഉദ്ഘാടനങ്ങൾ"],
+        idealFor: ["യോഗങ്ങൾ", "ഉദ്ഘാടനങ്ങൾ", "വാർഷികാഘോഷങ്ങൾ", "പൊതുപരിപാടികൾ"],
       },
     },
   },
@@ -381,8 +385,11 @@ const serviceData: ServiceData[] = [
     facts: { guests: [50, 1500], setupHours: [4, 10], lead: [1, 4, "weeks"], crew: [4, 15] },
     icon: "layers",
     category: "receptions",
-    image: "1772127822514-682aeffcc0d3",
-    gallery: ["1744891470493-44321ef136a2", "1772127822525-7eda37383b9f", "1744891471118-f74c0453cd21"],
+    image: "/gallery/panthal-aisle.jpg",
+    gallery: [
+      "/gallery/panthal-stage.jpg",
+      "/gallery/valakappu.jpg",
+    ],
     startingFrom: 20000,
     copy: {
       en: {
@@ -413,11 +420,8 @@ const serviceData: ServiceData[] = [
     image: "1635192592106-77a5aacbe1a3",
     gallery: [
       "1577083753695-e010191bacb5",
-      "1787295779632-0d3689d03b0a",
-      "1789971649652-ae5dfeeaa7b4",
       "1680491026542-a99730a0e235",
       "1760192158969-fba5f503404f",
-      "1787295779612-b3182bea0a81",
     ],
     startingFrom: 15000,
     copy: {

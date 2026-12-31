@@ -23,10 +23,12 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" }],
   },
   async redirects() {
-    // This service was replaced; old links go to the one that took its place.
+    // Replaced or renamed services: old links go to the page that took their place.
     return [
       { source: "/services/stage-lighting-sound", destination: "/services/panthal-work", permanent: true },
       { source: "/ml/services/stage-lighting-sound", destination: "/ml/services/panthal-work", permanent: true },
+      { source: "/services/corporate-events", destination: "/services/meetings-functions", permanent: true },
+      { source: "/ml/services/corporate-events", destination: "/ml/services/meetings-functions", permanent: true },
     ];
   },
   async headers() {

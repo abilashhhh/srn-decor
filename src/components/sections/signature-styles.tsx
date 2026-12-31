@@ -73,6 +73,7 @@ function StyleCard({
               fill
               sizes={`(min-width: 1024px) ${sizes}, (min-width: 640px) 48vw, 100vw`}
               className="object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-105"
+              style={{ objectPosition: style.position }}
             />
           </span>
           <span className="t-h3 mt-5 block text-fg">{style.name}</span>

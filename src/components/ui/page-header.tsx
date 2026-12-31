@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { otherLocale } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { cn, photo } from "@/lib/utils";
+import { cn, isSample, photo } from "@/lib/utils";
 import { SmartLink } from "@/components/ui/smart-link";
 
 /**
@@ -93,9 +92,9 @@ export async function PageHeader({
   );
 }
 
-/** "These are sample photographs", shown until `confirmed.photos` is true in config/site.ts. */
-export async function SamplePhotoNote({ className }: { className?: string }) {
-  if (siteConfig.confirmed.photos) return null;
+/** Says when some or all of the photographs beside it are samples; nothing when they are all our own. */
+export async function SamplePhotoNote({ images, className }: { images: string[]; className?: string }) {
+  if (!images.some(isSample)) return null;
   const { dict } = await getI18n();
-  return <p className={cn("text-sm text-fg-2", className)}>{dict.common.sampleNote}</p>;
+  return <p className={cn("text-sm text-fg-2", className)}>{images.every(isSample) ? dict.common.sampleNote : dict.common.someSampleNote}</p>;
 }

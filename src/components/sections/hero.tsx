@@ -9,7 +9,7 @@ import { photo } from "@/lib/utils";
 import { SmartLink } from "@/components/ui/smart-link";
 import { buttonClass } from "@/components/ui/button";
 
-const HERO_PHOTO = "1587271407850-8d438ca9fdf2";
+const HERO_PHOTO = "/gallery/gold-mandapam.jpg";
 const ease = [0.16, 1, 0.3, 1] as const;
 
 /** A full-screen photograph with the promise on the left, shaded so the words always read. */

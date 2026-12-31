@@ -4,7 +4,7 @@ import { getServiceAreas } from "@/data/content";
 import { getServices, type Service } from "@/data/services";
 import { defaultLocale, htmlLang, localizePath, locales, ogLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { absoluteUrl, unsplash } from "@/lib/utils";
+import { absoluteUrl, photoUrl } from "@/lib/utils";
 
 const businessId = absoluteUrl("/#business");
 
@@ -111,7 +111,7 @@ export function serviceJsonLd(service: Service, locale: Locale) {
     serviceType: service.title,
     description: service.description,
     inLanguage: htmlLang[locale],
-    image: unsplash(service.image, 1200),
+    image: photoUrl(service.image),
     url: absoluteUrl(path),
     provider: { "@id": businessId },
     areaServed: getServiceAreas(locale).map((name) => ({ "@type": "Place", name })),

@@ -3,40 +3,41 @@ import type { Locale, Localized } from "@/i18n/config";
 export type DecorStyleId = "kerala" | "royal" | "garden" | "minimal";
 
 /** Signature décor styles shown on the home page. Image: Unsplash id or "/path". */
-const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Localized; text: Localized }[] = [
+const styleData: { id: DecorStyleId; image: string; position?: string; palette: string[]; name: Localized; text: Localized }[] = [
   {
     id: "kerala",
-    image: "1577083753695-e010191bacb5",
+    image: "/gallery/temple-entrance.jpg",
     palette: ["#f4eedf", "#b8913f", "#fbfaf4", "#3e6b45"],
     name: { en: "Kerala Traditional", ml: "കേരളീയ പാരമ്പര്യം" },
     text: {
-      en: "Kasavu, brass lamps, jasmine and banana leaf.",
-      ml: "കസവും ഓട്ടുവിളക്കും മുല്ലപ്പൂവും വാഴയിലയും.",
+      en: "Carved doorways, fresh roses and a Ganesha to welcome guests.",
+      ml: "കൊത്തുപണിയുള്ള കവാടവും റോസാപ്പൂക്കളും അതിഥികളെ വരവേൽക്കുന്ന ഗണപതിയും.",
     },
   },
   {
     id: "royal",
-    image: "1761472606347-bfebc5a3e546",
+    image: "/gallery/ganesha-roses.jpg",
     palette: ["#6b1e2a", "#c9a14a", "#f3e6cf", "#2b2320"],
     name: { en: "Royal Grandeur", ml: "രാജകീയ പ്രൗഢി" },
     text: {
-      en: "Chandeliers, deep drapes and gilded arches.",
-      ml: "ഷാൻഡലിയറുകളും കടുംനിറ തുണികളും സ്വർണ്ണ കമാനങ്ങളും.",
+      en: "Carved gold panels, tall pillars and red roses.",
+      ml: "സ്വർണ്ണ കൊത്തുപണികളും ഉയർന്ന തൂണുകളും ചുവന്ന റോസാപ്പൂക്കളും.",
     },
   },
   {
     id: "garden",
-    image: "1772127822525-7eda37383b9f",
+    image: "/gallery/garden-stage.jpg",
     palette: ["#f2d7d5", "#e9e2cf", "#9bb08f", "#ffffff"],
     name: { en: "Garden Romance", ml: "ഉദ്യാന ചാരുത" },
     text: {
-      en: "Open skies, soft pastels and fairy lights.",
-      ml: "തുറന്ന ആകാശവും ഇളം നിറങ്ങളും ഫെയറി ലൈറ്റുകളും.",
+      en: "Open skies, palm trees and fresh flowers.",
+      ml: "തുറന്ന ആകാശവും പനകളും പുതുപ്പൂക്കളും.",
     },
   },
   {
     id: "minimal",
-    image: "1772127822562-a898d9f5733c",
+    image: "/gallery/monogram.jpg",
+    position: "68% 50%",
     palette: ["#ffffff", "#e8e6e1", "#8a9a80", "#c8b79a"],
     name: { en: "Modern Minimal", ml: "ആധുനിക ലാളിത്യം" },
     text: {
@@ -47,7 +48,7 @@ const styleData: { id: DecorStyleId; image: string; palette: string[]; name: Loc
 ];
 
 export function getStyles(locale: Locale) {
-  return styleData.map((s) => ({ id: s.id, image: s.image, palette: s.palette, name: s.name[locale], text: s.text[locale] }));
+  return styleData.map((s) => ({ id: s.id, image: s.image, position: s.position, palette: s.palette, name: s.name[locale], text: s.text[locale] }));
 }
 
 export type DecorStyle = ReturnType<typeof getStyles>[number];

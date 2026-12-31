@@ -61,6 +61,16 @@ export function photo(id: string, width?: number) {
   return id.startsWith("/") ? id : unsplash(id, width);
 }
 
+/** Photographs from Unsplash are samples; the ones in /public are our own work. */
+export function isSample(id: string) {
+  return !id.startsWith("/");
+}
+
 export function absoluteUrl(path = "/") {
   return new URL(path, siteConfig.url).toString();
+}
+
+/** A photograph's full address, for share cards and search engines. */
+export function photoUrl(id: string) {
+  return isSample(id) ? unsplash(id, 1200, 630) : absoluteUrl(id);
 }

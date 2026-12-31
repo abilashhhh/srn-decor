@@ -30,7 +30,7 @@ export async function ContactSection({ defaults }: { defaults?: EnquiryDefaults 
       <div className="container-x grid grid-cols-1 lg:grid-cols-[1fr_1.35fr]">
         <div className="relative isolate flex min-h-[34rem] flex-col justify-end overflow-hidden rounded-t-3xl bg-band p-7 text-on-band [--focus:var(--band-accent)] sm:p-10 lg:rounded-l-3xl lg:rounded-tr-none">
           <Image
-            src={photo("1744804298565-a25360f791ec", 1300)}
+            src={photo("/gallery/ganesha-roses.jpg", 1300)}
             alt=""
             fill
             sizes="(min-width: 1024px) 42vw, 100vw"
