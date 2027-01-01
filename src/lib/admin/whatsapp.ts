@@ -13,7 +13,7 @@ import "server-only";
 export async function sendWhatsAppAlert(text: string) {
   const { WHATSAPP_TOKEN: token, WHATSAPP_PHONE_ID: from, WHATSAPP_ADMIN_TO: to, WHATSAPP_TEMPLATE: template } = process.env;
   if (!token || !from || !to || !template) return;
-  const base = process.env.WHATSAPP_API_URL ?? "https://graph.facebook.com/v23.0";
+  const base = process.env.WHATSAPP_API_URL ?? "https://graph.facebook.com/v25.0";
   try {
     const res = await fetch(`${base}/${from}/messages`, {
       method: "POST",

@@ -78,14 +78,14 @@ export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: s
         {state === "loading" ? <Loader2 className="size-5 animate-spin" /> : <WhatsAppIcon className="size-6" />}
         {t("Share PDF on WhatsApp")}
       </button>
-      <div className="grid grid-cols-3 gap-2">
-        <a href={`${url}?download=1`} download={filename} className={adminButton({ variant: "secondary", className: "px-2" })}>
+      <div className="flex flex-wrap gap-2">
+        <a href={`${url}?download=1`} download={filename} className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
           <Download className="size-5 shrink-0" /> {t("Download")}
         </a>
-        <a href={url} target="_blank" rel="noopener" className={adminButton({ variant: "secondary", className: "px-2" })}>
+        <a href={url} target="_blank" rel="noopener" className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
           <Printer className="size-5 shrink-0" /> {t("Print")}
         </a>
-        <button type="button" onClick={() => share(false)} disabled={state === "loading"} className={adminButton({ variant: "secondary", className: "px-2" })}>
+        <button type="button" onClick={() => share(false)} disabled={state === "loading"} className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
           <Share2 className="size-5 shrink-0" /> {t("Share")}
         </button>
       </div>

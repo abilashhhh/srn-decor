@@ -210,7 +210,7 @@ export const inventoryOps: Record<string, Op> = {
     record: "item",
     need: "admin",
     silent: true,
-    schema: z.object({ file: z.any(), text: z.string().default("") }),
+    schema: z.object({ file: z.any().optional(), text: z.string().default("") }),
     async run(ctx, v) {
       let input = v.text;
       if (v.file instanceof File && v.file.size > 0) {

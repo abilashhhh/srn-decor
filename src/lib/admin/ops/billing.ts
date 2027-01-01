@@ -45,7 +45,7 @@ const fields = {
   discount: amount,
   extra: amount,
   extraLabel: text(60),
-  taxRate: z.preprocess((v) => v || 0, z.coerce.number({ error: "Check this field" }).min(0).max(50, "Check this field")),
+  taxRate: z.any().optional().transform((v) => v || 0).pipe(z.coerce.number({ error: "Check this field" }).min(0, "Check this field").max(50, "Check this field")),
   notes: text(1000),
   lines: rows(
     z.object({

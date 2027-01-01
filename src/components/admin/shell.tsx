@@ -31,7 +31,7 @@ function BusinessSwitch({ user, biz, counts, className }: { user: User; biz: Biz
           name="biz"
           value={b}
           aria-pressed={b === biz}
-          className={cn("relative min-h-10 min-w-0 cursor-pointer rounded-lg px-1.5 text-[0.875rem] leading-tight font-semibold transition-colors", b === biz ? "bg-brand text-on-brand" : "text-fg-2 hover:text-fg")}
+          className={cn("relative min-h-10 min-w-0 cursor-pointer rounded-lg px-1 text-[min(0.875rem,4vw)] leading-tight lg:text-[0.875rem] [:lang(ml)_&]:text-[min(0.875rem,3.1vw)] lg:[:lang(ml)_&]:text-[0.75rem] font-semibold transition-colors", b === biz ? "bg-brand text-on-brand" : "text-fg-2 hover:text-fg")}
         >
           {t(bizShort[b])}
           {/* Something is waiting in the other business. */}
@@ -99,7 +99,7 @@ export function AdminShell({ user, biz, counts, children }: { user: User; biz: B
           {[...quick.map((s) => ({ ...s, n: s.count ? mine[s.count] : 0 })), { href: "/admin/more", short: "More" as const, icon: LayoutGrid, n: waiting }].map(({ href, short, icon: Icon, n }) => {
             const current = href === "/admin/more" ? pathname === href || hidden.some((s) => isCurrent(pathname, s.href)) : isCurrent(pathname, href);
             return (
-              <Link key={href} href={href} aria-current={current ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[0.75rem] leading-tight font-semibold", current ? "text-brand" : "text-fg-2")}>
+              <Link key={href} href={href} aria-current={current ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[min(0.75rem,3.2vw)] leading-tight font-semibold", current ? "text-brand" : "text-fg-2")}>
                 <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full", current && "bg-brand-soft")}>
                   <Icon className="size-5.5" strokeWidth={1.9} />
                   <Count n={n} className="absolute -top-1 left-8" />

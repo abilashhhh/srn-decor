@@ -79,7 +79,7 @@ export const systemOps: Record<string, Op> = {
     need: "admin",
     silent: true,
     schema: z.object({
-      name: required("Enter a name", 80), address: text(300), phone: text(60), email: text(120), gstin: text(20), prefix: text(12).transform((v) => v.replace(/[^A-Za-z0-9/-]/g, "") || "SRN"),
+      name: required("Enter a name", 80), address: text(300), phone: text(60), email: text(120), gstin: text(20), prefix: text(12).transform((v) => v.replace(/[^A-Za-z0-9/-]/g, "").replace(/[-/]+$/, "") || "SRN"),
       upi: text(80), bank: text(300), terms: text(600), taxRate: z.coerce.number({ error: "Check this field" }).min(0).max(50, "Check this field").transform(String),
       colour: z.string().regex(/^#[0-9a-f]{6}$/i, "Check this field"), billLang: z.enum(["en", "ml"]), photo,
     }),
@@ -122,7 +122,7 @@ export const systemOps: Record<string, Op> = {
     need: "admin",
     reason: true,
     silent: true,
-    schema: z.object({ backup: optionalId, file: z.any(), confirm: yes }).transform(async ({ file, ...v }) => ({
+    schema: z.object({ backup: optionalId, file: z.any().optional(), confirm: yes }).transform(async ({ file, ...v }) => ({
       ...v, file: file instanceof File && file.size > 0 ? new Uint8Array(await file.arrayBuffer()) : null,
     })),
     async run(ctx, v) {

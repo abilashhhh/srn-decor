@@ -19,8 +19,9 @@ export const date = z.string().default("").refine(isIsoDate, say("Choose a date"
 export const pastDate = date.refine((d) => d <= today(), say("This date is in the future"));
 export const time = z.string().default("").refine((v) => v === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(v), say("Enter a time"));
 export const method = z.enum(["cash", "upi", "bank"], { error: say("Choose how it was paid") });
-export const optionalId = z.preprocess((v) => (v === "" || v == null ? null : v), id.nullable());
-export const yes = z.preprocess((v) => v === "1" || v === "on" || v === true, z.boolean());
+// Browsers leave out empty file fields and unticked boxes, so these may be missing altogether.
+export const optionalId = z.any().optional().transform((v) => (v === "" || v == null ? null : v)).pipe(id.nullable());
+export const yes = z.any().optional().transform((v) => v === "1" || v === "on" || v === true);
 
 /** A list sent as JSON text. */
 export const rows = <S extends z.ZodType>(row: S, message: K) =>
@@ -50,7 +51,7 @@ function looksLikeImage(bytes: Uint8Array) {
 }
 
 /** A photo to save, "remove", or null to leave it as it is. */
-export const photo = z.any().transform(async (file, ctx): Promise<{ data: Uint8Array; type: string } | "remove" | null> => {
+export const photo = z.any().optional().transform(async (file, ctx): Promise<{ data: Uint8Array; type: string } | "remove" | null> => {
   if (file === "remove") return "remove";
   if (!(file instanceof File) || file.size === 0) return null;
   const data = file.size <= 3.8 * 1024 * 1024 ? new Uint8Array(await file.arrayBuffer()) : null;

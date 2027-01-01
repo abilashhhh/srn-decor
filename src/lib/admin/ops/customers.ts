@@ -3,7 +3,7 @@ import { z } from "zod";
 import { insert, num, one, op, softDelete, str, undelete, update, type Ctx, type Op } from "@/lib/admin/core";
 import { Problem } from "@/lib/admin/i18n";
 import { snapshot } from "@/lib/admin/records";
-import { id, required, text } from "@/lib/admin/ops/fields";
+import { id, optionalId, required, text } from "@/lib/admin/ops/fields";
 
 const digits = (phone: string) => phone.replace(/\D/g, "").slice(-10);
 
@@ -35,7 +35,7 @@ export async function customerFor(ctx: Ctx, v: { customerId: number | null; name
 }
 
 /** Form fields for choosing or typing a customer. */
-export const customerFields = { customerId: z.preprocess((v) => (v ? v : null), id.nullable()), clientName: text(80), clientPhone: text(30) };
+export const customerFields = { customerId: optionalId, clientName: text(80), clientPhone: text(30) };
 
 const fields = { name: required("Enter a name", 80), nameMl: text(80), aliases: text(200), phone: text(30), address: text(300), notes: text(1000) };
 const columns = (v: { name: string; nameMl: string; aliases: string; phone: string; address: string; notes: string }) => ({

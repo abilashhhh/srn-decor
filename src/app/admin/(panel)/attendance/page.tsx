@@ -89,6 +89,8 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
   }
 
   const [marked, asked] = await Promise.all([dayAttendance(date), listRequests(user, biz, "pending")]);
+  // Staff never receive wage amounts, not even inside the page's data.
+  if (!admin) marked.forEach((d, id) => marked.set(id, { ...d, wage: 0, paid: 0, pending: 0 }));
   const here = staff.map((e) => marked.get(e.id)).filter((d) => d && d.business === biz) as Day[];
   const canMark = date === now || admin;
   return (
@@ -131,7 +133,7 @@ export default async function AttendancePage({ searchParams }: PageProps<"/admin
                   )}
                   {day && <PendingNotice requests={asked.filter((r) => r.type === "attendance" && r.recordId === day.id)} t={t} admin={admin} />}
                   {canMark && (!day || (day.status !== "absent" && !day.checkOut)) && <MarkDay key={`${date}${day?.checkIn}`} employeeId={e.id} date={date} now={date === now} checkedIn={Boolean(day?.checkIn)} started={Boolean(day)} />}
-                  {day && <Reveal label={t("Edit")} icon={Pencil}><EditDay key={JSON.stringify(day)} day={admin ? day : { ...day, wage: 0, paid: 0, pending: 0 }} asks={!admin} /></Reveal>}
+                  {day && <Reveal label={t("Edit")} icon={Pencil}><EditDay key={JSON.stringify(day)} day={day} asks={!admin} /></Reveal>}
                 </div>
               )}
             </Card>

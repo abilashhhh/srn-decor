@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Eye, EyeOff, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,9 @@ import { cn } from "@/lib/utils";
 
 const empty: FormState = {};
 const FormContext = createContext<{ errors: Record<string, string>; busy: boolean }>({ errors: {}, busy: false });
+const never = () => () => {};
+/** False until the page's code has loaded on the phone. */
+const useLoaded = () => useSyncExternalStore(never, () => true, () => false);
 const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 type FormProps = { children: ReactNode; className?: string; action: (state: FormState, data: FormData) => Promise<FormState>; prepare?: (data: FormData) => void; onDone?: (state: FormState) => void };
@@ -21,7 +24,15 @@ function BaseForm({ children, className, action, prepare, onDone }: FormProps) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const key = useRef("");
-  const [state, run, busy] = useActionState(action, empty);
+  const [state, run, busy] = useActionState(async (earlier: FormState, data: FormData) => {
+    const result = await action(earlier, data);
+    // Said here and not in the effect below: the new page may replace this form as soon as it's done.
+    if (result.ok) {
+      if (result.message) (result.pending ? toast.info : toast.success)(result.message);
+      if (result.href) router.push(result.href);
+    }
+    return result;
+  }, empty);
   const handled = useRef<FormState>(empty);
 
   useEffect(() => {
@@ -35,19 +46,20 @@ function BaseForm({ children, className, action, prepare, onDone }: FormProps) {
       return;
     }
     key.current = "";
-    if (state.message) (state.pending ? toast.info : toast.success)(state.message);
     onDone?.(state);
-    if (state.href) return router.push(state.href);
+    if (state.href) return;
     form.current?.reset();
     const details = form.current?.closest("details");
     if (details) details.open = false;
-  }, [state, router, onDone]);
+  }, [state, onDone]);
 
   return (
     <form
       ref={form}
       className={className ?? "space-y-4"}
       noValidate
+      // Never put what was typed in the address, even if the form is sent before the page has finished loading.
+      method="post"
       onSubmit={(event) => {
         // Sent by hand, because React empties a form after its action runs, even when there was a mistake in it.
         event.preventDefault();
@@ -89,8 +101,9 @@ export function ActionForm({ op, values, ...rest }: Omit<FormProps, "action"> & 
 
 export function Submit({ children, variant = "primary", className, size, name, value }: { children: ReactNode; variant?: "primary" | "secondary" | "danger"; className?: string; size?: "sm" | "md"; name?: string; value?: string }) {
   const { busy } = useContext(FormContext);
+  const loaded = useLoaded();
   return (
-    <button type="submit" name={name} value={value} disabled={busy} className={adminButton({ variant, size, className: cn("w-full sm:w-auto", className) })}>
+    <button type="submit" name={name} value={value} disabled={busy || !loaded} className={adminButton({ variant, size, className: cn("w-full sm:w-auto", !loaded && "disabled:opacity-100", className) })}>
       {busy && <Loader2 className="size-5 animate-spin" />}
       {children}
     </button>
