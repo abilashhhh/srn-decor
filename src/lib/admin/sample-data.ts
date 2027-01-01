@@ -25,7 +25,7 @@ const items: SampleItem[] = [
   { name: "Round table", category: "Furniture", unit: "pcs", total: 40, min: 10, location: "Godown", photo: "1772127822514-682aeffcc0d3" },
   { name: "Brass nilavilakku", category: "Traditional", unit: "pcs", total: 12, min: 4, location: "Store room" },
   { name: "Ivory drape", category: "Drapes", unit: "pcs", total: 60, repair: 4, min: 20, location: "Store room", photo: "1772127822525-7eda37383b9f" },
-  { name: "Marigold garland", category: "Flowers", unit: "strands", total: 300, min: 100, location: "Store room", photo: "1789971649652-ae5dfeeaa7b4" },
+  { name: "Marigold garland", category: "Flowers", unit: "strands", total: 300, min: 100, location: "Store room" },
   { name: "Mandapam frame", category: "Stage", unit: "sets", total: 2, min: 1, location: "Godown", photo: "1587271636175-90d58cdad458" },
 ];
 
