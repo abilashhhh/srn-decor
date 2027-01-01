@@ -92,8 +92,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
             {receipts.length ? (
               <ul className="divide-y divide-hair">
                 {receipts.map((r) => (
-                  <li key={r.id}>
-                    <a href={`/admin/receipts/${r.id}/pdf`} target="_blank" rel="noopener" className="flex items-start gap-3 px-4 py-3 hover:bg-page">
+                  <li key={r.id} className="flex items-start gap-3 px-4 py-3">
                       <FileText className="mt-0.5 size-5 shrink-0 text-brand" />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{r.kind === "dispatch" ? t("Sent out") : t("Came back")} · {formatDay(r.date)}</span>
@@ -102,8 +101,9 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
                         </span>
                         <span className="block text-[0.875rem] text-fg-2">{[r.vehicle, r.note, r.by].filter(Boolean).join(" · ")}</span>
                       </span>
-                      <span className="shrink-0 font-semibold text-brand">PDF</span>
-                    </a>
+                      <span className="flex shrink-0 flex-col gap-1.5">
+                        {(["en", "ml"] as const).map((l) => <a key={l} href={`/admin/receipts/${r.id}/pdf?lang=${l}`} target="_blank" rel="noopener" className={adminButton({ variant: "secondary", size: "sm" })}>{l === "en" ? "English" : "മലയാളം"}</a>)}
+                      </span>
                   </li>
                 ))}
               </ul>

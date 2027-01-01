@@ -1,6 +1,7 @@
 import "server-only";
 import type { Row } from "@libsql/client";
 import { getDb } from "@/lib/db/client";
+import { translate, type Lang } from "@/lib/admin/i18n";
 import type { Biz } from "@/lib/admin/permissions";
 
 const num = (v: unknown) => Number(v ?? 0);
@@ -42,14 +43,37 @@ export async function listInvoices(biz: Biz, view: BillView, withDeleted: boolea
   return rows.map(toInvoice);
 }
 
-export type InvoiceLine = { itemId: number | null; description: string; qty: number; unit: string; rate: number; amount: number };
+export type InvoiceLine = { itemId: number | null; description: string; qty: number; unit: string; rate: number; amount: number; itemName?: string; itemMl?: string };
+
+const rentLine = "{name}, {n} pieces, rent" as const;
+const langs = ["en", "ml"] as const;
+
+/**
+ * A bill line in the language asked for. Lines made from stock are saved as
+ * plain text, so the item's own name and the rent wording are swapped for the
+ * other language's. Anything typed by hand stays as it was typed.
+ */
+export function lineIn(lang: Lang, l: InvoiceLine): InvoiceLine {
+  const names = [l.itemName, l.itemMl].filter((n): n is string => Boolean(n));
+  const name = (lang === "ml" && l.itemMl) || l.itemName || "";
+  const unit = langs.some((x) => translate(x, "piece-days") === l.unit) ? translate(lang, "piece-days") : lang === "ml" && l.unit === "pcs" ? "എണ്ണം" : l.unit;
+  if (names.includes(l.description)) return { ...l, description: name, unit };
+  for (const from of langs) {
+    for (const old of names) {
+      const [before, after] = translate(from, rentLine, { name: old, n: "#" }).split(/#(?!.*#)/);
+      const n = l.description.slice(before.length, l.description.length - after.length);
+      if (l.description.startsWith(before) && l.description.endsWith(after) && /^\d+$/.test(n)) return { ...l, description: translate(lang, rentLine, { name, n }), unit };
+    }
+  }
+  return { ...l, unit };
+}
 
 export async function getInvoice(biz: Biz, id: number) {
   const db = await getDb();
   const [invoice, lines, payments] = await db.batch(
     [
       { sql: `${select} WHERE v.id = ? AND v.business = ?`, args: [id, biz] },
-      { sql: "SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY id", args: [id] },
+      { sql: "SELECT l.*, i.name AS item_name, i.name_ml AS item_ml FROM invoice_items l LEFT JOIN items i ON i.id = l.item_id WHERE l.invoice_id = ? ORDER BY l.id", args: [id] },
       { sql: "SELECT * FROM payments WHERE invoice_id = ? AND deleted_at IS NULL ORDER BY date, id", args: [id] },
     ],
     "read",
@@ -57,7 +81,7 @@ export async function getInvoice(biz: Biz, id: number) {
   if (!invoice.rows[0]) return null;
   return {
     invoice: toInvoice(invoice.rows[0]),
-    lines: lines.rows.map((r): InvoiceLine => ({ itemId: r.item_id == null ? null : num(r.item_id), description: str(r.description), qty: num(r.qty), unit: str(r.unit), rate: num(r.rate), amount: num(r.amount) })),
+    lines: lines.rows.map((r): InvoiceLine => ({ itemId: r.item_id == null ? null : num(r.item_id), description: str(r.description), qty: num(r.qty), unit: str(r.unit), rate: num(r.rate), amount: num(r.amount), itemName: str(r.item_name), itemMl: str(r.item_ml) })),
     payments: payments.rows.map((r) => ({ id: num(r.id), date: str(r.date), amount: num(r.amount), method: str(r.method), note: str(r.note), by: str(r.created_by) })),
   };
 }

@@ -5,6 +5,7 @@ import { Download, Loader2, Printer, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { act } from "@/app/admin/actions";
 import { useAdmin, useT } from "@/components/admin/i18n";
+import type { Lang } from "@/lib/admin/i18n";
 import { adminButton } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { whatsappTo } from "@/lib/utils";
@@ -15,7 +16,8 @@ import { whatsappTo } from "@/lib/utils";
  * file is fetched beforehand. On a computer without a share sheet, the PDF is
  * downloaded and the customer's chat is opened to attach it to.
  */
-export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: string; filename: string; phone?: string; invoiceId?: number; disabled?: boolean }) {
+export function SharePdf({ url, name, lang, phone, invoiceId }: { url: string; name: string; lang: Lang; phone?: string; invoiceId?: number }) {
+  const filename = lang === "ml" ? `${name}-Malayalam.pdf` : `${name}.pdf`;
   const t = useT();
   const { biz } = useAdmin();
   const file = useRef<File | null>(null);
@@ -23,7 +25,7 @@ export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: s
 
   useEffect(() => {
     const stop = new AbortController();
-    fetch(url, { signal: stop.signal, cache: "no-store" })
+    fetch(`${url}?lang=${lang}`, { signal: stop.signal, cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         file.current = new File([await res.blob()], filename, { type: "application/pdf" });
@@ -31,7 +33,7 @@ export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: s
       })
       .catch(() => !stop.signal.aborted && setState("failed"));
     return () => stop.abort();
-  }, [url, filename]);
+  }, [url, lang, filename]);
 
   async function noteShared() {
     if (!invoiceId) return;
@@ -71,7 +73,6 @@ export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: s
     }
   }
 
-  if (disabled) return null;
   return (
     <div className="no-print space-y-2">
       <button type="button" onClick={() => share(true)} disabled={state === "loading"} className={adminButton({ variant: "whatsapp", className: "min-h-14 w-full text-[1.0625rem]" })}>
@@ -79,10 +80,10 @@ export function SharePdf({ url, filename, phone, invoiceId, disabled }: { url: s
         {t("Share PDF on WhatsApp")}
       </button>
       <div className="flex flex-wrap gap-2">
-        <a href={`${url}?download=1`} download={filename} className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
+        <a href={`${url}?lang=${lang}&download=1`} download={filename} className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
           <Download className="size-5 shrink-0" /> {t("Download")}
         </a>
-        <a href={url} target="_blank" rel="noopener" className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
+        <a href={`${url}?lang=${lang}`} target="_blank" rel="noopener" className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
           <Printer className="size-5 shrink-0" /> {t("Print")}
         </a>
         <button type="button" onClick={() => share(false)} disabled={state === "loading"} className={adminButton({ variant: "secondary", className: "flex-1 px-3" })}>
