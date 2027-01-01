@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { logout, switchBusiness } from "@/app/admin/actions";
 import { useT } from "@/components/admin/i18n";
-import { sectionsFor } from "@/components/admin/nav";
+import { quickCount, sectionCount, sectionsFor, type Section } from "@/components/admin/nav";
 import { ThemeButton } from "@/components/ui/theme";
 import { bizName, bizShort, businesses, can, canUse, type Biz, type User } from "@/lib/admin/permissions";
 import type { Counts } from "@/lib/admin/oversight";
@@ -42,15 +42,33 @@ function BusinessSwitch({ user, biz, counts, className }: { user: User; biz: Biz
   );
 }
 
+/** The pages inside the open section. Not shown while looking at one record. */
+function Tabs({ section, pathname, counts }: { section?: Section; pathname: string; counts: Counts }) {
+  const t = useT();
+  if (!section || section.pages.length < 2 || !section.pages.some((p) => p.href === pathname)) return null;
+  return (
+    <nav aria-label={t(section.label)} className="no-scrollbar no-print -mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-hair px-4 lg:mx-0 lg:px-0">
+      {section.pages.map((p) => (
+        <Link key={p.href} href={p.href} aria-current={p.href === pathname ? "page" : undefined} className={cn("-mb-px flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 font-semibold transition-colors", p.href === pathname ? "border-brand text-brand" : "border-transparent text-fg-2 hover:text-fg")}>
+          {t(p.label)}
+          {p.count && <Count n={counts[p.count]} />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** Sidebar on a computer; top bar and bottom tabs on phones. */
 export function AdminShell({ user, biz, counts, children }: { user: User; biz: Biz; counts: Partial<Record<Biz, Counts>>; children: ReactNode }) {
   const t = useT();
   const pathname = usePathname();
   const sections = sectionsFor(biz, (need) => can(user, need));
-  const quick = sections.filter((s) => s.quick).slice(0, 4);
+  const quick = sections.slice(0, quickCount);
+  const hidden = sections.slice(quickCount);
   const mine = counts[biz] ?? { unread: 0, approvals: 0, enquiries: 0 };
-  const hidden = sections.filter((s) => !quick.includes(s));
-  const waiting = hidden.reduce((n, s) => n + (s.count && s.count !== "unread" ? mine[s.count] : 0), 0);
+  // The bell already shows unread notifications on phones.
+  const waiting = hidden.reduce((n, s) => n + sectionCount(s, { ...mine, unread: 0 }), 0);
+  const open = sections.find((s) => s.pages.some((p) => isCurrent(pathname, p.href)));
 
   return (
     <div className="min-h-svh lg:grid lg:grid-cols-[17rem_1fr]">
@@ -58,18 +76,15 @@ export function AdminShell({ user, biz, counts, children }: { user: User; biz: B
         <BusinessSwitch user={user} biz={biz} counts={counts} />
         <nav aria-label={t("Menu")} className="mt-4 flex-1">
           <ul className="space-y-0.5">
-            {sections.map(({ href, label, icon: Icon, count }) => {
-              const current = isCurrent(pathname, href);
-              return (
-                <li key={href}>
-                  <Link href={href} aria-current={current ? "page" : undefined} className={cn("flex min-h-11 items-center gap-3 rounded-xl px-3 font-medium transition-colors", current ? "bg-brand-soft text-brand" : "text-fg hover:bg-tint")}>
-                    <Icon className="size-5 shrink-0" strokeWidth={1.8} />
-                    <span className="min-w-0 flex-1">{user.role !== "admin" && href === "/admin/approvals" ? t("My requests") : t(label)}</span>
-                    {count && <Count n={mine[count]} />}
-                  </Link>
-                </li>
-              );
-            })}
+            {sections.map((s) => (
+              <li key={s.label}>
+                <Link href={s.pages[0].href} aria-current={s === open ? "page" : undefined} className={cn("flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium transition-colors", s === open ? "bg-brand-soft text-brand" : "text-fg hover:bg-tint")}>
+                  <s.icon className="size-5 shrink-0" strokeWidth={1.8} />
+                  <span className="min-w-0 flex-1">{t(s.label)}</span>
+                  <Count n={sectionCount(s, mine)} />
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-hair pt-3">
@@ -93,12 +108,13 @@ export function AdminShell({ user, biz, counts, children }: { user: User; biz: B
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-32 lg:px-8 lg:pt-8 lg:pb-16">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-32 lg:px-8 lg:pt-8 lg:pb-16">
+          <Tabs section={open} pathname={pathname} counts={mine} />
+          {children}
+        </main>
 
         <nav aria-label={t("Menu")} className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-          {[...quick.map((s) => ({ ...s, n: s.count ? mine[s.count] : 0 })), { href: "/admin/more", short: "More" as const, icon: LayoutGrid, n: waiting }].map(({ href, short, icon: Icon, n }) => {
-            const current = href === "/admin/more" ? pathname === href || hidden.some((s) => isCurrent(pathname, s.href)) : isCurrent(pathname, href);
-            return (
+          {[...quick.map((s) => ({ href: s.pages[0].href, short: s.short, icon: s.icon, n: sectionCount(s, mine), current: s === open })), { href: "/admin/more", short: "More" as const, icon: LayoutGrid, n: waiting, current: pathname === "/admin/more" || (open !== undefined && hidden.includes(open)) }].map(({ href, short, icon: Icon, n, current }) => (
               <Link key={href} href={href} aria-current={current ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[min(0.75rem,3.2vw)] leading-tight font-semibold", current ? "text-brand" : "text-fg-2")}>
                 <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full", current && "bg-brand-soft")}>
                   <Icon className="size-5.5" strokeWidth={1.9} />
@@ -106,8 +122,7 @@ export function AdminShell({ user, biz, counts, children }: { user: User; biz: B
                 </span>
                 <span className="max-w-full truncate">{t(short)}</span>
               </Link>
-            );
-          })}
+          ))}
         </nav>
       </div>
       <Toaster position="top-center" toastOptions={{ className: "!rounded-xl !text-[1rem]", duration: 3500 }} />

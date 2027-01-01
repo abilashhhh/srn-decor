@@ -175,6 +175,8 @@ export async function getItemWithStock(biz: Biz, id: number) {
 export const itemChoices = (items: ItemWithStock[]) =>
   items.map(({ id, name, nameMl, aliases, category, unit, available, rate }) => ({ id, name, nameMl, aliases, category, unit, free: Math.max(0, available), rate }));
 
+/** Every place stock is kept in this business, for the "Stored at" list. */
+export const placesOf = (items: Item[]) => [...new Set(items.map((i) => i.location).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 export const categoriesOf = (items: Item[]) => [...new Set(items.map((i) => i.category))];
 
 export async function listMovements(itemId: number, limit = 80): Promise<Movement[]> {

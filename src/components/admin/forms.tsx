@@ -165,6 +165,23 @@ export function Choose({ name, label: text, hint, className, options, ...rest }:
   );
 }
 
+/** A list to pick from, whose last choice opens a box for typing a new one. */
+export function ChooseOrAdd({ name, label: text, options, defaultValue = "", add }: { name: string; label: string; options: { value: string; label: string }[]; defaultValue?: string; add: string }) {
+  const t = useT();
+  const id = useId();
+  const [adding, setAdding] = useState(false);
+  return (
+    <Wrap name={name} id={id} label={text}>
+      <select id={id} name={adding ? undefined : name} defaultValue={defaultValue} onChange={(e) => setAdding(e.target.value === "+")} className={input}>
+        <option value="">{t("Not set")}</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        <option value="+">+ {add}</option>
+      </select>
+      {adding && <input name={name} aria-label={add} placeholder={add} maxLength={80} autoFocus autoComplete="off" className={cn(input, "mt-2")} />}
+    </Wrap>
+  );
+}
+
 /** A few choices as big buttons, for one-tap answers. */
 export function Pick({ name, label: text, options, defaultValue, onChange, className }: { name: string; label?: string; options: { value: string; label: string }[]; defaultValue?: string; onChange?: (value: string) => void; className?: string }) {
   const error = useContext(FormContext).errors[name];

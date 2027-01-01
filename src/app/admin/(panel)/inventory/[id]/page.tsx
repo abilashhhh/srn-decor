@@ -10,7 +10,7 @@ import { DeletedNotice, DeleteForm, HistoryCard, idParam, PendingNotice } from "
 import { Badge, Card, Facts, Nothing, PageTitle, Reveal, RowLink, Stat, Stats, Status } from "@/components/admin/ui";
 import { requirePage } from "@/lib/admin/auth";
 import type { K } from "@/lib/admin/i18n";
-import { bookingsForItem, categoriesOf, getItemWithStock, listItemsWithStock, listMovements, type MovementKind } from "@/lib/admin/inventory";
+import { bookingsForItem, categoriesOf, getItemWithStock, listItemsWithStock, listMovements, placesOf, type MovementKind } from "@/lib/admin/inventory";
 import { rupees } from "@/lib/admin/money";
 import { holdings } from "@/lib/admin/orders";
 import { historyOf, pendingFor } from "@/lib/admin/oversight";
@@ -134,7 +134,7 @@ export default async function ItemPage({ params }: PageProps<"/admin/inventory/[
           )}
           {change && (
             <>
-              <Reveal label={t("Edit details")} icon={Pencil}><ItemForm item={item} categories={categoriesOf(all)} biz={biz} asks={!admin} t={t} /></Reveal>
+              <Reveal label={t("Edit details")} icon={Pencil}><ItemForm item={item} categories={categoriesOf(all)} places={placesOf(all)} biz={biz} asks={!admin} t={t} /></Reveal>
               <Reveal label={item.archived ? t("Bring back") : t("Archive")} icon={Archive}>
                 <ActionForm op="item.archive" values={{ id, archive: item.archived ? "0" : "1" }}>
                   <p className="text-[0.9375rem] text-fg-2">{item.archived ? t("Shows it in the lists again.") : t("Hides it from the lists. Its history is kept.")}</p>

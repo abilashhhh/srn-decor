@@ -112,9 +112,10 @@ export function Status({ of, t }: { of: string; t: T }) {
 export function Chips({ label: name, items }: { label: string; items: { href: string; label: ReactNode; active: boolean }[] }) {
   return (
     <nav aria-label={name} className="no-scrollbar no-print -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:flex-wrap sm:px-0">
-      {items.map((i) => (
+      {items.map((i, n) => (
         <Link
-          key={i.href}
+          // Two choices can lead to the same address, like "today" and "this month" on the 1st.
+          key={n}
           href={i.href}
           scroll={false}
           aria-current={i.active ? "page" : undefined}
