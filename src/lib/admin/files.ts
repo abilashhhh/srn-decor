@@ -1,4 +1,6 @@
 import "server-only";
+import { isLang, type Lang } from "@/lib/admin/i18n";
+import type { Settings } from "@/lib/admin/settings";
 
 /* Answers for the portal's file addresses (photos, PDFs, exports). */
 
@@ -14,6 +16,12 @@ export function file(data: BodyInit, type: string, name: string, inline = false)
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+/** The language asked for with ?lang=, or the usual one for this business's bills. */
+export function paperLang(request: Request, settings: Settings): Lang {
+  const asked = new URL(request.url).searchParams.get("lang");
+  return isLang(asked) ? asked : (settings.billLang as Lang);
 }
 
 /** Opens in the browser to read or print, or downloads with ?download=1. */

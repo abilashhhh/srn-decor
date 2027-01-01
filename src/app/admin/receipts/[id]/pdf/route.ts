@@ -1,5 +1,5 @@
 import { fileAccess } from "@/lib/admin/auth";
-import { missing, pdf, refused } from "@/lib/admin/files";
+import { missing, paperLang, pdf, refused } from "@/lib/admin/files";
 import { getOrder, getReceipt } from "@/lib/admin/orders";
 import { receiptPdf } from "@/lib/admin/pdf";
 import { getSettings } from "@/lib/admin/settings";
@@ -12,5 +12,6 @@ export async function GET(request: Request, { params }: RouteContext<"/admin/rec
   const receipt = Number.isInteger(id) ? await getReceipt(id) : null;
   const found = receipt && (await getOrder(receipt.orderId));
   if (!receipt || !found || (found.order.deletedAt && who.user.role !== "admin")) return missing();
-  return pdf(await receiptPdf("scaff", await getSettings("scaff"), receipt, found.order, found.lines), `receipt-${receipt.number}`, request);
+  const settings = await getSettings("scaff");
+  return pdf(await receiptPdf("scaff", settings, paperLang(request, settings), receipt, found.order, found.lines), `receipt-${receipt.number}`, request);
 }

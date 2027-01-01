@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Ban, IndianRupee, Pencil } from "lucide-react";
 import { ActionForm, Reason, Submit } from "@/components/admin/forms";
-import { DeletedNotice, DeleteForm, HistoryCard, idParam, PendingNotice } from "@/components/admin/parts";
+import { DeletedNotice, DeleteForm, HistoryCard, idParam, PaperLang, param, PendingNotice } from "@/components/admin/parts";
 import { PaymentForm } from "@/components/admin/payment-form";
 import { SharePdf } from "@/components/admin/share";
 import { adminButton, Card, Facts, Nothing, PageTitle, Reveal, Status } from "@/components/admin/ui";
 import { requirePage } from "@/lib/admin/auth";
-import { getInvoice } from "@/lib/admin/billing";
+import { getInvoice, lineIn } from "@/lib/admin/billing";
+import { isLang, makeT, type Lang } from "@/lib/admin/i18n";
 import { rupees } from "@/lib/admin/money";
 import { historyOf, pendingFor } from "@/lib/admin/oversight";
 import { billNumber, getSettings } from "@/lib/admin/settings";
@@ -16,14 +17,19 @@ import { formatDay, formatTimestamp } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Bill" };
 
-export default async function BillPage({ params }: PageProps<"/admin/bills/[id]">) {
+export default async function BillPage({ params, searchParams }: PageProps<"/admin/bills/[id]">) {
   const { biz, t, lang, can } = await requirePage("billing.view");
   const admin = can("admin");
   const id = await idParam(params);
   const found = id ? await getInvoice(biz, id) : null;
   if (!found || (found.invoice.deletedAt && !admin)) notFound();
-  const { invoice: v, lines, payments } = found;
+  const { invoice: v, payments } = found;
+  const asked = param((await searchParams).in);
   const [settings, pending, history] = await Promise.all([getSettings(biz), pendingFor("invoice", id), admin ? historyOf("invoice", id) : []]);
+  const paper = isLang(asked) ? asked : (settings.billLang as Lang);
+  // The bill itself is in the language chosen for it; the page around it stays in the person's own.
+  const b = makeT(paper);
+  const lines = found.lines.map((l) => lineIn(paper, l));
   const number = billNumber(settings.prefix, v.number);
   const live = v.state !== "deleted" && v.state !== "cancelled";
   const due = v.total - v.paid;
@@ -37,7 +43,8 @@ export default async function BillPage({ params }: PageProps<"/admin/bills/[id]"
       <PendingNotice requests={pending} t={t} admin={admin} />
       <div className="grid gap-5 lg:grid-cols-[1fr_21rem]">
         <div className="min-w-0 space-y-5">
-          {live && can("billing.create") && <SharePdf key={`${v.total}-${v.paid}`} url={`/admin/bills/${id}/pdf`} filename={`${number}.pdf`} phone={v.phone} invoiceId={id} />}
+          <PaperLang href={`/admin/bills/${id}`} lang={paper} t={t} />
+          {live && can("billing.create") && <SharePdf key={`${v.total}-${v.paid}-${paper}`} url={`/admin/bills/${id}/pdf`} name={number} lang={paper} phone={v.phone} invoiceId={id} />}
           {v.sharedAt && <p className="text-[0.9375rem] text-fg-2">{t("Shared by {name}, {date}", { name: v.sharedBy ?? "", date: formatTimestamp(v.sharedAt) })}</p>}
 
           <Card flush>
@@ -50,13 +57,13 @@ export default async function BillPage({ params }: PageProps<"/admin/bills/[id]"
               ))}
             </ul>
             <dl className="border-t border-hair bg-page px-4 py-3">
-              {(v.discount > 0 || v.extra > 0 || v.tax > 0) && row(t("Subtotal"), v.subtotal)}
-              {v.discount > 0 && row(t("Discount"), -v.discount)}
-              {v.extra > 0 && row(v.extraLabel || t("Extra charges"), v.extra)}
-              {v.tax > 0 && row(`${t("Tax")} (${v.taxRate}%)`, v.tax)}
-              <div className="flex justify-between gap-4 py-1 text-xl font-bold"><dt>{t("Total")}</dt><dd className="tabular-nums">{rupees(v.total)}</dd></div>
-              {v.state !== "cancelled" && v.paid > 0 && row(t("Paid"), v.paid)}
-              {live && due > 0 && <div className="flex justify-between gap-4 font-bold text-danger"><dt>{t("Balance due")}</dt><dd className="tabular-nums">{rupees(due)}</dd></div>}
+              {(v.discount > 0 || v.extra > 0 || v.tax > 0) && row(b("Subtotal"), v.subtotal)}
+              {v.discount > 0 && row(b("Discount"), -v.discount)}
+              {v.extra > 0 && row(v.extraLabel || b("Extra charges"), v.extra)}
+              {v.tax > 0 && row(`${b("Tax")} (${v.taxRate}%)`, v.tax)}
+              <div className="flex justify-between gap-4 py-1 text-xl font-bold"><dt>{b("Total")}</dt><dd className="tabular-nums">{rupees(v.total)}</dd></div>
+              {v.state !== "cancelled" && v.paid > 0 && row(b("Paid"), v.paid)}
+              {live && due > 0 && <div className="flex justify-between gap-4 font-bold text-danger"><dt>{b("Balance due")}</dt><dd className="tabular-nums">{rupees(due)}</dd></div>}
             </dl>
           </Card>
 

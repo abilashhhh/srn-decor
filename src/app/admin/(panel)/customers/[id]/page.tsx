@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarPlus, IndianRupee, Pencil, Phone, ReceiptText } from "lucide-react";
 import { CustomerForm } from "@/components/admin/customer-form";
-import { DeletedNotice, DeleteForm, HistoryCard, idParam, PendingNotice } from "@/components/admin/parts";
+import { DeletedNotice, DeleteForm, HistoryCard, idParam, PaperLang, param, PendingNotice } from "@/components/admin/parts";
 import { PaymentForm } from "@/components/admin/payment-form";
 import { SharePdf } from "@/components/admin/share";
 import { adminButton, Card, Facts, Nothing, PageTitle, Reveal, RowLink, Stat, Stats, Status } from "@/components/admin/ui";
@@ -11,6 +11,7 @@ import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { requirePage } from "@/lib/admin/auth";
 import { bookingsForCustomer } from "@/lib/admin/bookings";
 import { getCustomer, ledger } from "@/lib/admin/customers";
+import { isLang, type Lang } from "@/lib/admin/i18n";
 import { rupees } from "@/lib/admin/money";
 import { holdings, ordersForCustomer } from "@/lib/admin/orders";
 import { historyOf, pendingFor } from "@/lib/admin/oversight";
@@ -21,7 +22,7 @@ import { telLink, whatsappTo } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Customer" };
 
-export default async function CustomerPage({ params }: PageProps<"/admin/customers/[id]">) {
+export default async function CustomerPage({ params, searchParams }: PageProps<"/admin/customers/[id]">) {
   const { biz, t, lang, can } = await requirePage("customers.view");
   const admin = can("admin");
   const money = can("customers.money");
@@ -29,10 +30,12 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
   const c = id ? await getCustomer(biz, id) : null;
   if (!c || (c.deletedAt && !admin)) notFound();
   const see = can("bookings.view");
+  const asked = param((await searchParams).in);
   const [entries, bookings, orders, held, settings, pending, history] = await Promise.all([
     money ? ledger(id) : [], see && biz === "decor" ? bookingsForCustomer(id) : [], see && biz === "scaff" ? ordersForCustomer(id) : [], see && biz === "scaff" ? holdings({ customerId: id }) : [],
     getSettings(biz), pendingFor("customer", id), admin ? historyOf("customer", id) : [],
   ]);
+  const paper = isLang(asked) ? asked : (settings.billLang as Lang);
   const methods = { cash: t("Cash"), upi: t("UPI"), bank: t("Bank transfer") } as Record<string, string>;
 
   return (
@@ -106,8 +109,8 @@ export default async function CustomerPage({ params }: PageProps<"/admin/custome
             <>
               {can("bookings.create") && <Link href={biz === "decor" ? `/admin/bookings/new?customer=${id}` : `/admin/orders/new?customer=${id}`} className={adminButton({ variant: "secondary", className: "w-full" })}><CalendarPlus className="size-5" /> {biz === "decor" ? t("New booking") : t("New order")}</Link>}
               {can("billing.create") && <Link href={`/admin/bills/new?customer=${id}`} className={adminButton({ variant: "secondary", className: "w-full" })}><ReceiptText className="size-5" /> {t("Make a bill")}</Link>}
-              {money && c.balance > 0 && c.phone && <a href={whatsappTo(c.phone, reminderText(settings, c))} target="_blank" rel="noopener noreferrer" className={adminButton({ variant: "secondary", className: "w-full" })}><WhatsAppIcon className="size-5" /> {t("Send reminder")}</a>}
-              {money && entries.length > 0 && <Card title={t("Account statement")}><SharePdf url={`/admin/customers/${id}/statement`} filename={`statement-${id}.pdf`} phone={c.phone} /></Card>}
+              {money && c.balance > 0 && c.phone && <a href={whatsappTo(c.phone, reminderText({ ...settings, billLang: paper }, c))} target="_blank" rel="noopener noreferrer" className={adminButton({ variant: "secondary", className: "w-full" })}><WhatsAppIcon className="size-5" /> {t("Send reminder")}</a>}
+              {money && entries.length > 0 && <Card title={t("Account statement")}><PaperLang href={`/admin/customers/${id}`} lang={paper} t={t} /><SharePdf key={paper} url={`/admin/customers/${id}/statement`} name={`statement-${id}`} lang={paper} phone={c.phone} /></Card>}
               {can("bookings.change") && <Reveal label={t("Edit details")} icon={Pencil}><CustomerForm customer={c} asks={!admin} t={t} /></Reveal>}
               {admin && <DeleteForm op="customer.delete" id={id} label="Delete" t={t} asks={false} note="Deleted records are kept and can be restored by an admin." />}
             </>

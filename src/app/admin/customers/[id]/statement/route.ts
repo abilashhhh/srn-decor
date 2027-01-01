@@ -1,6 +1,6 @@
 import { fileAccess } from "@/lib/admin/auth";
 import { getCustomer, ledger } from "@/lib/admin/customers";
-import { missing, pdf, refused } from "@/lib/admin/files";
+import { missing, paperLang, pdf, refused } from "@/lib/admin/files";
 import { statementPdf } from "@/lib/admin/pdf";
 import { getSettings } from "@/lib/admin/settings";
 
@@ -11,5 +11,6 @@ export async function GET(request: Request, { params }: RouteContext<"/admin/cus
   const id = Number((await params).id);
   const customer = Number.isInteger(id) ? await getCustomer(who.biz, id) : null;
   if (!customer || (customer.deletedAt && who.user.role !== "admin")) return missing();
-  return pdf(await statementPdf(who.biz, await getSettings(who.biz), customer, await ledger(id)), `statement-${customer.name}`, request);
+  const settings = await getSettings(who.biz);
+  return pdf(await statementPdf(who.biz, settings, paperLang(request, settings), customer, await ledger(id)), `statement-${customer.name}`, request);
 }

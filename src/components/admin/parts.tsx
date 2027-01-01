@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { History, Trash2 } from "lucide-react";
 import { ActionForm, Reason, Submit } from "@/components/admin/forms";
-import { Badge, Notice, Nothing, Reveal } from "@/components/admin/ui";
+import { Badge, Chips, Notice, Nothing, Reveal } from "@/components/admin/ui";
 import { translate, type K, type Lang, type T } from "@/lib/admin/i18n";
 import { rupees } from "@/lib/admin/money";
 import type { LogEntry, Request } from "@/lib/admin/oversight";
@@ -149,3 +149,8 @@ export function DeletedNotice({ type, id, at, by, reason, t, admin }: { type: Re
   );
 }
 
+
+/** English or Malayalam for a bill or statement: what is shown, shared, downloaded and printed. */
+export function PaperLang({ href, lang, t }: { href: string; lang: Lang; t: T }) {
+  return <Chips label={t("Language on bills")} items={[{ href: `${href}?in=en`, label: "English", active: lang === "en" }, { href: `${href}?in=ml`, label: "മലയാളം", active: lang === "ml" }]} />;
+}

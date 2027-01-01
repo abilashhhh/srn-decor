@@ -8,7 +8,7 @@ import { makeT, type Lang, type T } from "@/lib/admin/i18n";
 import { rupees } from "@/lib/admin/money";
 import type { Biz } from "@/lib/admin/permissions";
 import type { Customer, LedgerEntry } from "@/lib/admin/customers";
-import type { Invoice, InvoiceLine } from "@/lib/admin/billing";
+import { lineIn, type Invoice, type InvoiceLine } from "@/lib/admin/billing";
 import type { Order, Receipt } from "@/lib/admin/orders";
 import type { Report } from "@/lib/admin/reports";
 import { formatDay, formatRange } from "@/lib/dates";
@@ -170,15 +170,18 @@ function heading(page: Page, title: string, to: { label: string; name: string; r
   page.y = Math.max(y, r) + 14;
 }
 
+const nameIn = (lang: Lang, name: string, ml = "") => (lang === "ml" && ml) || name;
+
 const qty = (n: number) => String(Number(n.toFixed(3)));
 
-export function invoicePdf(biz: Biz, s: Settings, v: Invoice, lines: InvoiceLine[]) {
-  const t = makeT(s.billLang as Lang);
+export function invoicePdf(biz: Biz, s: Settings, lang: Lang, v: Invoice, saved: InvoiceLine[]) {
+  const t = makeT(lang);
+  const lines = saved.map((l) => lineIn(lang, l));
   const number = billNumber(s.prefix, v.number);
   return make(biz, s, `${t("Bill")} ${number}`, (page) => {
     const balance = v.total - v.paid;
     const state = v.state === "paid" ? t("Paid") : v.state === "partial" ? t("Part paid") : v.state === "unpaid" ? t("Not paid") : v.state === "cancelled" ? t("Cancelled") : t("DELETED");
-    heading(page, s.gstin && v.tax ? t("Tax invoice") : t("Bill"), { label: t("Bill to"), name: [v.customer, v.customerMl].filter(Boolean).join(" · "), rest: [v.phone, v.address].filter(Boolean).join("\n") }, [
+    heading(page, s.gstin && v.tax ? t("Tax invoice") : t("Bill"), { label: t("Bill to"), name: nameIn(lang, v.customer, v.customerMl), rest: [v.phone, v.address].filter(Boolean).join("\n") }, [
       [t("Bill number"), number], [t("Bill date"), formatDay(v.date)], [t("Payment"), state],
     ]);
     page.table(
@@ -213,8 +216,8 @@ export function invoicePdf(biz: Biz, s: Settings, v: Invoice, lines: InvoiceLine
 }
 
 /** Proof of a dispatch or return, with room for both signatures. */
-export function receiptPdf(biz: Biz, s: Settings, r: Receipt, order: Order, held: { name: string; unit: string; held: number }[]) {
-  const t = makeT(s.billLang as Lang);
+export function receiptPdf(biz: Biz, s: Settings, lang: Lang, r: Receipt, order: Order, held: { name: string; nameMl?: string; unit: string; held: number }[]) {
+  const t = makeT(lang);
   const title = r.kind === "dispatch" ? t("Dispatch receipt") : t("Return receipt");
   const number = `${s.prefix}-R${String(r.number).padStart(4, "0")}`;
   return make(biz, s, `${title} ${number}`, (page) => {
@@ -227,11 +230,11 @@ export function receiptPdf(biz: Biz, s: Settings, r: Receipt, order: Order, held
         { title: "#", width: 28 }, { title: t("Item"), width: W - 28 - 90 - (back ? 160 : 0) }, { title: back ? t("Returned") : t("Quantity"), width: 90, align: "right" },
         ...(back ? [{ title: t("Damaged"), width: 80, align: "right" as const }, { title: t("Missing"), width: 80, align: "right" as const }] : []),
       ],
-      r.lines.map((l, i) => [String(i + 1), [l.name, l.nameMl].filter(Boolean).join(" · "), `${l.qty} ${l.unit}`, ...(back ? [String(l.damaged || "–"), String(l.missing || "–")] : [])]),
+      r.lines.map((l, i) => [String(i + 1), nameIn(lang, l.name, l.nameMl), `${l.qty} ${l.unit}`, ...(back ? [String(l.damaged || "–"), String(l.missing || "–")] : [])]),
     );
     page.y += 12;
     const left = held.filter((h) => h.held > 0);
-    page.put(`${t("With the customer now")}: ${left.length ? left.map((h) => `${h.name} ${h.held} ${h.unit}`).join(", ") : t("nothing")}`, { size: 10, bold: true });
+    page.put(`${t("With the customer now")}: ${left.length ? left.map((h) => `${nameIn(lang, h.name, h.nameMl)} ${h.held} ${h.unit}`).join(", ") : t("nothing")}`, { size: 10, bold: true });
     page.put(r.note, { size: 9.5 });
     page.room(90);
     page.y += 56;
@@ -242,11 +245,11 @@ export function receiptPdf(biz: Biz, s: Settings, r: Receipt, order: Order, held
   });
 }
 
-export function statementPdf(biz: Biz, s: Settings, c: Customer, entries: LedgerEntry[]) {
-  const t = makeT(s.billLang as Lang);
+export function statementPdf(biz: Biz, s: Settings, lang: Lang, c: Customer, entries: LedgerEntry[]) {
+  const t = makeT(lang);
   const methods: Record<string, string> = { cash: t("Cash"), upi: t("UPI"), bank: t("Bank transfer") };
   return make(biz, s, `${t("Account statement")} · ${c.name}`, (page) => {
-    heading(page, t("Account statement"), { label: t("Customer"), name: [c.name, c.nameMl].filter(Boolean).join(" · "), rest: [c.phone, c.address].filter(Boolean).join("\n") }, [
+    heading(page, t("Account statement"), { label: t("Customer"), name: nameIn(lang, c.name, c.nameMl), rest: [c.phone, c.address].filter(Boolean).join("\n") }, [
       [t("Total billed"), rupees(c.billed)], [t("Total paid"), rupees(c.received)], [c.balance < 0 ? t("Advance") : t("Balance due"), rupees(Math.abs(c.balance))],
     ]);
     page.table(
