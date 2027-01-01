@@ -2,6 +2,7 @@ import "server-only";
 import type { Transaction } from "@libsql/client";
 import { getDb } from "@/lib/db/client";
 import { addDays, today } from "@/lib/dates";
+import { Problem } from "@/lib/admin/i18n";
 import { unsplash } from "@/lib/utils";
 
 /*
@@ -198,101 +199,87 @@ async function log(tx: Transaction, itemId: number, kind: string, qty: number, a
   });
 }
 
-export async function loadSampleData() {
-  if (await hasSampleData()) return;
-  const db = await getDb();
+export type SamplePhotos = Map<string, { data: Uint8Array; type: string } | null>;
+
+/** Downloaded before the transaction starts; any that fail are simply skipped. */
+export async function fetchSamplePhotos(): Promise<SamplePhotos> {
+  return new Map(await Promise.all(items.filter((i) => i.photo).map(async (i) => [i.name, await fetchPhoto(i.photo!)] as const)));
+}
+
+export async function loadSampleData(tx: Transaction, photos: SamplePhotos) {
+  const there = await tx.execute("SELECT 1 FROM items WHERE sample = 1 LIMIT 1");
+  if (there.rows.length) return;
   const date = today();
-  // Photos are downloaded first (outside the transaction); any that fail are simply skipped.
-  const photos = new Map(
-    await Promise.all(items.filter((i) => i.photo).map(async (i) => [i.name, await fetchPhoto(i.photo!)] as const)),
-  );
-
-  const tx = await db.transaction("write");
-  try {
-    const ids = new Map<string, number>();
-    const added = stamp(addDays(date, -30), 5);
-    for (const item of items) {
-      const result = await tx.execute({
-        sql: `INSERT INTO items (name, category, unit, total_qty, repair_qty, min_qty, location, notes, sample, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-        args: [item.name, item.category, item.unit, item.total, item.repair ?? 0, item.min, item.location, item.notes ?? "", added, added],
+  const ids = new Map<string, number>();
+  const added = stamp(addDays(date, -30), 5);
+  for (const item of items) {
+    const result = await tx.execute({
+      sql: `INSERT INTO items (name, category, unit, total_qty, repair_qty, min_qty, location, notes, sample, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+      args: [item.name, item.category, item.unit, item.total, item.repair ?? 0, item.min, item.location, item.notes ?? "", added, added],
+    });
+    const id = Number(result.lastInsertRowid);
+    ids.set(item.name, id);
+    await log(tx, id, "created", item.total, added, null, "Sample data");
+    if (item.repair) await log(tx, id, "damaged", item.repair, stamp(addDays(date, -6), 9), null, "Found damaged in stock check");
+    const photo = photos.get(item.name);
+    if (photo) {
+      await tx.execute({
+        sql: "INSERT INTO item_images (item_id, data, type) VALUES (?, ?, ?)",
+        args: [id, photo.data, photo.type],
       });
-      const id = Number(result.lastInsertRowid);
-      ids.set(item.name, id);
-      await log(tx, id, "created", item.total, added, null, "Sample data");
-      if (item.repair) await log(tx, id, "damaged", item.repair, stamp(addDays(date, -6), 9), null, "Found damaged in stock check");
-      const photo = photos.get(item.name);
-      if (photo) {
-        await tx.execute({
-          sql: "INSERT INTO item_images (item_id, data, type) VALUES (?, ?, ?)",
-          args: [id, photo.data, photo.type],
-        });
-      }
     }
-
-    const enquiryIds = new Map<string, number>();
-    for (const e of enquiries) {
-      const result = await tx.execute({
-        sql: `INSERT INTO enquiries (name, phone, email, event_type, event_date, guests, budget, location, message, locale, status, notes, sample, created_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-        args: [e.name, e.phone, e.email, e.eventType, addDays(date, e.date), e.guests, e.budget, e.location, e.message, e.locale, e.status, e.notes, stamp(addDays(date, -e.daysAgo), 4 + e.daysAgo % 8)],
-      });
-      enquiryIds.set(e.name, Number(result.lastInsertRowid));
-    }
-
-    for (const b of bookings) {
-      const start = addDays(date, b.start);
-      const end = addDays(date, b.end);
-      const created = stamp(addDays(date, Math.min(b.start, 0) - 10), 7);
-      const dispatched = b.status === "out" || b.status === "returned" ? stamp(addDays(start, -1), 11) : null;
-      const returned = b.status === "returned" ? stamp(addDays(end, 1), 8) : null;
-      const result = await tx.execute({
-        sql: `INSERT INTO bookings (title, client_name, client_phone, venue, start_date, end_date, status, notes, enquiry_id,
-                dispatched_at, returned_at, sample, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-        args: [b.title, b.client, b.phone, b.venue, start, end, b.status, b.notes ?? "", b.enquiry ? enquiryIds.get(b.enquiry) ?? null : null, dispatched, returned, created, created],
-      });
-      const bookingId = Number(result.lastInsertRowid);
-      for (const [name, qty] of b.lines) {
-        const itemId = ids.get(name)!;
-        await tx.execute({
-          sql: "INSERT INTO booking_items (booking_id, item_id, qty, returned_qty) VALUES (?, ?, ?, ?)",
-          args: [bookingId, itemId, qty, b.status === "returned" ? qty : null],
-        });
-        if (dispatched) await log(tx, itemId, "dispatch", -qty, dispatched, bookingId);
-        if (returned) await log(tx, itemId, "return", qty, returned, bookingId);
-      }
-    }
-
-    await tx.commit();
-  } finally {
-    tx.close();
   }
+
+  const enquiryIds = new Map<string, number>();
+  for (const e of enquiries) {
+    const result = await tx.execute({
+      sql: `INSERT INTO enquiries (name, phone, email, event_type, event_date, guests, budget, location, message, locale, status, notes, sample, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+      args: [e.name, e.phone, e.email, e.eventType, addDays(date, e.date), e.guests, e.budget, e.location, e.message, e.locale, e.status, e.notes, stamp(addDays(date, -e.daysAgo), 4 + e.daysAgo % 8)],
+    });
+    enquiryIds.set(e.name, Number(result.lastInsertRowid));
+  }
+
+  for (const b of bookings) {
+    const start = addDays(date, b.start);
+    const end = addDays(date, b.end);
+    const created = stamp(addDays(date, Math.min(b.start, 0) - 10), 7);
+    const dispatched = b.status === "out" || b.status === "returned" ? stamp(addDays(start, -1), 11) : null;
+    const returned = b.status === "returned" ? stamp(addDays(end, 1), 8) : null;
+    const result = await tx.execute({
+      sql: `INSERT INTO bookings (title, client_name, client_phone, venue, start_date, end_date, status, notes, enquiry_id,
+              dispatched_at, returned_at, sample, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+      args: [b.title, b.client, b.phone, b.venue, start, end, b.status, b.notes ?? "", b.enquiry ? enquiryIds.get(b.enquiry) ?? null : null, dispatched, returned, created, created],
+    });
+    const bookingId = Number(result.lastInsertRowid);
+    for (const [name, qty] of b.lines) {
+      const itemId = ids.get(name)!;
+      await tx.execute({
+        sql: "INSERT INTO booking_items (booking_id, item_id, qty, returned_qty) VALUES (?, ?, ?, ?)",
+        args: [bookingId, itemId, qty, b.status === "returned" ? qty : null],
+      });
+      if (dispatched) await log(tx, itemId, "dispatch", -qty, dispatched, bookingId);
+      if (returned) await log(tx, itemId, "return", qty, returned, bookingId);
+    }
+  }
+
 }
 
 /** Deletes every sample row. Refuses if one of your own bookings uses a sample item. */
-export async function removeSampleData() {
-  const db = await getDb();
-  const tx = await db.transaction("write");
-  try {
-    const { rows } = await tx.execute(
-      `SELECT COUNT(*) AS n FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id
-       WHERE b.sample = 0 AND bi.item_id IN (SELECT id FROM items WHERE sample = 1)`,
-    );
-    if (Number(rows[0]?.n ?? 0) > 0) {
-      return "Some of your own bookings use sample items. Remove those items from the bookings first.";
-    }
-    await tx.batch([
-      "DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE sample = 1)",
-      "DELETE FROM bookings WHERE sample = 1",
-      "DELETE FROM stock_movements WHERE item_id IN (SELECT id FROM items WHERE sample = 1)",
-      "DELETE FROM item_images WHERE item_id IN (SELECT id FROM items WHERE sample = 1)",
-      "DELETE FROM items WHERE sample = 1",
-      "DELETE FROM enquiries WHERE sample = 1",
-    ]);
-    await tx.commit();
-    return null;
-  } finally {
-    tx.close();
-  }
+export async function removeSampleData(tx: Transaction) {
+  const { rows } = await tx.execute(
+    `SELECT COUNT(*) AS n FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id
+     WHERE b.sample = 0 AND bi.item_id IN (SELECT id FROM items WHERE sample = 1)`,
+  );
+  if (Number(rows[0]?.n ?? 0) > 0) throw new Problem("Some of your own bookings use sample items. Remove those items from the bookings first.");
+  await tx.batch([
+    "DELETE FROM booking_items WHERE booking_id IN (SELECT id FROM bookings WHERE sample = 1)",
+    "DELETE FROM bookings WHERE sample = 1",
+    "DELETE FROM stock_movements WHERE item_id IN (SELECT id FROM items WHERE sample = 1)",
+    "DELETE FROM item_images WHERE item_id IN (SELECT id FROM items WHERE sample = 1)",
+    "DELETE FROM items WHERE sample = 1",
+    "DELETE FROM enquiries WHERE sample = 1",
+  ]);
 }

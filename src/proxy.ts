@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, LOCALE_COOKIE } from "@/i18n/config";
-import { ADMIN_COOKIE, verifySessionToken } from "@/lib/admin/session";
+import { ADMIN_COOKIE } from "@/lib/admin/cookie";
 
 /**
  * Language routing.
@@ -39,9 +39,13 @@ export async function proxy(request: NextRequest) {
   return NextResponse.rewrite(url);
 }
 
-async function adminGate(request: NextRequest) {
+/**
+ * A quick first check: no cookie, no admin. Whether the session is real, and
+ * what the person may do, is checked on the server by every page and change.
+ */
+function adminGate(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const signedIn = await verifySessionToken(request.cookies.get(ADMIN_COOKIE)?.value);
+  const signedIn = request.cookies.has(ADMIN_COOKIE);
   let response: NextResponse;
   if (signedIn || pathname === "/admin/login") {
     response = NextResponse.next();

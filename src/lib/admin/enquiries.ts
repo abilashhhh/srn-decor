@@ -1,6 +1,7 @@
 import "server-only";
 import type { Row } from "@libsql/client";
 import { getDb } from "@/lib/db/client";
+import type { Biz } from "@/lib/admin/permissions";
 import type { EnquiryInput } from "@/lib/enquiry";
 
 export type EnquiryStatus = "new" | "contacted" | "booked" | "closed";
@@ -50,7 +51,7 @@ function toEnquiry(r: Row): StoredEnquiry {
 /** Called by the website's enquiry form (see app/api/enquiry). */
 export async function saveEnquiry(data: EnquiryInput) {
   const db = await getDb();
-  await db.execute({
+  const { lastInsertRowid } = await db.execute({
     sql: `INSERT INTO enquiries (name, phone, whatsapp, email, event_type, event_date, guests, budget, location, message, locale)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
@@ -67,16 +68,21 @@ export async function saveEnquiry(data: EnquiryInput) {
       data.locale ?? "en",
     ],
   });
+  // The enquiry is already safe; failing to announce it must not turn the visitor away.
+  await db
+    .execute({
+      sql: "INSERT INTO notifications (business, kind, label, href) VALUES ('decor', 'enquiry.new', ?, ?)",
+      args: [`${data.name} · ${data.eventType}`, `/admin/enquiries#enquiry-${lastInsertRowid}`],
+    })
+    .catch((error) => console.error("[enquiry] notification failed:", error));
 }
 
-export async function listEnquiries(status: EnquiryStatus | "all" = "all", q = "") {
+export async function listEnquiries(biz: Biz, status: EnquiryStatus | "all" = "all") {
   const db = await getDb();
   const { rows } = await db.execute({
-    sql: `SELECT * FROM enquiries WHERE (:status = 'all' OR status = :status)
-          AND (:q = '' OR name LIKE '%' || :q || '%' OR phone LIKE '%' || :q || '%' OR whatsapp LIKE '%' || :q || '%'
-            OR location LIKE '%' || :q || '%' OR event_type LIKE '%' || :q || '%' OR message LIKE '%' || :q || '%')
-          ORDER BY status = 'new' DESC, id DESC LIMIT 300`,
-    args: { status, q: q.trim() },
+    sql: `SELECT * FROM enquiries WHERE business = :biz AND deleted_at IS NULL AND (:status = 'all' OR status = :status)
+          ORDER BY status = 'new' DESC, id DESC LIMIT 500`,
+    args: { biz, status },
   });
   return rows.map(toEnquiry);
 }
@@ -85,30 +91,28 @@ export async function listEnquiries(status: EnquiryStatus | "all" = "all", q = "
 export async function listOpenEnquiriesBetween(from: string, to: string) {
   const db = await getDb();
   const { rows } = await db.execute({
-    sql: "SELECT * FROM enquiries WHERE status IN ('new', 'contacted') AND event_date BETWEEN :from AND :to ORDER BY id",
+    sql: "SELECT * FROM enquiries WHERE business = 'decor' AND deleted_at IS NULL AND status IN ('new', 'contacted') AND event_date BETWEEN :from AND :to ORDER BY id",
     args: { from, to },
   });
   return rows.map(toEnquiry);
 }
 
-export async function getEnquiry(id: number) {
+export async function getEnquiry(biz: Biz, id: number) {
   const db = await getDb();
-  const { rows } = await db.execute({ sql: "SELECT * FROM enquiries WHERE id = ?", args: [id] });
+  const { rows } = await db.execute({ sql: "SELECT * FROM enquiries WHERE id = ? AND business = ? AND deleted_at IS NULL", args: [id, biz] });
   return rows[0] ? toEnquiry(rows[0]) : null;
 }
 
-export async function countEnquiries() {
+export async function countEnquiries(biz: Biz) {
   const db = await getDb();
-  const { rows } = await db.execute("SELECT status, COUNT(*) AS n FROM enquiries GROUP BY status");
+  const { rows } = await db.execute({
+    sql: "SELECT status, COUNT(*) AS n FROM enquiries WHERE business = ? AND deleted_at IS NULL GROUP BY status",
+    args: [biz],
+  });
   const counts: Record<EnquiryStatus | "all", number> = { all: 0, new: 0, contacted: 0, booked: 0, closed: 0 };
   for (const r of rows) {
     counts[str(r.status) as EnquiryStatus] = num(r.n);
     counts.all += num(r.n);
   }
   return counts;
-}
-
-export async function updateEnquiry(id: number, status: EnquiryStatus, notes: string) {
-  const db = await getDb();
-  await db.execute({ sql: "UPDATE enquiries SET status = ?, notes = ? WHERE id = ?", args: [status, notes, id] });
 }

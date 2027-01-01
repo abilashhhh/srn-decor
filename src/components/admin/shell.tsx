@@ -2,130 +2,130 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, CalendarCheck, ClipboardList, ExternalLink, Inbox, LayoutDashboard, LogOut } from "lucide-react";
+import { Bell, ExternalLink, LayoutGrid, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
-import { LogoMark } from "@/components/ui/logo";
+import { Toaster } from "sonner";
+import { logout, switchBusiness } from "@/app/admin/actions";
+import { useT } from "@/components/admin/i18n";
+import { quickCount, sectionCount, sectionsFor, type Section } from "@/components/admin/nav";
 import { ThemeButton } from "@/components/ui/theme";
-import { logout } from "@/app/admin/actions";
+import { bizName, bizShort, businesses, can, canUse, type Biz, type User } from "@/lib/admin/permissions";
+import type { Counts } from "@/lib/admin/oversight";
+import { cn } from "@/lib/utils";
 
-const nav = [
-  { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
-  { href: "/admin/inventory", label: "Inventory", short: "Stock", icon: Boxes },
-  { href: "/admin/availability", label: "Availability", short: "Free", icon: CalendarCheck },
-  { href: "/admin/bookings", label: "Bookings", short: "Bookings", icon: ClipboardList },
-  { href: "/admin/enquiries", label: "Enquiries", short: "Enquiries", icon: Inbox },
-];
+const isCurrent = (pathname: string, href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
 
-function isCurrent(pathname: string, href: string) {
-  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+const Count = ({ n, className }: { n: number; className?: string }) =>
+  n > 0 ? <span className={cn("min-w-5 rounded-full bg-danger px-1.5 text-center text-[0.75rem] leading-5 font-bold text-white dark:text-[#2a1110]", className)}>{n > 99 ? "99+" : n}</span> : null;
+
+/** Decorations | Scaffoldings. Changes what the whole portal shows. */
+function BusinessSwitch({ user, biz, counts, className }: { user: User; biz: Biz; counts: Partial<Record<Biz, Counts>>; className?: string }) {
+  const t = useT();
+  const open = businesses.filter((b) => canUse(user, b));
+  if (open.length < 2) return <p className={cn("truncate font-bold text-brand", className)}>{t(bizName[open[0] ?? biz])}</p>;
+  return (
+    <form action={switchBusiness} aria-label={t("Business")} className={cn("grid grid-cols-2 gap-1 rounded-xl bg-tint p-1", className)}>
+      {open.map((b) => (
+        <button
+          key={b}
+          name="biz"
+          value={b}
+          aria-pressed={b === biz}
+          className={cn("relative min-h-10 min-w-0 cursor-pointer rounded-lg px-1 text-[min(0.875rem,4vw)] leading-tight lg:text-[0.875rem] [:lang(ml)_&]:text-[min(0.875rem,3.1vw)] lg:[:lang(ml)_&]:text-[0.75rem] font-semibold transition-colors", b === biz ? "bg-brand text-on-brand" : "text-fg-2 hover:text-fg")}
+        >
+          {t(bizShort[b])}
+          {/* Something is waiting in the other business. */}
+          {b !== biz && (counts[b]?.approvals || counts[b]?.unread) ? <span className="absolute top-1 right-1 size-2.5 rounded-full bg-danger" /> : null}
+        </button>
+      ))}
+    </form>
+  );
 }
 
-/** Sidebar on desktop; top bar and bottom tabs on phones. */
-export function AdminShell({ newEnquiries, children }: { newEnquiries: number; children: ReactNode }) {
+/** The pages inside the open section. Not shown while looking at one record. */
+function Tabs({ section, pathname, counts }: { section?: Section; pathname: string; counts: Counts }) {
+  const t = useT();
+  if (!section || section.pages.length < 2 || !section.pages.some((p) => p.href === pathname)) return null;
+  return (
+    <nav aria-label={t(section.label)} className="no-scrollbar no-print -mx-4 mb-5 flex gap-1 overflow-x-auto border-b border-hair px-4 lg:mx-0 lg:px-0">
+      {section.pages.map((p) => (
+        <Link key={p.href} href={p.href} aria-current={p.href === pathname ? "page" : undefined} className={cn("-mb-px flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-3 font-semibold transition-colors", p.href === pathname ? "border-brand text-brand" : "border-transparent text-fg-2 hover:text-fg")}>
+          {t(p.label)}
+          {p.count && <Count n={counts[p.count]} />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Sidebar on a computer; top bar and bottom tabs on phones. */
+export function AdminShell({ user, biz, counts, children }: { user: User; biz: Biz; counts: Partial<Record<Biz, Counts>>; children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
+  const sections = sectionsFor(biz, (need) => can(user, need));
+  const quick = sections.slice(0, quickCount);
+  const hidden = sections.slice(quickCount);
+  const mine = counts[biz] ?? { unread: 0, approvals: 0, enquiries: 0 };
+  // The bell already shows unread notifications on phones.
+  const waiting = hidden.reduce((n, s) => n + sectionCount(s, { ...mine, unread: 0 }), 0);
+  const open = sections.find((s) => s.pages.some((p) => isCurrent(pathname, p.href)));
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="sticky top-0 hidden h-svh flex-col bg-band px-4 py-6 text-on-band [--focus:var(--band-accent)] lg:flex">
-        <Link href="/admin" className="flex items-center gap-3 px-2">
-          <LogoMark className="size-11" />
-          <span className="leading-none">
-            <span className="block font-display text-lg whitespace-nowrap text-on-band">SRN Decorations</span>
-            <span className="mt-1 block text-[0.75rem] font-medium tracking-[0.12em] text-on-band-2 uppercase">Admin</span>
-          </span>
-        </Link>
-        <nav aria-label="Admin" className="mt-10 flex-1">
-          <ul className="space-y-1">
-            {nav.map(({ href, label, icon: Icon }) => {
-              const current = isCurrent(pathname, href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    aria-current={current ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-                      current ? "bg-band-2 text-on-band" : "text-on-band-2 hover:bg-band-2 hover:text-on-band",
-                    )}
-                  >
-                    <Icon className={cn("size-[18px]", current ? "text-band-accent" : "")} strokeWidth={1.6} />
-                    {label}
-                    {href === "/admin/enquiries" && newEnquiries > 0 && (
-                      <span className="ml-auto rounded-full bg-band-accent px-2 py-0.5 text-xs font-bold text-[#173c32]">
-                        {newEnquiries}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
+    <div className="min-h-svh lg:grid lg:grid-cols-[17rem_1fr]">
+      <aside className="no-print sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-hair bg-surface px-3 py-4 lg:flex">
+        <BusinessSwitch user={user} biz={biz} counts={counts} />
+        <nav aria-label={t("Menu")} className="mt-4 flex-1">
+          <ul className="space-y-0.5">
+            {sections.map((s) => (
+              <li key={s.label}>
+                <Link href={s.pages[0].href} aria-current={s === open ? "page" : undefined} className={cn("flex min-h-12 items-center gap-3 rounded-xl px-3 font-medium transition-colors", s === open ? "bg-brand-soft text-brand" : "text-fg hover:bg-tint")}>
+                  <s.icon className="size-5 shrink-0" strokeWidth={1.8} />
+                  <span className="min-w-0 flex-1">{t(s.label)}</span>
+                  <Count n={sectionCount(s, mine)} />
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
-        <ThemeButton label="Switch between light and dark" className="mb-3 text-on-band-2" />
-        <div className="space-y-1 border-t border-on-band-2/20 pt-4">
-          <a
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-on-band-2 transition-colors hover:bg-band-2 hover:text-on-band"
-          >
-            <ExternalLink className="size-[18px]" strokeWidth={1.6} /> View website
-          </a>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm text-on-band-2 transition-colors hover:bg-band-2 hover:text-on-band"
-            >
-              <LogOut className="size-[18px]" strokeWidth={1.6} /> Sign out
-            </button>
-          </form>
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-hair pt-3">
+          <p className="min-w-0 truncate px-2 text-[0.875rem] text-fg-2">{user.name}</p>
+          <div className="flex">
+            <ThemeButton label={t("Light or dark")} className="text-fg-2" />
+            <a href="/" target="_blank" rel="noopener noreferrer" aria-label={t("View website")} title={t("View website")} className="flex size-11 items-center justify-center rounded-full text-fg-2 hover:bg-tint"><ExternalLink className="size-5" /></a>
+            <form action={logout}>
+              <button type="submit" aria-label={t("Sign out")} title={t("Sign out")} className="flex size-11 cursor-pointer items-center justify-center rounded-full text-fg-2 hover:bg-tint"><LogOut className="size-5" /></button>
+            </form>
+          </div>
         </div>
       </aside>
 
       <div className="min-w-0">
-        {/* Phones and tablets */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-hair bg-page px-4 lg:hidden">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <LogoMark className="size-10" />
-            <span className="font-display text-lg text-fg">SRN Admin</span>
+        <header className="no-print sticky top-0 z-30 flex items-center gap-2 border-b border-hair bg-surface px-3 py-2 lg:hidden">
+          <BusinessSwitch user={user} biz={biz} counts={counts} className="min-w-0 flex-1" />
+          <Link href="/admin/notifications" aria-label={`${t("Notifications")}: ${mine.unread}`} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-fg">
+            <Bell className="size-6" strokeWidth={1.8} />
+            <Count n={mine.unread} className="absolute top-0.5 right-0" />
           </Link>
-          <div className="flex items-center">
-            <ThemeButton label="Switch between light and dark" className="text-fg-2" />
-            <form action={logout}>
-              <button type="submit" className="flex size-11 items-center justify-center text-fg-2" aria-label="Sign out">
-                <LogOut className="size-5" strokeWidth={1.75} />
-              </button>
-            </form>
-          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-32 lg:px-8 lg:pt-8 lg:pb-16">
+          <Tabs section={open} pathname={pathname} counts={mine} />
+          {children}
+        </main>
 
-        <nav aria-label="Admin" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-hair bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
-          {nav.map(({ href, short, icon: Icon }) => {
-            const current = isCurrent(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={current ? "page" : undefined}
-                className={cn(
-                  "relative flex h-15 flex-col items-center justify-center gap-1 text-[0.8125rem] font-medium",
-                  current ? "text-fg" : "text-fg-2",
-                )}
-              >
-                {current && <span className="absolute inset-x-5 top-0 h-0.5 bg-gold" />}
-                <Icon className="size-5" strokeWidth={1.6} />
-                {short}
-                {href === "/admin/enquiries" && newEnquiries > 0 && (
-                  <span className="absolute top-2 right-[calc(50%-1.2rem)] size-2 rounded-full bg-gold" />
-                )}
+        <nav aria-label={t("Menu")} className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-hair bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+          {[...quick.map((s) => ({ href: s.pages[0].href, short: s.short, icon: s.icon, n: sectionCount(s, mine), current: s === open })), { href: "/admin/more", short: "More" as const, icon: LayoutGrid, n: waiting, current: pathname === "/admin/more" || (open !== undefined && hidden.includes(open)) }].map(({ href, short, icon: Icon, n, current }) => (
+              <Link key={href} href={href} aria-current={current ? "page" : undefined} className={cn("flex min-h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-[min(0.75rem,3.2vw)] leading-tight font-semibold", current ? "text-brand" : "text-fg-2")}>
+                <span className={cn("relative flex h-8 w-14 items-center justify-center rounded-full", current && "bg-brand-soft")}>
+                  <Icon className="size-5.5" strokeWidth={1.9} />
+                  <Count n={n} className="absolute -top-1 left-8" />
+                </span>
+                <span className="max-w-full truncate">{t(short)}</span>
               </Link>
-            );
-          })}
+          ))}
         </nav>
       </div>
+      <Toaster position="top-center" toastOptions={{ className: "!rounded-xl !text-[1rem]", duration: 3500 }} />
     </div>
   );
 }

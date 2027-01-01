@@ -1,62 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { listItemsWithStock } from "@/lib/admin/inventory";
-import { getEnquiry } from "@/lib/admin/enquiries";
-import { isIsoDate } from "@/lib/dates";
-import { BookingForm } from "@/components/admin/forms";
+import { BookingForm } from "@/components/admin/lines";
 import { adminButton, Card, EmptyState, Notice, PageTitle } from "@/components/admin/ui";
+import { requirePage } from "@/lib/admin/auth";
+import { customerChoices, getCustomer } from "@/lib/admin/customers";
+import { getEnquiry } from "@/lib/admin/enquiries";
+import { itemChoices, listItemsWithStock } from "@/lib/admin/inventory";
+import { isIsoDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "New booking" };
 
 export default async function NewBookingPage({ searchParams }: PageProps<"/admin/bookings/new">) {
+  const { t, can } = await requirePage("bookings.create", "decor");
   const sp = await searchParams;
-  const enquiryId = Number(sp.enquiry);
-  const [items, enquiry] = await Promise.all([
-    listItemsWithStock(),
-    Number.isInteger(enquiryId) && enquiryId > 0 ? getEnquiry(enquiryId) : null,
+  const [enquiryId, customerId] = [Number(sp.enquiry) || 0, Number(sp.customer) || 0];
+  const [items, customers, enquiry, customer] = await Promise.all([
+    listItemsWithStock("decor"),
+    customerChoices("decor"),
+    enquiryId && can("enquiries") ? getEnquiry("decor", enquiryId) : null,
+    customerId ? getCustomer("decor", customerId) : null,
   ]);
-
   const date = enquiry && isIsoDate(enquiry.eventDate) ? enquiry.eventDate : isIsoDate(sp.date) ? sp.date : undefined;
 
   return (
-    <div className="max-w-4xl">
-      <PageTitle
-        back={
-          <Link href="/admin/bookings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
-            <ArrowLeft className="size-4" /> Bookings
-          </Link>
-        }
-        title="New booking"
-        description="Reserve stock for an event. You'll be warned if anything isn't free on those dates."
-      />
-      {enquiry && <Notice>Filled in from {enquiry.name}&rsquo;s enquiry — check the details and add the items.</Notice>}
-      {items.length === 0 ? (
-        <EmptyState title="Add stock first" actions={<Link href="/admin/inventory/import" className={adminButton()}>Import your list</Link>}>
-          Bookings reserve items from your inventory, so add some items first.
-        </EmptyState>
+    <div className="max-w-3xl">
+      <PageTitle back={{ href: "/admin/bookings", label: t("Bookings") }} title={t("New booking")} />
+      {enquiry && <Notice>{t("Filled in from the enquiry by {name}. Check it and add the items.", { name: enquiry.name })}</Notice>}
+      {!items.length ? (
+        <EmptyState title={t("Add your stock first")} actions={can("inventory.change") && <Link href="/admin/inventory/new" className={adminButton()}>{t("Add item")}</Link>} />
       ) : (
         <Card>
           <BookingForm
-            items={items.map(({ id, name, category, unit }) => ({ id, name, category, unit }))}
-            booking={
-              enquiry
-                ? {
-                    title: `${enquiry.name} — ${enquiry.eventType}`,
-                    clientName: enquiry.name,
-                    clientPhone: enquiry.phone,
-                    venue: enquiry.location,
-                    start: date,
-                    end: date,
-                    notes: [enquiry.guests && `Guests: ${enquiry.guests}`, enquiry.budget && `Budget: ${enquiry.budget}`, enquiry.message]
-                      .filter(Boolean)
-                      .join("\n"),
-                    enquiryId: enquiry.id,
-                  }
-                : date
-                  ? { start: date, end: date }
-                  : undefined
-            }
+            items={itemChoices(items)}
+            customers={customers}
+            booking={{
+              start: date, end: date,
+              ...(customer && { customer: { id: customer.id, name: customer.name, phone: customer.phone } }),
+              ...(enquiry && {
+                title: `${enquiry.name}, ${enquiry.eventType}`, customer: { id: null, name: enquiry.name, phone: enquiry.phone }, venue: enquiry.location, enquiryId: enquiry.id,
+                notes: [enquiry.guests && `${t("Guests")}: ${enquiry.guests}`, enquiry.budget && `${t("Budget")}: ${enquiry.budget}`, enquiry.message].filter(Boolean).join("\n"),
+              }),
+            }}
           />
         </Card>
       )}

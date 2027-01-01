@@ -4,12 +4,11 @@ import type { Booking } from "@/lib/admin/bookings";
 import type { StoredEnquiry } from "@/lib/admin/enquiries";
 import { addDays, today } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { adminButton } from "@/components/admin/ui";
-
-const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+import { adminButton, Nothing } from "@/components/admin/ui";
+import type { Lang, T } from "@/lib/admin/i18n";
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
-const format = (iso: string, options: Intl.DateTimeFormatOptions) => utc(iso).toLocaleDateString("en-IN", { ...options, timeZone: "UTC" });
+export const formatIn = (lang: Lang, iso: string, options: Intl.DateTimeFormatOptions) => utc(iso).toLocaleDateString(lang === "ml" ? "ml-IN" : "en-IN", { ...options, timeZone: "UTC" });
 
 /** "2026-12" → every day shown on that month's page, Monday to Sunday. */
 export function monthDays(month: string) {
@@ -31,9 +30,10 @@ const tones: Record<Booking["status"], string> = {
 type Entry = { key: string; href: string; label: string; className: string; enquiry?: boolean };
 
 /** Bookings, and enquiries still waiting for an answer, by day. A month grid; on phones, a list of the busy days. */
-export function BookingCalendar({ month, bookings, enquiries }: { month: string; bookings: Booking[]; enquiries: StoredEnquiry[] }) {
+export function BookingCalendar({ month, bookings, enquiries, t, lang, canCreate }: { month: string; bookings: Booking[]; enquiries: StoredEnquiry[]; t: T; lang: Lang; canCreate: boolean }) {
   const { days, next, previous } = monthDays(month);
   const now = today();
+  const format = (iso: string, options: Intl.DateTimeFormatOptions) => formatIn(lang, iso, options);
   const byDay = new Map<string, Entry[]>(
     days.map((day) => [
       day,
@@ -52,22 +52,22 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
 
   const entry = (e: Entry, wrap = false) => (
     <Link key={e.key} href={e.href} title={e.label} className={cn("block rounded-md px-2 py-1 text-[0.8125rem] leading-snug font-medium hover:underline", !wrap && "truncate", wrap && "py-2", e.className)}>
-      {e.enquiry && <span className="sr-only">Enquiry: </span>}
+      {e.enquiry && <span className="sr-only">{t("Enquiry")}: </span>}
       {e.label}
     </Link>
   );
 
   return (
-    <section aria-label="Booking calendar">
+    <section aria-label={t("Calendar")}>
       <div className="mb-4 flex items-center gap-2">
-        <h2 className="mr-auto font-display text-2xl text-fg sm:text-3xl">{format(`${month}-01`, { month: "long", year: "numeric" })}</h2>
-        <Link href={href(previous)} aria-label="Previous month" className={adminButton({ variant: "secondary", className: "w-11 px-0" })}>
+        <h2 className="mr-auto text-xl font-bold text-fg">{format(`${month}-01`, { month: "long", year: "numeric" })}</h2>
+        <Link href={href(previous)} aria-label={t("Previous")} className={adminButton({ variant: "secondary", className: "w-11 px-0" })}>
           <ChevronLeft className="size-4" />
         </Link>
         <Link href={href(now.slice(0, 7))} className={adminButton({ variant: "secondary" })}>
-          Today
+          {t("Today")}
         </Link>
-        <Link href={href(next)} aria-label="Next month" className={adminButton({ variant: "secondary", className: "w-11 px-0" })}>
+        <Link href={href(next)} aria-label={t("Next")} className={adminButton({ variant: "secondary", className: "w-11 px-0" })}>
           <ChevronRight className="size-4" />
         </Link>
       </div>
@@ -76,9 +76,9 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
         <table className="w-full table-fixed border-collapse">
           <thead>
             <tr>
-              {weekdays.map((d) => (
+              {days.slice(0, 7).map((d) => (
                 <th key={d} scope="col" className="border-b border-hair px-2 py-2.5 text-left text-[0.8125rem] font-semibold text-fg-2">
-                  {d}
+                  {format(d, { weekday: "short" })}
                 </th>
               ))}
             </tr>
@@ -91,9 +91,8 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
                   return (
                     <td key={day} className={cn("h-32 border-r border-hair p-1.5 align-top last:border-0", !day.startsWith(month) && "bg-page")}>
                       <Link
-                        href={`/admin/bookings/new?date=${day}`}
-                        aria-label={`New booking on ${format(day, { day: "numeric", month: "long" })}`}
-                        title="New booking"
+                        href={canCreate ? `/admin/bookings/new?date=${day}` : "#"}
+                        aria-label={`${t("New booking")}: ${format(day, { day: "numeric", month: "long" })}`}
                         aria-current={day === now ? "date" : undefined}
                         className={cn(
                           "mb-1 flex size-8 items-center justify-center rounded-full text-sm tabular-nums hover:bg-tint",
@@ -106,7 +105,7 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
                         {entries.slice(0, 3).map((e) => entry(e))}
                         {entries.length > 3 && (
                           <details>
-                            <summary className="cursor-pointer px-2 text-[0.8125rem] text-fg-2">{entries.length - 3} more</summary>
+                            <summary className="cursor-pointer px-2 text-[0.8125rem] text-fg-2">+{entries.length - 3}</summary>
                             <div className="mt-1 space-y-1">{entries.slice(3).map((e) => entry(e))}</div>
                           </details>
                         )}
@@ -122,7 +121,7 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
 
       <div className="md:hidden">
         {busy.length === 0 ? (
-          <p className="rounded-2xl border border-hair bg-surface px-5 py-6 text-fg-2">Nothing booked this month.</p>
+          <div className="rounded-2xl border border-hair bg-surface"><Nothing>{t("Nothing booked this month.")}</Nothing></div>
         ) : (
           <ul className="divide-y divide-hair rounded-2xl border border-hair bg-surface">
             {busy.map((day) => (
@@ -141,10 +140,10 @@ export function BookingCalendar({ month, bookings, enquiries }: { month: string;
       <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] text-fg-2">
         {(
           [
-            ["Reserved", tones.reserved],
-            ["Out at event", tones.out],
-            ["Returned", tones.returned],
-            ["Enquiry, not booked yet", "border border-dashed border-edge"],
+            [t("Reserved"), tones.reserved],
+            [t("Out at event"), tones.out],
+            [t("Returned"), tones.returned],
+            [t("Enquiry, not booked yet"), "border border-dashed border-edge"],
           ] as const
         ).map(([name, tone]) => (
           <li key={name} className="flex items-center gap-2">

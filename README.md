@@ -24,7 +24,7 @@ Every page exists in English at the plain URL and in Malayalam under `/ml` (e.g.
 | `/contact` | Enquiry form, contact details and the map of towns served |
 | `/about` | Our story, values, the team behind the scenes and reviews |
 | 404 | A bilingual "page not found" page |
-| `/admin` | **Admin portal** (password-protected): inventory, availability, bookings and website enquiries — see below |
+| `/admin` | **SRN Business Management System** (sign-in needed) for SRN Decorations and SRN Scaffoldings, see below |
 
 **Interactive features**
 
@@ -105,51 +105,60 @@ The site currently uses free Unsplash stock photos as **placeholders**. To use r
 
 ---
 
-## Admin portal
+## Admin portal: SRN Business Management System
 
-Open **`/admin`** and sign in. It is built for phones as well as computers.
+Open **`/admin`** and sign in. It is made for phones first, in English and Malayalam. The switch at the top changes between **SRN Decorations** and **SRN Scaffoldings**, whose records are kept fully separate.
 
 | Section | What it does |
 | --- | --- |
-| **Dashboard** | Stock available today, what's out at events (and overdue), the next 14 days, low stock and new enquiries |
-| **Inventory** | Every item with quantity owned, available today, out at events and in repair. Search, filter, add, edit, archive. Each item has a photo and a full history. |
-| **Photos** | On an item, *Add photo* — take one with your phone or pick from the gallery. It's resized in the browser (to about 200–400 KB) before uploading. |
-| **Update stock** | On an item: *bought*, *damaged → repair*, *repaired*, *lost*, or a *stock count* that sets the total |
-| **Import / export** | Paste your list from Excel or Google Sheets, or upload a CSV. Items are matched by name, so re-importing updates quantities. Export downloads everything as a spreadsheet. |
-| **Availability** | What's free right now, tomorrow, this weekend or for any dates |
-| **Bookings** | A list or a month calendar. Reserve stock for an event → *Mark as dispatched* when it leaves → *Mark as returned* and count what came back. Damaged pieces go to repair; missing pieces are removed from stock. Double-booking is blocked. |
-| **Enquiries** | Every website enquiry, with call / WhatsApp buttons, a status and notes. *Create booking* fills in a booking from the enquiry. |
+| **Dashboard** | Today's stock, what is out, overdue, dues and approvals for the chosen business |
+| **Inventory** | Stock with English and Malayalam names, photos, stock changes, history, import and export |
+| **Bookings** (Decorations) | Reserve stock for an event, send out, take back. Double-booking is blocked |
+| **Rental orders** (Scaffoldings) | Part deliveries and part returns, damaged and missing pieces, due dates, who has what, printed receipts |
+| **Customers** | Ledger of bills and payments, statement PDF, reminders on WhatsApp |
+| **Bills** | Numbered per business, part payments, PDF, *Share PDF on WhatsApp* |
+| **Employees** | Profiles, separate check-in and check-out, daily wage and what was actually paid, portal access |
+| **Cashbook, Reports** | Money in and out by day; reports as PDF or Excel |
+| **Approvals, Activity, Deleted records** | Staff requests, the full history, and restoring deleted records |
+| **Settings** | Language, text size, business details, accounts and permissions, backups |
 
-**Trying it out:** on an empty dashboard, *Try it with sample data* loads 31 example items (some with photos), 8 bookings and 6 enquiries. *Remove sample data* deletes exactly those rows and nothing you've added.
+**Availability** = owned − in repair − booked or with customers. **Search** works across English, Malayalam and Malayalam typed in English letters.
 
-**How availability is worked out:** available = owned − in repair − booked. Stock counts as booked while a reservation overlaps the dates, and from the moment it's dispatched until it's marked returned.
+### Who may do what
+
+Main Admins can do everything. Staff accounts have a list of permissions (`src/lib/admin/permissions.ts`), checked on the server for every page and every change. Staff changes to stock, and changing, cancelling or deleting bookings and bills, wait for an admin. Nothing is erased: deleted records are hidden, listed under *Deleted records* and can be restored. The activity history can't be edited, not even in the database.
 
 ### Setting it up
 
-- **On your computer:** just run `npm run dev` and open `http://localhost:3000/admin`. The password is `srn-admin` and the data lives in `data/srn.db` (not committed to git).
+- **On your computer:** run `npm run dev` and open `http://localhost:3000/admin`. The first sign-in is `admin` with `srn-admin`, and the data lives in `data/srn.db` (not committed to git).
 - **When the site goes live:**
-  1. Set `ADMIN_PASSWORD` (and ideally `ADMIN_SESSION_SECRET`) in the hosting environment. Without a password the portal stays switched off.
-  2. Create a free database at [turso.tech](https://turso.tech), then set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Hosts like Vercel can't keep a local file, so this step is needed there. On your own server with a disk you can use `TURSO_DATABASE_URL=file:data/srn.db` instead.
-  3. Tables are created automatically on first use.
+  1. Set `ADMIN_PASSWORD`. The first sign-in with the username `admin` creates the first Main Admin. Change the password in *Settings* and add the other accounts there.
+  2. Create a database at [turso.tech](https://turso.tech) and set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. On your own server with a disk, `TURSO_DATABASE_URL=file:data/srn.db` works too.
+  3. Set `CRON_SECRET` for the nightly backup (`vercel.json`, 2 AM India time). Without it, the backup runs when someone first opens the portal that day. Set `BACKUP_EMAIL` to receive a copy by email.
+  4. Tables are created and updated automatically (`src/lib/db/migrations.ts`). Updates only add; they never delete data. Take a Turso backup before updating a live site.
 
-The portal is excluded from search engines. Everyone shares one password; changing it signs everyone out.
+**Forgotten admin password:** another Main Admin can set a new one in *Settings → Accounts*. If nobody can sign in, set `ADMIN_RECOVERY_PASSWORD` (10 characters or more) in the hosting settings, redeploy, sign in with your username and that password, then remove the setting.
+
+**WhatsApp:** sharing bills uses the phone's own share screen and needs no setup. The `WHATSAPP_…` settings are only for automatic alerts to admins through Meta's official API.
 
 ### The database
 
-The admin portal uses **libSQL** — SQLite, extended by [Turso](https://turso.tech) so it can also run as a hosted database. The same code talks to a local file during development and to Turso in production (`src/lib/db/client.ts`). Tables are created, and new columns added, automatically when the app starts.
+**libSQL** (SQLite, hosted by [Turso](https://turso.tech)): a local file during development, Turso in production (`src/lib/db/client.ts`). Money is stored in paise.
 
-| Table | Holds |
+| Tables | Hold |
 | --- | --- |
-| `items` | Each stock item: name, category, unit, quantity owned, in repair, minimum to keep, location, notes, archived |
-| `item_images` | One photo per item (stored in the database, so it works on any host) |
-| `bookings` | Events stock is reserved for: dates, client, venue, status (reserved → out → returned, or cancelled) |
-| `booking_items` | Which items and how many each booking uses, and what came back (returned / damaged) |
-| `stock_movements` | The history log: every purchase, repair, loss, stock count, dispatch and return |
-| `enquiries` | Website enquiries with status and notes |
+| `users`, `sessions`, `login_attempts` | Accounts with hashed passwords, and who is signed in |
+| `items`, `item_images`, `stock_movements` | Stock of both businesses, photos and every stock change |
+| `bookings`, `booking_items` | Decoration bookings |
+| `orders`, `order_items`, `receipts`, `receipt_items` | Scaffolding rentals and each delivery or return |
+| `customers`, `enquiries` | Customers and website enquiries |
+| `invoices`, `invoice_items`, `payments`, `cash_entries` | Bills, money received, expenses |
+| `employees`, `attendance`, `wage_payments` | Staff, working days, wages paid |
+| `approvals`, `audit_log`, `notifications`, `notification_seen` | Requests, history, notifications |
+| `settings`, `pictures`, `backups`, `op_keys`, `schema_migrations` | Business details, logos and photos, backups, double-tap protection, database version |
 
-- **Look inside it locally:** `sqlite3 data/srn.db` (built into macOS), or open `data/srn.db` in [DB Browser for SQLite](https://sqlitebrowser.org).
-- **In production:** the Turso dashboard, or `turso db shell <database-name>`.
-- **Back up:** download a copy of `data/srn.db` (local), or use Turso's built-in point-in-time restore. *Inventory → Export* also gives you the stock list as a spreadsheet.
+- **Back up:** *Settings → Backup and restore* keeps nightly copies and lets you download or restore one. Photos and accounts are not in these copies, so keep Turso's own point-in-time restore as well.
+- **Look inside it locally:** `sqlite3 data/srn.db`. In production, use the Turso dashboard.
 
 ---
 
@@ -247,7 +256,7 @@ src/
 ├─ config/site.ts            # ← Business details (edit me)
 ├─ data/                     # ← Content (edit me)
 └─ lib/
-   ├─ admin/                 # Inventory, bookings, enquiries, sign-in
+   ├─ admin/                 # Business rules, permissions, bills, reports, sign-in
    ├─ db/client.ts           # Database connection and tables
    └─ …                      # Validation, SEO, dates, smooth scroll, utils
 ```

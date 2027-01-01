@@ -1,147 +1,77 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { listCategories, listItemsWithStock } from "@/lib/admin/inventory";
+import Form from "next/form";
+import { ItemPhoto } from "@/components/admin/item-photo";
+import { param } from "@/components/admin/parts";
+import { SearchList } from "@/components/admin/search";
+import { adminButton, Chips, input, label, PageTitle, RowLink } from "@/components/admin/ui";
+import { requirePage } from "@/lib/admin/auth";
+import { categoriesOf, listItemsWithStock } from "@/lib/admin/inventory";
 import { addDays, formatRange, isIsoDate, today } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { adminButton, EmptyState, input, label, PageTitle, StockBar } from "@/components/admin/ui";
-import { ItemPhoto } from "@/components/admin/item-photo";
 
 export const metadata: Metadata = { title: "Availability" };
 
 export default async function AvailabilityPage({ searchParams }: PageProps<"/admin/availability">) {
+  const { t } = await requirePage("inventory.view", "decor");
   const sp = await searchParams;
   const date = today();
   const start = isIsoDate(sp.from) ? sp.from : date;
   const end = isIsoDate(sp.to) && sp.to >= start ? sp.to : start;
-  const category = typeof sp.category === "string" ? sp.category : "";
   const onlyFree = sp.free === "1";
-
-  const [items, categories] = await Promise.all([listItemsWithStock({ start, end, category }), listCategories()]);
-  const shown = onlyFree ? items.filter((i) => i.available > 0) : items;
+  const all = await listItemsWithStock("decor", { start, end });
+  const categories = categoriesOf(all);
+  const category = categories.includes(param(sp.category)) ? param(sp.category) : "";
+  const items = all.filter((i) => (!category || i.category === category) && (!onlyFree || i.available > 0));
   const quick = [
-    { label: "Today", from: date, to: date },
-    { label: "Tomorrow", from: addDays(date, 1), to: addDays(date, 1) },
-    { label: "This weekend", ...weekend(date) },
-    { label: "Next 7 days", from: date, to: addDays(date, 6) },
+    { label: t("Today"), from: date, to: date },
+    { label: t("Tomorrow"), from: addDays(date, 1), to: addDays(date, 1) },
+    { label: t("This weekend"), ...weekend(date) },
+    { label: t("Next 7 days"), from: date, to: addDays(date, 6) },
   ];
+  const href = (patch: Record<string, string>) => `/admin/availability?${new URLSearchParams(Object.entries({ from: start, to: end, category, free: onlyFree ? "1" : "", ...patch }).filter(([, v]) => v))}`;
 
   return (
     <>
-      <PageTitle
-        title="Availability"
-        description={`What's free ${start === date && end === date ? "right now" : `for ${formatRange(start, end)}`} — after reservations, stock out at events and repairs.`}
-      />
-
-      <form className="mb-4 grid gap-3 rounded-2xl border border-hair bg-surface p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end">
-        <label>
-          <span className={label}>From</span>
-          <input type="date" name="from" defaultValue={start} className={input} />
-        </label>
-        <label>
-          <span className={label}>Until</span>
-          <input type="date" name="to" defaultValue={end} className={input} />
-        </label>
-        <label>
-          <span className={label}>Category</span>
-          <select name="category" defaultValue={category} className={input}>
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.name}>{c.name}</option>
-            ))}
-          </select>
-        </label>
-        <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-sm text-fg">
-            <input type="checkbox" name="free" value="1" defaultChecked={onlyFree} className="size-4 accent-brand" />
-            Only free
-          </label>
-          <button type="submit" className={adminButton()}>
-            Check
-          </button>
-        </div>
-      </form>
-
-      <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {quick.map((r) => {
-          const active = r.from === start && r.to === end;
-          return (
-            <Link
-              key={r.label}
-              href={`/admin/availability?from=${r.from}&to=${r.to}${category ? `&category=${encodeURIComponent(category)}` : ""}`}
-              className={cn(
-                "shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors",
-                active ? "border-brand bg-brand text-on-brand" : "border-edge text-fg-2 hover:border-brand",
-              )}
-            >
-              {r.label}
-            </Link>
-          );
-        })}
-      </div>
-
-      {shown.length === 0 ? (
-        <EmptyState title={items.length ? "Nothing free on these dates" : "No items yet"}>
-          {items.length ? "Every item is fully booked or in repair for this range." : "Add stock in Inventory to see availability."}
-        </EmptyState>
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-hair bg-surface">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-hair bg-tint text-left text-[0.8125rem] tracking-wide text-fg-2 uppercase">
-                <th className="px-4 py-3 font-semibold">Item</th>
-                <th className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Usable</th>
-                <th className="hidden px-4 py-3 text-right font-semibold sm:table-cell">Booked</th>
-                <th className="px-4 py-3 text-right font-semibold">Free</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hair">
-              {shown.map((item) => {
-                const usable = item.total - item.repair;
-                return (
-                  <tr key={item.id}>
-                    <td className="px-4 py-3">
-                      <span className="flex items-center gap-3">
-                        <ItemPhoto itemId={item.id} version={item.imageVersion} name={item.name} size={40} />
-                        <span className="min-w-0">
-                          <Link href={`/admin/inventory/${item.id}`} className="font-medium text-fg hover:underline">
-                            {item.name}
-                          </Link>
-                          <span className="block text-[0.8125rem] text-fg-2">
-                            {item.category}
-                            <span className="sm:hidden">
-                              {" "}
-                              · {item.booked} booked of {usable}
-                            </span>
-                          </span>
-                        </span>
-                      </span>
-                    </td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{usable}</td>
-                    <td className="hidden px-4 py-3 text-right tabular-nums sm:table-cell">{item.booked || <span className="text-fg-2">—</span>}</td>
-                    <td className="px-4 py-3 text-right">
-                      <span className={cn("text-xl font-medium tabular-nums", item.available <= 0 ? "text-danger" : "text-fg")}>
-                        {Math.max(0, item.available)}
-                      </span>{" "}
-                      <span className="text-[0.8125rem] text-fg-2">{item.unit}</span>
-                      <span className="flex justify-end">
-                        <StockBar available={item.available} total={usable} />
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <PageTitle title={t("Availability")} description={t("Free on {dates}", { dates: formatRange(start, end) })} />
+      <Form action="/admin/availability" className="mb-4 grid grid-cols-2 gap-3 rounded-2xl border border-hair bg-surface p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        {category && <input type="hidden" name="category" value={category} />}
+        {onlyFree && <input type="hidden" name="free" value="1" />}
+        <label className="min-w-0"><span className={label}>{t("From")}</span><input key={start} type="date" name="from" defaultValue={start} className={input} /></label>
+        <label className="min-w-0"><span className={label}>{t("Until")}</span><input key={end} type="date" name="to" defaultValue={end} className={input} /></label>
+        <button type="submit" className={adminButton({ className: "col-span-2 sm:col-span-1" })}>{t("Check")}</button>
+      </Form>
+      <SearchList
+        key={`${start}${end}${category}${onlyFree}`}
+        placeholder={t("Search in English or Malayalam")}
+        rows={items.map((i) => ({
+          key: i.id,
+          search: [i.name, i.nameMl, i.aliases, i.category, i.location],
+          node: (
+            <RowLink
+              href={`/admin/inventory/${i.id}`}
+              lead={<ItemPhoto itemId={i.id} version={i.imageVersion} name={i.name} size={48} />}
+              title={i.name}
+              sub={[i.nameMl, t("{n} booked of {total}", { n: i.booked, total: i.total - i.repair })].filter(Boolean).join(" · ")}
+              right={
+                <>
+                  <span className={cn("block text-[1.375rem] leading-tight font-bold tabular-nums", i.available <= 0 && "text-danger")}>{Math.max(0, i.available)}</span>
+                  <span className="text-[0.8125rem] text-fg-2">{i.unit}</span>
+                </>
+              }
+            />
+          ),
+        }))}
+      >
+        <Chips label={t("Dates")} items={[...quick.map((q) => ({ href: href({ from: q.from, to: q.to }), label: q.label, active: q.from === start && q.to === end })), { href: href({ free: onlyFree ? "" : "1" }), label: t("Only free"), active: onlyFree }]} />
+        {categories.length > 1 && <Chips label={t("Category")} items={["", ...categories].map((c) => ({ href: href({ category: c }), label: c || t("All categories"), active: c === category }))} />}
+      </SearchList>
     </>
   );
 }
 
-/** The coming Saturday–Sunday (or this one, if it's already the weekend). */
+/** The coming Saturday and Sunday (or this one, if it's already the weekend). */
 function weekend(date: string) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  const toSaturday = day === 0 ? -1 : 6 - day;
-  const from = addDays(date, toSaturday);
+  const from = addDays(date, day === 0 ? -1 : 6 - day);
   return { from: day === 0 ? date : from, to: addDays(from, 1) };
 }

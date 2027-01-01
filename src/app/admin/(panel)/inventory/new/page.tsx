@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { listCategories } from "@/lib/admin/inventory";
-import { ItemForm } from "@/components/admin/forms";
+import { ItemForm } from "@/components/admin/item-form";
 import { Card, PageTitle } from "@/components/admin/ui";
+import { requirePage } from "@/lib/admin/auth";
+import { categoriesOf, listItemsWithStock, placesOf } from "@/lib/admin/inventory";
 
 export const metadata: Metadata = { title: "Add item" };
 
 export default async function NewItemPage() {
-  const categories = await listCategories();
+  const { biz, t, can } = await requirePage("inventory.change");
+  const all = await listItemsWithStock(biz);
   return (
     <div className="max-w-3xl">
-      <PageTitle
-        back={
-          <Link href="/admin/inventory" className="mb-3 inline-flex items-center gap-1.5 text-sm text-fg-2 hover:text-fg">
-            <ArrowLeft className="size-4" /> Inventory
-          </Link>
-        }
-        title="Add an item"
-        description="Anything you rent out or use at events — chairs, lamps, drapes, lights, props."
-      />
-      <Card>
-        <ItemForm categories={categories.map((c) => c.name)} />
-      </Card>
+      <PageTitle back={{ href: "/admin/inventory", label: t("Inventory") }} title={t("Add item")} />
+      <Card><ItemForm categories={categoriesOf(all)} places={placesOf(all)} biz={biz} asks={!can("admin")} t={t} /></Card>
     </div>
   );
 }
