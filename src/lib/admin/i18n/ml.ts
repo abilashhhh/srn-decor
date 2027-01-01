@@ -494,7 +494,7 @@ export const ml = {
   "Deleted records are kept and can be restored by an admin.": "കളഞ്ഞാലും ഇത് സൂക്ഷിക്കും. അഡ്മിന് തിരിച്ചെടുക്കാം.",
   "Type a name or phone number": "പേരോ ഫോൺ നമ്പറോ എഴുതൂ",
   "New customer: will be saved for next time.": "പുതിയ കസ്റ്റമർ: അടുത്ത തവണത്തേക്ക് സേവ് ചെയ്യും.",
-  "Search and add an item": "സാധനം തിരഞ്ഞ് ചേർക്കൂ",
+  "Choose an item": "സാധനം തിരഞ്ഞെടുക്കൂ",
   "{n} free": "{n} ഒഴിവ്",
   "Fewer": "കുറയ്ക്കുക",
   "More": "കൂടുതൽ",

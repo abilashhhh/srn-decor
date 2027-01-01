@@ -3,7 +3,7 @@ import type { Transaction } from "@libsql/client";
 import { z } from "zod";
 import { insert, num, one, op, softDelete, str, undelete, update, type Ctx, type Op } from "@/lib/admin/core";
 import { Problem } from "@/lib/admin/i18n";
-import { readImport, withCustomersSql, type MovementKind } from "@/lib/admin/inventory";
+import { listOrderSql, readImport, withCustomersSql, type MovementKind } from "@/lib/admin/inventory";
 import { isPhotoName, libraryPhoto } from "@/lib/admin/photos";
 import { fetchSamplePhotos, loadSampleData, removeSampleData } from "@/lib/admin/sample-data";
 import { amount, count, id, photo, required, text } from "@/lib/admin/ops/fields";
@@ -227,6 +227,7 @@ export const inventoryOps: Record<string, Op> = {
       let created = 0;
       let updated = 0;
       const touched: number[] = [];
+      const listed: number[] = [];
       // A photo from the ready-made ones, only for items that have none yet.
       const picture = async (itemId: number, name: string) => {
         const photo = isPhotoName(name) ? await libraryPhoto(name) : null;
@@ -240,6 +241,7 @@ export const inventoryOps: Record<string, Op> = {
         const found = byName.get(row.name.toLowerCase());
         if (found) {
           const itemId = num(found.id);
+          listed.push(itemId);
           const item = await liveItem(ctx, itemId);
           const busy = item.repair + item.damaged + (ctx.biz === "scaff" ? item.withCustomers : await atEvents(ctx.tx, itemId));
           if (row.quantity < busy) {
@@ -255,10 +257,19 @@ export const inventoryOps: Record<string, Op> = {
           const itemId = await insert(ctx.tx, "items", { business: ctx.biz, name: row.name, ...values, total_qty: row.quantity });
           await move(ctx, itemId, "created", row.quantity, { note: "CSV" });
           await picture(itemId, row.photo);
+          listed.push(itemId);
           byName.set(row.name.toLowerCase(), { id: itemId } as never);
           created++;
         }
       }
+      // The app shows the items in the order of this list, and the others around it as they were.
+      const now = await ctx.tx.execute({ sql: `SELECT i.id FROM items i WHERE i.business = ? AND i.deleted_at IS NULL ORDER BY ${listOrderSql}`, args: [ctx.biz] });
+      const before = now.rows.map((r) => num(r.id));
+      const inList = new Set(listed);
+      const start = before.findIndex((itemId) => inList.has(itemId));
+      const order = [...before.slice(0, start), ...inList, ...before.slice(start).filter((itemId) => !inList.has(itemId))];
+      await ctx.tx.execute({ sql: "UPDATE items SET position = (SELECT j.key + 1 FROM json_each(?) j WHERE j.value = items.id) WHERE id IN (SELECT value FROM json_each(?))", args: [JSON.stringify(order), JSON.stringify(order)] });
+
       await ctx.log("item.import", "item", 0, null, { Name: `CSV: ${created} + ${updated}`, New: created, Updated: updated, Items: rows.map((r) => `${r.name} × ${r.quantity}`) });
       return { message: "Imported: {created} new, {updated} updated.", vars: { created, updated }, problems, stock: touched };
     },

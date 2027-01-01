@@ -91,7 +91,7 @@ const definitions = {
     describe: async (tx, r) => ({
       Name: `#${r.id} ${await nameOf(tx, "customers", r.customer_id)}`, Status: orderStatus[s(r.status)], Site: s(r.site),
       From: day(r.start_date), "Return by": day(r.due_date), Notes: s(r.notes),
-      Items: await lines(tx, "SELECT i.name, oi.* FROM order_items oi JOIN items i ON i.id = oi.item_id WHERE oi.order_id = ? ORDER BY i.name", r.id,
+      Items: await lines(tx, "SELECT i.name, oi.* FROM order_items oi JOIN items i ON i.id = oi.item_id WHERE oi.order_id = ? ORDER BY i.position = 0, i.position, i.id", r.id,
         (l) => `${l.name} × ${l.qty} (→ ${l.sent}, ↩ ${l.returned}${n(l.damaged) ? `, ✕ ${l.damaged}` : ""}${n(l.missing) ? `, ? ${l.missing}` : ""}) ${rupees(n(l.rate))}`),
     }),
   },

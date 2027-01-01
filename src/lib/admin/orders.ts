@@ -1,6 +1,7 @@
 import "server-only";
 import type { Row } from "@libsql/client";
 import { getDb } from "@/lib/db/client";
+import { listOrderSql } from "@/lib/admin/inventory";
 import { today } from "@/lib/dates";
 
 /* Scaffolding orders, their trips, and who has what. */
@@ -83,10 +84,10 @@ export async function getOrder(id: number) {
       { sql: `${select} WHERE o.id = ? AND o.business = 'scaff'`, args: [id] },
       {
         sql: `SELECT oi.*, i.name, i.name_ml, i.unit, (SELECT im.updated_at FROM item_images im WHERE im.item_id = i.id) AS image_version
-              FROM order_items oi JOIN items i ON i.id = oi.item_id WHERE oi.order_id = ? ORDER BY i.name COLLATE NOCASE`,
+              FROM order_items oi JOIN items i ON i.id = oi.item_id WHERE oi.order_id = ? ORDER BY ${listOrderSql}`,
         args: [id],
       },
-      { sql: `${receiptSelect} WHERE r.order_id = ? ORDER BY r.id DESC`, args: [id] },
+      { sql: `${receiptSelect} WHERE r.order_id = ? ORDER BY r.id DESC, ${listOrderSql}`, args: [id] },
     ],
     "read",
   );
@@ -105,7 +106,7 @@ export async function getOrder(id: number) {
 }
 
 export async function getReceipt(id: number) {
-  const { rows } = await (await getDb()).execute({ sql: `${receiptSelect} WHERE r.id = ? AND r.business = 'scaff'`, args: [id] });
+  const { rows } = await (await getDb()).execute({ sql: `${receiptSelect} WHERE r.id = ? AND r.business = 'scaff' ORDER BY ${listOrderSql}`, args: [id] });
   return toReceipts(rows)[0] ?? null;
 }
 
@@ -118,7 +119,7 @@ export async function holdings({ itemId = 0, customerId = 0 } = {}): Promise<Hol
             (SELECT MIN(r.date) FROM receipts r JOIN receipt_items ri ON ri.receipt_id = r.id WHERE r.order_id = o.id AND r.kind = 'dispatch' AND ri.item_id = i.id) AS since
           FROM order_items oi JOIN orders o ON o.id = oi.order_id JOIN customers c ON c.id = o.customer_id JOIN items i ON i.id = oi.item_id
           WHERE oi.sent - oi.returned - oi.missing > 0 AND (:item = 0 OR i.id = :item) AND (:customer = 0 OR c.id = :customer)
-          ORDER BY o.due_date, c.name`,
+          ORDER BY o.due_date, c.name, o.id, ${listOrderSql}`,
     args: { item: itemId, customer: customerId },
   });
   return rows.map((r) => ({

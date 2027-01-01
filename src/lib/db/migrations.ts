@@ -370,6 +370,11 @@ const migrations: Migration[] = [
       ["users", "last_business", "TEXT"],
     ],
   },
+  {
+    id: 4,
+    name: "items keep the order of the imported list",
+    columns: [["items", "position", "INTEGER NOT NULL DEFAULT 0"]],
+  },
 ];
 
 export async function migrate(client: Client) {
