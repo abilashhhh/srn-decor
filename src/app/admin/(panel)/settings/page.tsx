@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { DatabaseBackup, KeyRound, Store, UserCog } from "lucide-react";
 import { savePrefs } from "@/app/admin/actions";
-import { MyPasswordForm } from "@/components/admin/forms";
+import { ActionForm, MyPasswordForm, Submit } from "@/components/admin/forms";
 import { Card, Facts, List, PageTitle, Reveal, RowLink } from "@/components/admin/ui";
 import { ThemeButton } from "@/components/ui/theme";
 import { requirePage } from "@/lib/admin/auth";
+import { hasSampleData } from "@/lib/admin/sample-data";
 import { bizName, fontSizes } from "@/lib/admin/permissions";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ const sample = { s: "text-[14px]", m: "text-[16px]", l: "text-[18px]", xl: "text
 
 export default async function SettingsPage() {
   const { user, biz, t, can } = await requirePage();
+  const samples = can("admin") && (await hasSampleData(biz));
   return (
     <div className="max-w-2xl space-y-4">
       <PageTitle title={t("Settings")} />
@@ -35,6 +37,12 @@ export default async function SettingsPage() {
           <RowLink href="/admin/settings/users" lead={<UserCog className="size-6 text-brand" />} title={t("Accounts and permissions")} sub={t("Who can sign in, and what they may do")} />
           <RowLink href="/admin/settings/backups" lead={<DatabaseBackup className="size-6 text-brand" />} title={t("Backup and restore")} sub={t("A copy is made every day")} />
         </List>
+      )}
+      {can("admin") && (biz === "decor" || samples) && (
+        <Card title={t("Sample data")}>
+          <p className="mb-3 text-fg-2">{t("A few made-up records for trying things out. Your own records are not touched.")}</p>
+          <ActionForm key={String(samples)} op={samples ? "sample.remove" : "sample.add"}><Submit variant="secondary">{samples ? t("Remove sample data") : t("Add sample data")}</Submit></ActionForm>
+        </Card>
       )}
       <Card title={t("My account")}>
         <Facts items={[[t("Name"), user.name], [t("Username"), user.username], [t("Role"), user.role === "admin" ? t("Main Admin") : t("Staff")]]} />

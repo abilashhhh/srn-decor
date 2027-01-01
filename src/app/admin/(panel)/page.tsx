@@ -30,7 +30,7 @@ export default async function DashboardPage() {
   const [items, bookings, orders, held, counts, enquiries, money, staff, days, wages, sample] = await Promise.all([
     stockOn ? listItemsWithStock(biz) : [], bookingsOn && decor ? bookingOverview(14) : { out: [], upcoming: [] }, bookingsOn && !decor ? listOrders("active") : [], bookingsOn && !decor ? holdings() : [],
     badges(user), can("enquiries") ? listEnquiries(biz, "new") : [], moneyOn ? cashbook(biz, date, date) : null, attendanceOn ? listEmployees(biz) : [], attendanceOn ? attendanceBetween(biz, date, date) : [],
-    admin ? wagePayments(biz, month, date) : [], admin && decor ? hasSampleData() : false,
+    admin ? wagePayments(biz, month, date) : [], admin ? hasSampleData(biz) : false,
   ]);
   const stock = totals(items);
   const n = (v: number) => v.toLocaleString("en-IN");

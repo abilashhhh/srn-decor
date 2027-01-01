@@ -15,7 +15,7 @@ const menu: Section[] = [
   ] },
   { label: "Bookings", short: "Bookings", icon: ClipboardList, pages: [{ href: "/admin/bookings", label: "Bookings", icon: ClipboardList, need: "bookings.view", only: "decor" }] },
   { label: "Orders", short: "Orders", icon: Truck, pages: [{ href: "/admin/orders", label: "Orders", icon: Truck, need: "bookings.view", only: "scaff" }] },
-  { label: "Money", short: "Money", icon: Wallet, pages: [
+  { label: "Bills", short: "Bills", icon: ReceiptText, pages: [
     { href: "/admin/bills", label: "Bills", icon: ReceiptText, need: "billing.view" },
     { href: "/admin/cashbook", label: "Cashbook", icon: Wallet, need: "cash" },
     { href: "/admin/reports", label: "Reports", icon: BarChart3, need: "reports" },
@@ -46,6 +46,8 @@ export function sectionsFor(biz: Biz, allowed: (need: Permission | "admin") => b
     .map(({ all, ...s }) => {
       const [first] = s.pages;
       if (first.label === "My requests") return { ...s, label: first.label, short: first.label };
+      // Someone who may open the cashbook and reports, but not bills.
+      if (s.label === "Bills" && first.label !== "Bills") return { ...s, label: first.label, short: first.label, icon: first.icon };
       return all > 1 && s.pages.length === 1 && first.href !== "/admin/inventory" ? { ...s, label: first.label, short: first.label, icon: first.icon } : s;
     });
 }

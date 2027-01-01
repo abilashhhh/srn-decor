@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { currentBiz, currentUser, screenPrefs, setBizCookie, setPrefsCookie, signIn, signOut } from "@/lib/admin/auth";
+import { currentBiz, currentUser, screenPrefs, saveBusiness, setPrefsCookie, signIn, signOut } from "@/lib/admin/auth";
 import { audit, perform } from "@/lib/admin/core";
 import { isLang, makeT, Problem, translate, type Lang } from "@/lib/admin/i18n";
 import { listItemsWithStock } from "@/lib/admin/inventory";
@@ -96,7 +96,10 @@ export async function logout() {
 export async function switchBusiness(formData: FormData) {
   const user = await currentUser();
   const biz = formData.get("biz");
-  if (user && isBiz(biz) && canUse(user, biz)) await setBizCookie(biz);
+  if (user && isBiz(biz) && canUse(user, biz)) {
+    await saveBusiness(user, biz);
+    revalidatePath("/admin", "layout");
+  }
   const to = String(formData.get("to") ?? "");
   redirect(/^\/admin(\/|$)/.test(to) ? to : "/admin");
 }
