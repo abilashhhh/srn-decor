@@ -7,7 +7,7 @@ import { adminButton, input } from "@/components/admin/ui";
 import { buildIndex, search } from "@/lib/admin/search";
 import { cn } from "@/lib/utils";
 
-export function SearchBox({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean }) {
+export function SearchBox({ value, onChange, placeholder, autoFocus, onEnter }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean; onEnter?: () => void }) {
   const t = useT();
   return (
     <div role="search" className="no-print relative">
@@ -17,7 +17,7 @@ export function SearchBox({ value, onChange, placeholder, autoFocus }: { value: 
         value={value}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter?.(); } }}
         placeholder={placeholder}
         aria-label={placeholder}
         autoComplete="off"

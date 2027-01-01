@@ -7,6 +7,8 @@ import { currentBiz, currentUser, screenPrefs } from "@/lib/admin/auth";
 
 export const metadata: Metadata = {
   title: { default: "SRN Admin", template: "%s · SRN Admin" },
+  manifest: "/admin/app.webmanifest",
+  appleWebApp: { capable: true, title: "SRN Admin" },
   robots: { index: false, follow: false },
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { AlertTriangle, Loader2, Minus, PencilLine, Plus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { AlertTriangle, ChevronDown, Loader2, Minus, PencilLine, Plus, Trash2 } from "lucide-react";
 import { availabilityFor } from "@/app/admin/actions";
 import { ActionForm, Choose, Count, Field, Money, PayMethod, Reason, Submit, TextArea } from "@/components/admin/forms";
 import { useAdmin, useT } from "@/components/admin/i18n";
@@ -68,33 +68,56 @@ export function CustomerField({ customers, value, required }: { customers: Custo
   );
 }
 
-/** Search box that adds an item to a list. */
+/** A dropdown of every item, with a search box inside. Choosing one adds it to the list. */
 function AddItem({ items, used, onAdd, freeOf }: { items: ItemChoice[]; used: number[]; onAdd: (item: ItemChoice) => void; freeOf?: (id: number) => number | null }) {
   const t = useT();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const indexed = useMemo(() => items.map((item) => ({ item, index: itemIndex(item) })), [items]);
-  const found = query.trim() ? search(indexed, query, (x) => x.index).filter((x) => !used.includes(x.item.id)) : [];
+  const found = open ? search(indexed, query, (x) => x.index).filter((x) => !used.includes(x.item.id)) : [];
+  const close = () => { setOpen(false); setQuery(""); };
+  const pick = (item: ItemChoice) => { onAdd(item); close(); trigger.current?.focus(); };
+
+  useEffect(() => {
+    if (!open) return;
+    root.current?.scrollIntoView({ block: "nearest" });
+    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) { setOpen(false); setQuery(""); } };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+
   return (
-    <div>
-      <SearchBox value={query} onChange={setQuery} placeholder={t("Search and add an item")} />
-      {query.trim() && (
-        <ul className="mt-2 max-h-80 divide-y divide-hair overflow-y-auto rounded-xl border border-hair bg-surface">
-          {found.slice(0, 20).map(({ item }) => {
-            const free = freeOf ? freeOf(item.id) : item.free;
-            return (
-              <li key={item.id}>
-                <button type="button" onClick={() => { onAdd(item); setQuery(""); }} className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-2 text-left hover:bg-tint">
-                  <span className="min-w-0">
-                    <span className="block font-medium break-words">{item.name}</span>
-                    {item.nameMl && <span className="block text-[0.875rem] text-fg-2">{item.nameMl}</span>}
-                  </span>
-                  <span className={cn("shrink-0 text-[0.875rem]", free === 0 ? "text-danger" : "text-fg-2")}>{free !== null && t("{n} free", { n: free })}</span>
-                </button>
-              </li>
-            );
-          })}
-          {!found.length && <li className="px-4 py-3 text-fg-2">{t("Nothing found.")}</li>}
-        </ul>
+    <div ref={root} className="scroll-mt-20 scroll-mb-28" onKeyDown={(e) => { if (e.key === "Escape" && open) { close(); trigger.current?.focus(); } }}>
+      <button ref={trigger} type="button" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))} className={cn(input, "flex items-center justify-between gap-3 text-left text-fg-2")}>
+        {t("Choose an item")}
+        <ChevronDown className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      {open && (
+        <div className="mt-2 overflow-hidden rounded-xl border border-edge/60 bg-surface shadow-lift">
+          <div className="border-b border-hair p-2">
+            {/* On a phone the keyboard would cover the list, so it waits for a tap. */}
+            <SearchBox value={query} onChange={setQuery} placeholder={t("Search in English or Malayalam")} autoFocus={window.matchMedia("(pointer: fine)").matches} onEnter={() => query.trim() && found[0] && pick(found[0].item)} />
+          </div>
+          <ul className="max-h-80 divide-y divide-hair overflow-y-auto overscroll-contain">
+            {found.map(({ item }) => {
+              const free = freeOf ? freeOf(item.id) : item.free;
+              return (
+                <li key={item.id}>
+                  <button type="button" onClick={() => pick(item)} className="flex min-h-13 w-full items-center justify-between gap-3 px-4 py-2 text-left hover:bg-tint">
+                    <span className="min-w-0">
+                      <span className="block font-medium break-words">{item.name}</span>
+                      {item.nameMl && <span className="block text-[0.875rem] text-fg-2">{item.nameMl}</span>}
+                    </span>
+                    <span className={cn("shrink-0 text-[0.875rem]", free === 0 ? "text-danger" : "text-fg-2")}>{free !== null && t("{n} free", { n: free })}</span>
+                  </button>
+                </li>
+              );
+            })}
+            {!found.length && <li className="px-4 py-3 text-fg-2">{t("Nothing found.")}</li>}
+          </ul>
+        </div>
       )}
     </div>
   );

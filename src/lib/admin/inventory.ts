@@ -135,6 +135,9 @@ const promisedSql = `COALESCE((
 const shared = `(SELECT im.updated_at FROM item_images im WHERE im.item_id = i.id) AS image_version,
   COALESCE((SELECT -SUM(m.qty) FROM stock_movements m WHERE m.item_id = i.id AND m.kind IN ('lost', 'missing', 'found')), 0) AS lost`;
 
+/** SQL that puts Scaffoldings items in the order of the owner's own list. Items added later (position 0) come last. */
+export const listOrderSql = "i.position = 0, i.position, i.id";
+
 const columns: Record<Biz, string> = {
   decor: `i.*, ${bookedSql} AS booked, ${outAtEvents} AS out_now, 0 AS promised, ${shared}`,
   scaff: `i.*, ${withCustomersSql} AS booked, ${withCustomersSql} AS out_now, ${promisedSql} AS promised, ${shared}`,
@@ -155,7 +158,7 @@ export async function listItemsWithStock(biz: Biz, { start = today(), end = star
   const { rows } = await db.execute({
     sql: `SELECT ${columns[biz]} FROM items i
           WHERE i.business = :biz AND i.archived = :archived AND i.deleted_at IS NULL AND (:category = '' OR i.category = :category)
-          ORDER BY i.category COLLATE NOCASE, i.name COLLATE NOCASE`,
+          ORDER BY ${biz === "scaff" ? listOrderSql : "i.category COLLATE NOCASE, i.name COLLATE NOCASE"}`,
     args: { biz, category, archived: archived ? 1 : 0, ...(biz === "decor" && { start, end, exclude: excludeBooking }) },
   });
   return rows.map(toItemWithStock);
