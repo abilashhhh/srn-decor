@@ -264,13 +264,14 @@ export const inventoryOps: Record<string, Op> = {
     },
   }),
 
-  // The ready-made examples for both businesses, for trying things out.
+  // The ready-made examples for Decorations, for trying things out.
   "sample.add": op({
     record: "item",
     need: "admin",
     silent: true,
     schema: z.object({}).transform(async () => ({ photos: await fetchSamplePhotos() })),
     async run(ctx, { photos }) {
+      if (ctx.biz !== "decor") throw new Problem("Check this field");
       await loadSampleData(ctx.tx, photos, ctx.user.name);
       await ctx.log("sample.add", "item", 0, null, { Name: "Sample data" });
       return { message: "Sample data added." };
@@ -282,7 +283,7 @@ export const inventoryOps: Record<string, Op> = {
     silent: true,
     schema: z.object({}),
     async run(ctx) {
-      await removeSampleData(ctx.tx);
+      await removeSampleData(ctx.tx, ctx.biz);
       await ctx.log("sample.remove", "item", 0, null, { Name: "Sample data" });
       return { message: "Sample data removed." };
     },

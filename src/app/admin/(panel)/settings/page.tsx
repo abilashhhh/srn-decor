@@ -16,7 +16,7 @@ const sample = { s: "text-[14px]", m: "text-[16px]", l: "text-[18px]", xl: "text
 
 export default async function SettingsPage() {
   const { user, biz, t, can } = await requirePage();
-  const samples = can("admin") && (await hasSampleData());
+  const samples = can("admin") && (await hasSampleData(biz));
   return (
     <div className="max-w-2xl space-y-4">
       <PageTitle title={t("Settings")} />
@@ -38,9 +38,9 @@ export default async function SettingsPage() {
           <RowLink href="/admin/settings/backups" lead={<DatabaseBackup className="size-6 text-brand" />} title={t("Backup and restore")} sub={t("A copy is made every day")} />
         </List>
       )}
-      {can("admin") && (
+      {can("admin") && (biz === "decor" || samples) && (
         <Card title={t("Sample data")}>
-          <p className="mb-3 text-fg-2">{t("A few made-up records in both businesses, for trying things out. Your own records are not touched.")}</p>
+          <p className="mb-3 text-fg-2">{t("A few made-up records for trying things out. Your own records are not touched.")}</p>
           <ActionForm key={String(samples)} op={samples ? "sample.remove" : "sample.add"}><Submit variant="secondary">{samples ? t("Remove sample data") : t("Add sample data")}</Submit></ActionForm>
         </Card>
       )}

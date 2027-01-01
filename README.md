@@ -141,7 +141,7 @@ Main Admins can do everything. Staff accounts have a list of permissions (`src/l
 
 **WhatsApp:** sharing bills uses the phone's own share screen and needs no setup. The `WHATSAPP_…` settings are only for automatic alerts to admins through Meta's official API.
 
-**Trying it out:** *Settings → Sample data* adds a few made-up records to both businesses and removes them again, along with anything made for a sample customer or employee.
+**Trying it out:** *Settings → Sample data* adds a few made-up records to Decorations and removes them again, along with anything made for a sample customer or employee.
 
 **Importing stock:** the CSV may have a `photo` column naming one of the ready-made photos in `src/lib/admin/photos` (for example `sheet` or `prop`).
 

@@ -337,7 +337,7 @@ export const ml = {
   "Some of your own stock is out with a sample customer. Take it back first.": "നിങ്ങളുടെ സ്വന്തം സാധനങ്ങൾ സാമ്പിൾ കസ്റ്റമറുടെ കയ്യിലുണ്ട്. ആദ്യം അത് തിരിച്ചെടുക്കൂ.",
   "Sample data": "സാമ്പിൾ കണക്കുകൾ",
   "Add sample data": "സാമ്പിൾ ചേർക്കുക",
-  "A few made-up records in both businesses, for trying things out. Your own records are not touched.": "വെറുതെ നോക്കാൻ രണ്ടു ബിസിനസിലും കുറച്ച് സാമ്പിൾ കണക്കുകൾ. നിങ്ങളുടെ കണക്കിനെ തൊടില്ല.",
+  "A few made-up records for trying things out. Your own records are not touched.": "വെറുതെ നോക്കാൻ കുറച്ച് സാമ്പിൾ കണക്കുകൾ. നിങ്ങളുടെ കണക്കിനെ തൊടില്ല.",
   "Remove sample data": "സാമ്പിൾ മാറ്റുക",
   "Not enough stock today": "ഇന്ന് സാധനങ്ങൾ തികയില്ല",
   "More is out than you own": "ഉള്ളതിലും കൂടുതൽ പുറത്തുണ്ട്",

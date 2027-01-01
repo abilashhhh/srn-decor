@@ -12,11 +12,11 @@ const { address: a } = siteConfig;
 const standard: Record<Biz, Omit<Settings, "logo">> = {
   decor: {
     name: siteConfig.name, address: [a.locality, `${a.district} ${a.postalCode}`, a.region].filter(Boolean).join(", "), phone: siteConfig.phone, email: siteConfig.email,
-    gstin: "", prefix: "SRN-D", upi: "", bank: "", terms: "", taxRate: "0", colour: "#173c32", billLang: "en",
+    gstin: "", prefix: "SRN-D", upi: "", bank: "", terms: "", taxRate: "0", colour: "#6b2a5b", billLang: "en",
   },
   scaff: {
     name: "SRN Scaffoldings", address: [a.locality, `${a.district} ${a.postalCode}`, a.region].filter(Boolean).join(", "), phone: "", email: "",
-    gstin: "", prefix: "SRN-S", upi: "", bank: "", terms: "", taxRate: "0", colour: "#1d4e89", billLang: "en",
+    gstin: "", prefix: "SRN-S", upi: "", bank: "", terms: "", taxRate: "0", colour: "#ad470e", billLang: "en",
   },
 };
 

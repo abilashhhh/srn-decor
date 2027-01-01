@@ -455,6 +455,10 @@ html.admin {
   --fg-2: #59615f;
   --font-display: var(--font-sans);
   scroll-padding-top: 5rem;
+  --brand: #6b2a5b;
+  --brand-hover: #521e45;
+  --on-brand: #ffffff;
+  --brand-soft: #f4e6f0;
 }
 html.admin[data-theme="dark"] {
   --page: #111514;
@@ -464,22 +468,22 @@ html.admin[data-theme="dark"] {
   --edge: #78827f;
   --fg: #f1f4f3;
   --fg-2: #adb6b3;
-  --brand: #7fc4a5;
-  --brand-hover: #9bd6bb;
-  --on-brand: #0e1f18;
-  --brand-soft: #223a31;
+  --brand: #e0a3cf;
+  --brand-hover: #ecbfdf;
+  --on-brand: #2b0f24;
+  --brand-soft: #41283a;
 }
 html.admin[data-biz="scaff"] {
-  --brand: #1d4e89;
-  --brand-hover: #163d6c;
+  --brand: #ad470e;
+  --brand-hover: #8b370a;
   --on-brand: #ffffff;
-  --brand-soft: #e1eaf5;
+  --brand-soft: #fbe8dc;
 }
 html.admin[data-biz="scaff"][data-theme="dark"] {
-  --brand: #8db9ec;
-  --brand-hover: #a9cbf2;
-  --on-brand: #0c1b2c;
-  --brand-soft: #1f3247;
+  --brand: #f4a672;
+  --brand-hover: #f9c19b;
+  --on-brand: #2e1404;
+  --brand-soft: #47301f;
 }
 .admin body {
   --text-base: 1rem;
