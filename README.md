@@ -141,6 +141,10 @@ Main Admins can do everything. Staff accounts have a list of permissions (`src/l
 
 **WhatsApp:** sharing bills uses the phone's own share screen and needs no setup. The `WHATSAPP_…` settings are only for automatic alerts to admins through Meta's official API.
 
+**Trying it out:** *Settings → Sample data* adds a few made-up records to both businesses and removes them again, along with anything made for a sample customer or employee.
+
+**Importing stock:** the CSV may have a `photo` column naming one of the ready-made photos in `src/lib/admin/photos` (for example `sheet` or `prop`).
+
 ### The database
 
 **libSQL** (SQLite, hosted by [Turso](https://turso.tech)): a local file during development, Turso in production (`src/lib/db/client.ts`). Money is stored in paise.

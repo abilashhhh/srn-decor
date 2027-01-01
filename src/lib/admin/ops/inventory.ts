@@ -4,6 +4,7 @@ import { z } from "zod";
 import { insert, num, one, op, softDelete, str, undelete, update, type Ctx, type Op } from "@/lib/admin/core";
 import { Problem } from "@/lib/admin/i18n";
 import { readImport, withCustomersSql, type MovementKind } from "@/lib/admin/inventory";
+import { isPhotoName, libraryPhoto } from "@/lib/admin/photos";
 import { fetchSamplePhotos, loadSampleData, removeSampleData } from "@/lib/admin/sample-data";
 import { amount, count, id, photo, required, text } from "@/lib/admin/ops/fields";
 
@@ -226,6 +227,11 @@ export const inventoryOps: Record<string, Op> = {
       let created = 0;
       let updated = 0;
       const touched: number[] = [];
+      // A photo from the ready-made ones, only for items that have none yet.
+      const picture = async (itemId: number, name: string) => {
+        const photo = isPhotoName(name) ? await libraryPhoto(name) : null;
+        if (photo) await ctx.tx.execute({ sql: "INSERT INTO item_images (item_id, data, type) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", args: [itemId, photo.data, photo.type] });
+      };
       for (const row of rows) {
         const values = {
           category: row.category, unit: row.unit, min_qty: row.minQty, location: row.location,
@@ -242,11 +248,13 @@ export const inventoryOps: Record<string, Op> = {
           }
           await update(ctx.tx, "items", itemId, { ...values, total_qty: row.quantity });
           if (row.quantity !== item.total) await move(ctx, itemId, "correction", row.quantity - item.total, { note: "CSV" });
+          await picture(itemId, row.photo);
           touched.push(itemId);
           updated++;
         } else {
           const itemId = await insert(ctx.tx, "items", { business: ctx.biz, name: row.name, ...values, total_qty: row.quantity });
           await move(ctx, itemId, "created", row.quantity, { note: "CSV" });
+          await picture(itemId, row.photo);
           byName.set(row.name.toLowerCase(), { id: itemId } as never);
           created++;
         }
@@ -256,16 +264,15 @@ export const inventoryOps: Record<string, Op> = {
     },
   }),
 
-  // The ready-made examples, for trying things out.
+  // The ready-made examples for both businesses, for trying things out.
   "sample.add": op({
     record: "item",
     need: "admin",
     silent: true,
     schema: z.object({}).transform(async () => ({ photos: await fetchSamplePhotos() })),
     async run(ctx, { photos }) {
-      if (ctx.biz !== "decor") throw new Problem("Check this field");
-      await loadSampleData(ctx.tx, photos);
-      await ctx.log("sample.add", "item", 0, null, { Name: "31" });
+      await loadSampleData(ctx.tx, photos, ctx.user.name);
+      await ctx.log("sample.add", "item", 0, null, { Name: "Sample data" });
       return { message: "Sample data added." };
     },
   }),
@@ -276,7 +283,7 @@ export const inventoryOps: Record<string, Op> = {
     schema: z.object({}),
     async run(ctx) {
       await removeSampleData(ctx.tx);
-      await ctx.log("sample.remove", "item", 0, null, { Name: "31" });
+      await ctx.log("sample.remove", "item", 0, null, { Name: "Sample data" });
       return { message: "Sample data removed." };
     },
   }),

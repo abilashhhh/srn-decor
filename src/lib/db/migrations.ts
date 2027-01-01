@@ -360,6 +360,16 @@ const migrations: Migration[] = [
         WHERE sample = 0 AND trim(client_name) != ''`,
     ],
   },
+  {
+    id: 3,
+    name: "sample records for both businesses, last business used",
+    columns: [
+      ["customers", "sample", "INTEGER NOT NULL DEFAULT 0"],
+      ["orders", "sample", "INTEGER NOT NULL DEFAULT 0"],
+      ["employees", "sample", "INTEGER NOT NULL DEFAULT 0"],
+      ["users", "last_business", "TEXT"],
+    ],
+  },
 ];
 
 export async function migrate(client: Client) {

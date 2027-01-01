@@ -54,6 +54,8 @@ export type User = {
   permissions: Permission[];
   lang: "en" | "ml";
   fontSize: FontSize;
+  /** The business they had open last. */
+  lastBusiness: Biz | null;
 };
 
 /** "admin" means Main Admins only. */

@@ -44,6 +44,7 @@ export function toUser(r: Row): User {
     permissions: Array.isArray(list) ? list.filter(isPermission) : [],
     lang: isLang(r.lang) ? r.lang : "en",
     fontSize: (["s", "m", "l", "xl"].includes(String(r.font_size)) ? r.font_size : "m") as FontSize,
+    lastBusiness: isBiz(r.last_business) ? r.last_business : null,
   };
 }
 
@@ -61,7 +62,8 @@ export const currentUser = cache(async (): Promise<User | null> => {
 
 /** The business on screen: the last one chosen, if this person may use it. */
 export async function currentBiz(user: User): Promise<Biz> {
-  const chosen = (await cookies()).get(BIZ_COOKIE)?.value;
+  // Kept on the account, so another phone or a new sign-in opens the same one.
+  const chosen = user.lastBusiness ?? (await cookies()).get(BIZ_COOKIE)?.value;
   if (isBiz(chosen) && canUse(user, chosen)) return chosen;
   return user.business === "scaff" && user.role !== "admin" ? "scaff" : "decor";
 }
@@ -103,8 +105,8 @@ export async function setPrefsCookie(lang: Lang, fontSize: FontSize) {
   (await cookies()).set(PREFS_COOKIE, `${lang}.${fontSize}`, cookieOptions(365));
 }
 
-export async function setBizCookie(biz: Biz) {
-  (await cookies()).set(BIZ_COOKIE, biz, cookieOptions(365));
+export async function saveBusiness(user: User, biz: Biz) {
+  await (await getDb()).execute({ sql: "UPDATE users SET last_business = ? WHERE id = ?", args: [biz, user.id] });
 }
 
 /* ------------------------------------------------------------------ */

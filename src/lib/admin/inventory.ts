@@ -289,9 +289,10 @@ const columnAliases: Record<keyof ImportRow, string[]> = {
   location: ["location", "store", "godown", "place", "rack", "shelf"],
   minQty: ["min", "min qty", "min_qty", "minimum", "reorder", "reorder level", "min stock"],
   notes: ["notes", "note", "remarks", "comment", "comments"],
+  photo: ["photo", "picture", "image"],
 };
 
-export type ImportRow = { nameMl: string; aliases: string; rate: number; name: string; category: string; quantity: number; unit: string; location: string; minQty: number; notes: string };
+export type ImportRow = { nameMl: string; aliases: string; rate: number; name: string; category: string; quantity: number; unit: string; location: string; minQty: number; notes: string; photo: string };
 
 export function readImport(text: string): { rows: ImportRow[]; problems: string[] } {
   const table = parseTable(text);
@@ -330,6 +331,7 @@ export function readImport(text: string): { rows: ImportRow[]; problems: string[
       location: get("location").slice(0, 80),
       minQty: Number.isInteger(minQty) && minQty >= 0 ? minQty : 0,
       notes: get("notes").slice(0, 500),
+      photo: get("photo").toLowerCase(),
     });
   });
   return { rows, problems };
