@@ -432,3 +432,64 @@
   /* Too close together to label at this size; choosing one still names it. */
   .map-town:is([data-town="ottapalam"], [data-town="alathur"], [data-town="nemmara"], [data-town="chittur"]):not(.map-town-active) > span:last-child { opacity: 0; }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Admin portal                                                       */
+/*  Plain white and grey, so the work stands out. Each business has    */
+/*  its own colour: green for Decorations, blue for Scaffoldings.      */
+/*  Everything is sized in rem, so the text-size setting on <html>     */
+/*  scales the whole portal together.                                  */
+/* ------------------------------------------------------------------ */
+
+html.admin[data-size="s"] { font-size: 90%; }
+html.admin[data-size="l"] { font-size: 115%; }
+html.admin[data-size="xl"] { font-size: 132%; }
+
+html.admin {
+  --page: #f6f7f7;
+  --surface: #ffffff;
+  --tint: #eef0f0;
+  --hair: #e2e5e5;
+  --edge: #89908e;
+  --fg: #1c2120;
+  --fg-2: #59615f;
+  --font-display: var(--font-sans);
+  scroll-padding-top: 5rem;
+}
+html.admin[data-theme="dark"] {
+  --page: #111514;
+  --surface: #1b211f;
+  --tint: #252c2a;
+  --hair: #313937;
+  --edge: #78827f;
+  --fg: #f1f4f3;
+  --fg-2: #adb6b3;
+  --brand: #7fc4a5;
+  --brand-hover: #9bd6bb;
+  --on-brand: #0e1f18;
+  --brand-soft: #223a31;
+}
+html.admin[data-biz="scaff"] {
+  --brand: #1d4e89;
+  --brand-hover: #163d6c;
+  --on-brand: #ffffff;
+  --brand-soft: #e1eaf5;
+}
+html.admin[data-biz="scaff"][data-theme="dark"] {
+  --brand: #8db9ec;
+  --brand-hover: #a9cbf2;
+  --on-brand: #0c1b2c;
+  --brand-soft: #1f3247;
+}
+.admin body {
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.admin body:lang(ml) { line-height: 1.7; }
+.admin summary { list-style: none; }
+.admin summary::-webkit-details-marker { display: none; }
+/* Never below 16px, or iPhones zoom in on the field. */
+.admin :is(input, select, textarea) { font-size: max(1rem, 16px) !important; }
+@media print { .admin .no-print { display: none !important; } }

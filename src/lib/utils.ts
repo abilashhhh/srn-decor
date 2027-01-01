@@ -74,3 +74,9 @@ export function absoluteUrl(path = "/") {
 export function photoUrl(id: string) {
   return isSample(id) ? unsplash(id, 1200, 630) : absoluteUrl(id);
 }
+
+/** wa.me link to any number typed the Indian way ("094476 20226" → 919447620226), with a message ready to send. */
+export function whatsappTo(phone: string, message?: string) {
+  const digits = phone.replace(/\D/g, "").replace(/^0+/, "");
+  return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
+}

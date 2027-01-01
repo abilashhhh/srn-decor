@@ -1,29 +1,42 @@
 import "server-only";
-import type { InStatement, Row } from "@libsql/client";
+import type { Row } from "@libsql/client";
 import { getDb } from "@/lib/db/client";
 import { today } from "@/lib/dates";
+import { toPaise } from "@/lib/admin/money";
+import type { Biz } from "@/lib/admin/permissions";
 
 /*
- * Inventory rules
- *  - total      every piece the business owns
- *  - in repair  owned but not usable (damaged, being fixed)
- *  - booked     reserved for, or out at, events overlapping a date range.
- *               Stock that has been dispatched counts as booked until it
- *               is marked returned, even past the event's end date.
- *  - available  total − in repair − booked
+ * Reading the stock of either business.
+ *
+ *  Decorations   stock is held by bookings, by date
+ *    booked      reserved for, or out at, events overlapping a date range.
+ *                Dispatched stock counts as booked until it is returned.
+ *    available   total − in repair − booked
+ *
+ *  Scaffoldings  stock is held by customers, by piece
+ *    out         sent to customers and not yet back
+ *    available   total − damaged − in repair − out
  */
 
 export type Item = {
   id: number;
   name: string;
+  nameMl: string;
+  aliases: string;
   category: string;
   unit: string;
   total: number;
+  /** Being fixed. In Decorations, damaged pieces go straight here. */
   repair: number;
+  /** Scaffoldings only: broken and not yet sent for repair. */
+  damaged: number;
   minQty: number;
+  /** Scaffoldings only: rent for one piece for one day, in paise. */
+  rate: number;
   location: string;
   notes: string;
   archived: boolean;
+  deletedAt: string | null;
   updatedAt: string;
   /** Changes whenever the photo does (used to refresh cached images); null when there's no photo. */
   imageVersion: string | null;
@@ -32,87 +45,104 @@ export type Item = {
 export type ItemWithStock = Item & {
   /** Reserved or out during the requested range. */
   booked: number;
-  /** Physically out at events right now. */
+  /** Physically out right now: at events, or with customers. */
   out: number;
   available: number;
+  /** Scaffoldings only: asked for in orders but not sent yet. */
+  promised: number;
+  /** Lost or missing over time, less any found again. */
+  lost: number;
   /** Usable stock is at or below the minimum you want to keep. */
   low: boolean;
 };
 
 export type MovementKind =
-  | "created"
-  | "purchase"
-  | "damaged"
-  | "repaired"
-  | "lost"
-  | "correction"
-  | "dispatch"
-  | "return"
-  | "missing"
-  | "returned-damaged";
+  | "created" | "purchase" | "damaged" | "to-repair" | "repaired" | "scrapped" | "lost" | "found" | "correction" | "moved"
+  | "dispatch" | "return" | "missing" | "returned-damaged";
 
 export type Movement = {
   id: number;
   kind: MovementKind;
   qty: number;
   note: string;
+  by: string;
   bookingId: number | null;
-  bookingTitle: string | null;
+  orderId: number | null;
+  receiptId: number | null;
+  /** The event, or the customer. */
+  place: string;
   createdAt: string;
 };
 
 const num = (v: unknown) => (typeof v === "number" ? v : typeof v === "bigint" ? Number(v) : Number(v ?? 0));
 const str = (v: unknown) => (v == null ? "" : String(v));
+const idOrNull = (v: unknown) => (v == null ? null : num(v));
 
-function toItem(r: Row): Item {
+function toItemWithStock(r: Row): ItemWithStock {
+  const total = num(r.total_qty);
+  const repair = num(r.repair_qty);
+  const damaged = num(r.damaged_qty);
+  const booked = num(r.booked);
+  const usable = total - repair - damaged;
+  const minQty = num(r.min_qty);
   return {
     id: num(r.id),
     name: str(r.name),
+    nameMl: str(r.name_ml),
+    aliases: str(r.aliases),
     category: str(r.category),
     unit: str(r.unit),
-    total: num(r.total_qty),
-    repair: num(r.repair_qty),
-    minQty: num(r.min_qty),
+    total,
+    repair,
+    damaged,
+    minQty,
+    rate: num(r.rate),
     location: str(r.location),
     notes: str(r.notes),
     archived: num(r.archived) === 1,
+    deletedAt: r.deleted_at == null ? null : str(r.deleted_at),
     updatedAt: str(r.updated_at),
     imageVersion: r.image_version == null ? null : str(r.image_version),
-  };
-}
-
-function toItemWithStock(r: Row): ItemWithStock {
-  const item = toItem(r);
-  const booked = num(r.booked);
-  const usable = item.total - item.repair;
-  return {
-    ...item,
     booked,
     out: num(r.out_now),
+    promised: num(r.promised),
+    lost: num(r.lost),
     available: usable - booked,
-    low: item.minQty > 0 && usable <= item.minQty,
+    low: minQty > 0 && usable <= minQty,
   };
 }
 
-/** SQL for the quantity booked by active bookings overlapping :start–:end. */
-const bookedSql = `COALESCE((
+/** SQL for the quantity of item `i` held by active bookings overlapping :start–:end. */
+export const bookedSql = `COALESCE((
   SELECT SUM(bi.qty) FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id
-  WHERE bi.item_id = i.id AND b.id != :exclude AND (
+  WHERE bi.item_id = i.id AND b.id != :exclude AND b.deleted_at IS NULL AND (
     b.status = 'out' OR (b.status = 'reserved' AND b.start_date <= :end AND b.end_date >= :start)
   )
 ), 0)`;
 
-const imageSql = `(SELECT im.updated_at FROM item_images im WHERE im.item_id = i.id)`;
-
-const outSql = `COALESCE((
-  SELECT SUM(bi.qty) FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id
-  WHERE bi.item_id = i.id AND b.status = 'out'
+const outAtEvents = `COALESCE((
+  SELECT SUM(bi.qty) FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id WHERE bi.item_id = i.id AND b.status = 'out'
 ), 0)`;
+
+/** SQL for the pieces of item `i` that customers have now. */
+export const withCustomersSql = `COALESCE((SELECT SUM(oi.sent - oi.returned - oi.missing) FROM order_items oi WHERE oi.item_id = i.id), 0)`;
+
+const promisedSql = `COALESCE((
+  SELECT SUM(oi.qty - oi.sent) FROM order_items oi JOIN orders o ON o.id = oi.order_id
+  WHERE oi.item_id = i.id AND o.status IN ('pending', 'out') AND o.deleted_at IS NULL
+), 0)`;
+
+const shared = `(SELECT im.updated_at FROM item_images im WHERE im.item_id = i.id) AS image_version,
+  COALESCE((SELECT -SUM(m.qty) FROM stock_movements m WHERE m.item_id = i.id AND m.kind IN ('lost', 'missing', 'found')), 0) AS lost`;
+
+const columns: Record<Biz, string> = {
+  decor: `i.*, ${bookedSql} AS booked, ${outAtEvents} AS out_now, 0 AS promised, ${shared}`,
+  scaff: `i.*, ${withCustomersSql} AS booked, ${withCustomersSql} AS out_now, ${promisedSql} AS promised, ${shared}`,
+};
 
 export type StockQuery = {
   start?: string;
   end?: string;
-  q?: string;
   category?: string;
   archived?: boolean;
   /** Leave one booking out of the count (when editing it). */
@@ -120,188 +150,40 @@ export type StockQuery = {
 };
 
 /** Every item with its stock position for a date range (default: today). */
-export async function listItemsWithStock({
-  start = today(),
-  end = start,
-  q = "",
-  category = "",
-  archived = false,
-  excludeBooking = 0,
-}: StockQuery = {}) {
+export async function listItemsWithStock(biz: Biz, { start = today(), end = start, category = "", archived = false, excludeBooking = 0 }: StockQuery = {}) {
   const db = await getDb();
   const { rows } = await db.execute({
-    sql: `SELECT i.*, ${bookedSql} AS booked, ${outSql} AS out_now, ${imageSql} AS image_version
-          FROM items i
-          WHERE i.archived = :archived
-            AND (:q = '' OR i.name LIKE '%' || :q || '%' OR i.location LIKE '%' || :q || '%')
-            AND (:category = '' OR i.category = :category)
+    sql: `SELECT ${columns[biz]} FROM items i
+          WHERE i.business = :biz AND i.archived = :archived AND i.deleted_at IS NULL AND (:category = '' OR i.category = :category)
           ORDER BY i.category COLLATE NOCASE, i.name COLLATE NOCASE`,
-    args: { start, end, q: q.trim(), category, archived: archived ? 1 : 0, exclude: excludeBooking },
+    args: { biz, category, archived: archived ? 1 : 0, ...(biz === "decor" && { start, end, exclude: excludeBooking }) },
   });
   return rows.map(toItemWithStock);
 }
 
-export async function getItemWithStock(id: number) {
+export async function getItemWithStock(biz: Biz, id: number) {
   const db = await getDb();
   const date = today();
   const { rows } = await db.execute({
-    sql: `SELECT i.*, ${bookedSql} AS booked, ${outSql} AS out_now, ${imageSql} AS image_version FROM items i WHERE i.id = :id`,
-    args: { id, start: date, end: date, exclude: 0 },
+    sql: `SELECT ${columns[biz]} FROM items i WHERE i.id = :id AND i.business = :biz`,
+    args: { id, biz, ...(biz === "decor" && { start: date, end: date, exclude: 0 }) },
   });
   return rows[0] ? toItemWithStock(rows[0]) : null;
 }
 
-export async function listCategories() {
-  const db = await getDb();
-  const { rows } = await db.execute(
-    "SELECT category, COUNT(*) AS n FROM items WHERE archived = 0 GROUP BY category ORDER BY category COLLATE NOCASE",
-  );
-  return rows.map((r) => ({ name: str(r.category), count: num(r.n) }));
-}
+/** Items as the forms that search for them need them. */
+export const itemChoices = (items: ItemWithStock[]) =>
+  items.map(({ id, name, nameMl, aliases, category, unit, available, rate }) => ({ id, name, nameMl, aliases, category, unit, free: Math.max(0, available), rate }));
 
-export type ItemInput = {
-  name: string;
-  category: string;
-  unit: string;
-  minQty: number;
-  location: string;
-  notes: string;
-};
+export const categoriesOf = (items: Item[]) => [...new Set(items.map((i) => i.category))];
 
-function movement(itemId: number | string, kind: MovementKind, qty: number, note = "", bookingId: number | null = null): InStatement {
-  return {
-    sql: "INSERT INTO stock_movements (item_id, kind, qty, note, booking_id) VALUES (?, ?, ?, ?, ?)",
-    args: [itemId, kind, qty, note, bookingId],
-  };
-}
-
-export async function createItem(input: ItemInput & { total: number }) {
-  const db = await getDb();
-  const tx = await db.transaction("write");
-  try {
-    const result = await tx.execute({
-      sql: `INSERT INTO items (name, category, unit, total_qty, min_qty, location, notes)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [input.name, input.category, input.unit, input.total, input.minQty, input.location, input.notes],
-    });
-    const id = Number(result.lastInsertRowid);
-    await tx.execute(movement(id, "created", input.total, "Added to inventory"));
-    await tx.commit();
-    return id;
-  } finally {
-    tx.close();
-  }
-}
-
-export async function updateItem(id: number, input: ItemInput) {
-  const db = await getDb();
-  await db.execute({
-    sql: `UPDATE items SET name = ?, category = ?, unit = ?, min_qty = ?, location = ?, notes = ?,
-          updated_at = datetime('now') WHERE id = ?`,
-    args: [input.name, input.category, input.unit, input.minQty, input.location, input.notes, id],
-  });
-}
-
-export async function setArchived(id: number, archived: boolean) {
-  const db = await getDb();
-  if (archived) {
-    const { rows } = await db.execute({
-      sql: `SELECT COUNT(*) AS n FROM booking_items bi JOIN bookings b ON b.id = bi.booking_id
-            WHERE bi.item_id = ? AND b.status IN ('reserved', 'out')`,
-      args: [id],
-    });
-    if (num(rows[0]?.n) > 0) return "This item is on an active booking. Return or cancel it first.";
-  }
-  await db.execute({
-    sql: "UPDATE items SET archived = ?, updated_at = datetime('now') WHERE id = ?",
-    args: [archived ? 1 : 0, id],
-  });
-  return null;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Photos                                                             */
-/* ------------------------------------------------------------------ */
-
-export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-
-export async function setItemImage(itemId: number, data: ArrayBuffer, type: string) {
-  const db = await getDb();
-  await db.execute({
-    sql: `INSERT INTO item_images (item_id, data, type, updated_at) VALUES (?, ?, ?, strftime('%Y%m%d%H%M%f', 'now'))
-          ON CONFLICT (item_id) DO UPDATE SET data = excluded.data, type = excluded.type, updated_at = excluded.updated_at`,
-    args: [itemId, new Uint8Array(data), type],
-  });
-}
-
-export async function removeItemImage(itemId: number) {
-  const db = await getDb();
-  await db.execute({ sql: "DELETE FROM item_images WHERE item_id = ?", args: [itemId] });
-}
-
-export async function getItemImage(itemId: number) {
-  const db = await getDb();
-  const { rows } = await db.execute({ sql: "SELECT data, type FROM item_images WHERE item_id = ?", args: [itemId] });
-  const row = rows[0];
-  if (!row || !(row.data instanceof ArrayBuffer)) return null;
-  return { data: row.data, type: str(row.type) };
-}
-
-export type Adjustment = "purchase" | "damaged" | "repaired" | "lost" | "correction";
-
-/** Changes stock by hand and records why. Returns an error message, or null. */
-export async function adjustStock(id: number, kind: Adjustment, qty: number, note: string) {
-  const db = await getDb();
-  const tx = await db.transaction("write");
-  try {
-    const { rows } = await tx.execute({ sql: "SELECT * FROM items WHERE id = ?", args: [id] });
-    if (!rows[0]) return "Item not found.";
-    const item = toItem(rows[0]);
-    const usable = item.total - item.repair;
-    let total = item.total;
-    let repair = item.repair;
-    let delta = qty;
-
-    switch (kind) {
-      case "purchase":
-        total += qty;
-        break;
-      case "damaged":
-        if (qty > usable) return `Only ${usable} ${item.unit} are usable, so that many at most can go for repair.`;
-        repair += qty;
-        break;
-      case "repaired":
-        if (qty > item.repair) return `Only ${item.repair} ${item.unit} are in repair.`;
-        repair -= qty;
-        break;
-      case "lost":
-        if (qty > usable) return `Only ${usable} ${item.unit} are usable.`;
-        total -= qty;
-        break;
-      case "correction":
-        if (qty < item.repair) return `The count can't be below the ${item.repair} ${item.unit} in repair.`;
-        delta = qty - item.total;
-        total = qty;
-        break;
-    }
-
-    await tx.execute({
-      sql: "UPDATE items SET total_qty = ?, repair_qty = ?, updated_at = datetime('now') WHERE id = ?",
-      args: [total, repair, id],
-    });
-    await tx.execute(movement(id, kind, delta, note));
-    await tx.commit();
-    return null;
-  } finally {
-    tx.close();
-  }
-}
-
-export async function listMovements(itemId: number, limit = 60): Promise<Movement[]> {
+export async function listMovements(itemId: number, limit = 80): Promise<Movement[]> {
   const db = await getDb();
   const { rows } = await db.execute({
-    sql: `SELECT m.*, b.title AS booking_title FROM stock_movements m
+    sql: `SELECT m.*, COALESCE(b.title, c.name || CASE WHEN o.site != '' THEN ', ' || o.site ELSE '' END, '') AS place FROM stock_movements m
           LEFT JOIN bookings b ON b.id = m.booking_id
+          LEFT JOIN orders o ON o.id = m.order_id
+          LEFT JOIN customers c ON c.id = o.customer_id
           WHERE m.item_id = ? ORDER BY m.id DESC LIMIT ?`,
     args: [itemId, limit],
   });
@@ -310,8 +192,11 @@ export async function listMovements(itemId: number, limit = 60): Promise<Movemen
     kind: str(r.kind) as MovementKind,
     qty: num(r.qty),
     note: str(r.note),
-    bookingId: r.booking_id == null ? null : num(r.booking_id),
-    bookingTitle: r.booking_title == null ? null : str(r.booking_title),
+    by: str(r.user_name),
+    bookingId: idOrNull(r.booking_id),
+    orderId: idOrNull(r.order_id),
+    receiptId: idOrNull(r.receipt_id),
+    place: str(r.place),
     createdAt: str(r.created_at),
   }));
 }
@@ -322,18 +207,35 @@ export async function bookingsForItem(itemId: number) {
   const { rows } = await db.execute({
     sql: `SELECT b.id, b.title, b.start_date, b.end_date, b.status, bi.qty FROM booking_items bi
           JOIN bookings b ON b.id = bi.booking_id
-          WHERE bi.item_id = ? AND (b.status = 'out' OR (b.status = 'reserved' AND b.end_date >= ?))
+          WHERE bi.item_id = ? AND b.deleted_at IS NULL AND (b.status = 'out' OR (b.status = 'reserved' AND b.end_date >= ?))
           ORDER BY b.start_date`,
     args: [itemId, today()],
   });
   return rows.map((r) => ({
-    id: num(r.id),
-    title: str(r.title),
-    start: str(r.start_date),
-    end: str(r.end_date),
-    status: str(r.status),
-    qty: num(r.qty),
+    id: num(r.id), title: str(r.title), start: str(r.start_date), end: str(r.end_date), status: str(r.status) as "reserved" | "out", qty: num(r.qty),
   }));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Photos                                                             */
+/* ------------------------------------------------------------------ */
+
+const toPicture = (row?: Row) => (row?.data instanceof ArrayBuffer ? { data: row.data, type: str(row.type) } : null);
+
+export async function getItemImage(biz: Biz, itemId: number) {
+  const db = await getDb();
+  const { rows } = await db.execute({
+    sql: "SELECT im.data, im.type FROM item_images im JOIN items i ON i.id = im.item_id WHERE im.item_id = ? AND i.business = ?",
+    args: [itemId, biz],
+  });
+  return toPicture(rows[0]);
+}
+
+/** An employee's photo or a business logo. */
+export async function getPicture(kind: "employee" | "logo", ref: string | number) {
+  const db = await getDb();
+  const { rows } = await db.execute({ sql: "SELECT data, type FROM pictures WHERE kind = ? AND ref = ?", args: [kind, String(ref)] });
+  return toPicture(rows[0]);
 }
 
 /* ------------------------------------------------------------------ */
@@ -375,6 +277,9 @@ export function parseTable(text: string) {
 }
 
 const columnAliases: Record<keyof ImportRow, string[]> = {
+  nameMl: ["malayalam", "malayalam name", "name_ml", "name ml"],
+  aliases: ["other names", "other_names", "aliases", "alias"],
+  rate: ["rate", "rent", "rent per day", "rent_per_day"],
   name: ["name", "item", "item name", "items", "product", "description"],
   category: ["category", "type", "group"],
   quantity: ["quantity", "qty", "total", "stock", "count", "nos", "no"],
@@ -384,11 +289,11 @@ const columnAliases: Record<keyof ImportRow, string[]> = {
   notes: ["notes", "note", "remarks", "comment", "comments"],
 };
 
-type ImportRow = { name: string; category: string; quantity: number; unit: string; location: string; minQty: number; notes: string };
+export type ImportRow = { nameMl: string; aliases: string; rate: number; name: string; category: string; quantity: number; unit: string; location: string; minQty: number; notes: string };
 
 export function readImport(text: string): { rows: ImportRow[]; problems: string[] } {
   const table = parseTable(text);
-  if (table.length < 2) return { rows: [], problems: ["Add a header row and at least one item."] };
+  if (table.length < 2) return { rows: [], problems: [] };
 
   const header = table[0].map((h) => h.toLowerCase().replace(/[^a-z_ ]/g, "").trim());
   const index = Object.fromEntries(
@@ -397,7 +302,7 @@ export function readImport(text: string): { rows: ImportRow[]; problems: string[
       header.findIndex((h) => columnAliases[key].includes(h)),
     ]),
   ) as Record<keyof ImportRow, number>;
-  if (index.name === -1) return { rows: [], problems: ['No "name" column found in the header row.'] };
+  if (index.name === -1) return { rows: [], problems: [] };
 
   const problems: string[] = [];
   const rows: ImportRow[] = [];
@@ -408,10 +313,14 @@ export function readImport(text: string): { rows: ImportRow[]; problems: string[
     const quantity = Number(get("quantity").replace(/[, ]/g, "") || 0);
     const minQty = Number(get("minQty").replace(/[, ]/g, "") || 0);
     if (!Number.isInteger(quantity) || quantity < 0) {
-      problems.push(`Row ${i + 2} (${name}): quantity "${get("quantity")}" isn't a whole number — skipped.`);
+      problems.push(`${i + 2}. ${name}: “${get("quantity")}” ✕`);
       return;
     }
+    const rate = toPaise(get("rate"));
     rows.push({
+      nameMl: get("nameMl").slice(0, 120),
+      aliases: get("aliases").slice(0, 300),
+      rate: Number.isNaN(rate) ? 0 : rate,
       name: name.slice(0, 120),
       category: (get("category") || "General").slice(0, 60),
       quantity,
@@ -424,79 +333,37 @@ export function readImport(text: string): { rows: ImportRow[]; problems: string[
   return { rows, problems };
 }
 
-/** Adds new items and updates existing ones (matched by name). */
-export async function importItems(rows: ImportRow[]) {
-  const db = await getDb();
-  const tx = await db.transaction("write");
-  let created = 0;
-  let updated = 0;
-  const skipped: string[] = [];
-  try {
-    for (const row of rows) {
-      const existing = await tx.execute({
-        sql: "SELECT * FROM items WHERE name = ? COLLATE NOCASE AND archived = 0 LIMIT 1",
-        args: [row.name],
-      });
-      if (existing.rows[0]) {
-        const item = toItem(existing.rows[0]);
-        if (row.quantity < item.repair) {
-          skipped.push(`${row.name}: quantity is below the ${item.repair} in repair.`);
-          continue;
-        }
-        await tx.execute({
-          sql: `UPDATE items SET category = ?, unit = ?, total_qty = ?, min_qty = ?, location = ?,
-                notes = CASE WHEN ? = '' THEN notes ELSE ? END, updated_at = datetime('now') WHERE id = ?`,
-          args: [row.category, row.unit, row.quantity, row.minQty, row.location, row.notes, row.notes, item.id],
-        });
-        if (row.quantity !== item.total) await tx.execute(movement(item.id, "correction", row.quantity - item.total, "Imported"));
-        updated++;
-      } else {
-        const result = await tx.execute({
-          sql: `INSERT INTO items (name, category, unit, total_qty, min_qty, location, notes) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          args: [row.name, row.category, row.unit, row.quantity, row.minQty, row.location, row.notes],
-        });
-        await tx.execute(movement(Number(result.lastInsertRowid), "created", row.quantity, "Imported"));
-        created++;
-      }
-    }
-    await tx.commit();
-    return { created, updated, skipped };
-  } finally {
-    tx.close();
-  }
-}
 
 function csvCell(value: string | number) {
-  const s = String(value);
+  // A leading = + - @ would run as a formula in Excel.
+  const s = typeof value === "string" && /^[=+\-@]/.test(value) ? `'${value}` : String(value);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-export async function exportCsv() {
-  const items = await listItemsWithStock();
-  const header = ["name", "category", "unit", "quantity", "in_repair", "out_now", "available_today", "min_qty", "location", "notes"];
+export async function exportCsv(biz: Biz) {
+  const items = await listItemsWithStock(biz);
+  const scaff = biz === "scaff";
+  const header = ["name", "malayalam", "other_names", "category", "unit", "quantity", "in_repair", "out_now", "available_today", "min_qty", "location", "notes", ...(scaff ? ["damaged", "rent_per_day"] : [])];
   const lines = items.map((i) =>
-    [i.name, i.category, i.unit, i.total, i.repair, i.out, Math.max(0, i.available), i.minQty, i.location, i.notes]
+    [i.name, i.nameMl, i.aliases, i.category, i.unit, i.total, i.repair, i.out, Math.max(0, i.available), i.minQty, i.location, i.notes, ...(scaff ? [i.damaged, i.rate / 100] : [])]
       .map(csvCell)
       .join(","),
   );
   // Byte-order mark so Excel reads Malayalam and ₹ correctly.
-  return `﻿${[header.join(","), ...lines].join("\n")}\n`;
+  return `\uFEFF${[header.join(","), ...lines].join("\n")}\n`;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Dashboard                                                          */
-/* ------------------------------------------------------------------ */
-
-export async function inventoryTotals() {
-  const items = await listItemsWithStock();
+export function totals(items: ItemWithStock[]) {
+  const sum = (pick: (i: ItemWithStock) => number) => items.reduce((n, i) => n + pick(i), 0);
   return {
     items: items.length,
-    units: items.reduce((s, i) => s + i.total, 0),
-    available: items.reduce((s, i) => s + Math.max(0, i.available), 0),
-    out: items.reduce((s, i) => s + i.out, 0),
-    repair: items.reduce((s, i) => s + i.repair, 0),
+    units: sum((i) => i.total),
+    available: sum((i) => Math.max(0, i.available)),
+    out: sum((i) => i.out),
+    repair: sum((i) => i.repair),
+    damaged: sum((i) => i.damaged),
+    lost: sum((i) => i.lost),
     low: items.filter((i) => i.low),
     overbooked: items.filter((i) => i.available < 0),
   };
 }
-

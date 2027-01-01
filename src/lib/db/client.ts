@@ -1,8 +1,9 @@
 import "server-only";
-import { createClient, type Client } from "@libsql/client";
+import { createClient, type Client, type Transaction } from "@libsql/client";
+import { migrate } from "@/lib/db/migrations";
 
 /*
- * Database for the admin portal (inventory, bookings, enquiries).
+ * Database for the admin portal (inventory, bookings, billing, staff…).
  *
  *  - Development: a local SQLite file, data/srn.db — nothing to set up.
  *  - Production:  a hosted libSQL database (Turso). Set TURSO_DATABASE_URL
@@ -10,6 +11,7 @@ import { createClient, type Client } from "@libsql/client";
  *    local file, so the admin portal needs this before going live.
  */
 
+/** The first version of the database. Everything added since is in migrations.ts. */
 const schema = [
   `CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,23 +88,6 @@ const schema = [
   )`,
 ];
 
-/** Columns added after the first version; older databases gain them on start-up. */
-const addedColumns: [table: string, column: string, definition: string][] = [
-  ["items", "sample", "INTEGER NOT NULL DEFAULT 0"],
-  ["bookings", "sample", "INTEGER NOT NULL DEFAULT 0"],
-  ["enquiries", "sample", "INTEGER NOT NULL DEFAULT 0"],
-  ["enquiries", "whatsapp", "TEXT NOT NULL DEFAULT ''"],
-];
-
-async function migrate(client: Client) {
-  for (const [table, column, definition] of addedColumns) {
-    const { rows } = await client.execute(`PRAGMA table_info(${table})`);
-    if (!rows.some((r) => r.name === column)) {
-      await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
-    }
-  }
-}
-
 /** True when a database is available: always locally, and in production once Turso is configured. */
 export function isDatabaseConfigured() {
   return Boolean(process.env.TURSO_DATABASE_URL) || process.env.NODE_ENV !== "production";
@@ -119,6 +104,8 @@ async function connect() {
   }
   const client: Client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
   await client.execute("PRAGMA foreign_keys = ON");
+  // Lets people keep reading while someone saves (the hosted database already works this way).
+  if (url.startsWith("file:")) await client.execute("PRAGMA journal_mode = WAL");
   await client.batch(schema, "write");
   await migrate(client);
   return client;
@@ -132,4 +119,44 @@ export function getDb() {
     throw error;
   });
   return globalForDb.srnDb;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Saving                                                             */
+/* ------------------------------------------------------------------ */
+
+const isBusy = (error: unknown) => /SQLITE_BUSY|database is locked/i.test(String((error as Error)?.message ?? error));
+
+// A local file allows one writer at a time, so saves wait their turn here.
+let localQueue: Promise<unknown> = Promise.resolve();
+
+async function attempt<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  const db = await getDb();
+  for (let tries = 0; ; tries++) {
+    try {
+      const tx = await db.transaction("write");
+      try {
+        const result = await work(tx);
+        await tx.commit();
+        return result;
+      } finally {
+        tx.close(); // undoes everything unless it was committed
+      }
+    } catch (error) {
+      if (!isBusy(error) || tries >= 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 80 * 2 ** tries + Math.random() * 80));
+    }
+  }
+}
+
+/**
+ * Runs `work` in one write transaction: all of it is saved, or none of it.
+ * Only one write runs at a time, so two people can't take the same stock.
+ */
+export function withTx<T>(work: (tx: Transaction) => Promise<T>): Promise<T> {
+  const url = process.env.TURSO_DATABASE_URL || "file:";
+  if (!url.startsWith("file:")) return attempt(work);
+  const run = localQueue.then(() => attempt(work));
+  localQueue = run.catch(() => undefined);
+  return run;
 }

@@ -9,6 +9,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // PDFs: pdfkit reads its own files, and the fonts are read from disk.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/admin/**": ["./src/assets/fonts/*.ttf", "./public/brand/srn-logo.png"] },
   experimental: {
     // The root layout lives in app/[lang], so the site-wide 404 is
     // app/global-not-found.tsx (see the Next.js not-found docs).
